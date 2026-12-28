@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle creativo · Lenguajes de Alto Nivel</title>
+<style>
+/* ============================================================
+   BUCLE CREATIVO — Sistema de diseño (Capítulo 4)
+   ============================================================ */
+:root{
+  --bg:            #0b1020;
+  --bg-soft:       #121a2e;
+  --surface:       #16213a;
+  --surface-2:     #1d2a47;
+  --line:          #2a3a5c;
+  --text:          #e8eefc;
+  --text-dim:      #a8b6d4;
+  --accent:        #2f9bff;
+  --accent-2:      #22d3a6;
+  --accent-3:      #ffb020;
+  --danger:        #ff5c7a;
+  --ok:            #22d3a6;
+  --radius:        16px;
+  --radius-sm:     10px;
+  --shadow:        0 10px 30px rgba(0,0,0,.35);
+  --font:          'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono:          'Consolas', 'SF Mono', 'Courier New', monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(47,155,255,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(34,211,166,.10), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent-3);outline-offset:3px;border-radius:6px}
+
+.container{width:min(1140px,92%);margin-inline:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{
+  position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;
+  padding:.7rem 1.2rem;z-index:1000;border-radius:0 0 10px 0;font-weight:700;
+}
+.skip-link:focus{left:0}
+.section{padding:clamp(3rem,7vw,5.5rem) 0;scroll-margin-top:80px}
+.section-head{margin-bottom:2rem}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent-2);font-weight:700;margin-bottom:.6rem;
+}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--accent-2);border-radius:2px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .6rem}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.02em}
+h3{font-size:clamp(1.2rem,2.2vw,1.5rem);color:#fff}
+h4{font-size:1.05rem;color:#9cd0ff}
+p{margin:0 0 1rem;color:var(--text-dim)}
+p strong,li strong{color:var(--text)}
+.lead{font-size:1.08rem;color:var(--text-dim)}
+.grid{display:grid;gap:1.2rem}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{
+  background:linear-gradient(160deg,var(--surface),var(--bg-soft));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:1.4rem;
+  box-shadow:var(--shadow);
+}
+.card h3{margin-bottom:.4rem}
+.card p:last-child{margin-bottom:0}
+.tag{
+  display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:.28rem .65rem;border-radius:999px;
+  background:rgba(47,155,255,.15);color:#9cd0ff;border:1px solid rgba(47,155,255,.3);
+}
+.tag.ok{background:rgba(34,211,166,.14);color:#7ff0d0;border-color:rgba(34,211,166,.3)}
+.tag.warn{background:rgba(255,176,32,.14);color:#ffd27a;border-color:rgba(255,176,32,.3)}
+.tag.danger{background:rgba(255,92,122,.14);color:#ff9db1;border-color:rgba(255,92,122,.3)}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;z-index:999;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .15s linear;
+}
+
+header.site-header{
+  position:sticky;top:0;z-index:900;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:800;letter-spacing:-.02em}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#04101f;font-weight:900;font-size:1.1rem;flex:none;
+}
+.brand small{display:block;font-weight:500;font-size:.72rem;color:var(--text-dim);letter-spacing:0}
+.nav-links{display:flex;gap:.2rem;align-items:center;flex-wrap:wrap}
+.nav-links a{
+  color:var(--text-dim);font-size:.88rem;padding:.45rem .7rem;border-radius:8px;
+  font-weight:600;
+}
+.nav-links a:hover{background:var(--surface-2);color:#fff;text-decoration:none}
+.nav-toggle{
+  display:none;background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:.5rem .7rem;font-size:1.2rem;cursor:pointer;
+}
+@media(max-width:900px){
+  .nav-toggle{display:block}
+  .nav-links{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    background:var(--bg-soft);border-bottom:1px solid var(--line);
+    flex-direction:column;align-items:stretch;padding:.6rem .8rem 1rem;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:.7rem .8rem;border-radius:8px}
+}
+
+.hero{
+  position:relative;overflow:hidden;
+  padding:clamp(4rem,10vw,7rem) 0 clamp(3rem,7vw,5rem);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    radial-gradient(700px 380px at 15% 20%, rgba(47,155,255,.28), transparent 60%),
+    radial-gradient(600px 340px at 85% 70%, rgba(34,211,166,.18), transparent 60%);
+}
+.hero-inner{display:grid;grid-template-columns:1.15fr .85fr;gap:2.5rem;align-items:center}
+@media(max-width:860px){.hero-inner{grid-template-columns:1fr}}
+.hero h1{
+  font-size:clamp(2.1rem,5.2vw,3.4rem);letter-spacing:-.03em;margin-bottom:1rem;
+}
+.hero h1 span{
+  background:linear-gradient(90deg,#7cc4ff,var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero .tagline{
+  font-size:1.05rem;color:var(--text-dim);max-width:60ch;margin-bottom:1.6rem;
+}
+.hero-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;
+  border:none;border-radius:12px;padding:.85rem 1.4rem;
+  font-weight:700;font-size:.98rem;cursor:pointer;font-family:inherit;
+  transition:transform .12s ease, box-shadow .2s ease, background .2s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),#1f6fbf);
+  color:#fff;box-shadow:0 8px 24px rgba(47,155,255,.35);
+}
+.btn-secondary{
+  background:var(--surface-2);color:var(--text);border:1px solid var(--line);
+}
+.btn-small{padding:.55rem .95rem;font-size:.86rem;border-radius:10px}
+.hero-visual{
+  position:relative;border-radius:24px;overflow:hidden;
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  background:linear-gradient(160deg,#16213a,#0d1426);
+  padding:1.2rem;
+}
+.code-window{
+  font-family:var(--mono);font-size:.82rem;line-height:1.7;
+  background:#0a1020;border:1px solid var(--line);border-radius:14px;padding:1rem;
+  color:#cfe0ff;overflow:auto;
+}
+.code-window .cmt{color:#6b7fa8}
+.code-window .kw{color:#ff9db1}
+.code-window .fn{color:#ffd27a}
+.code-window .str{color:#7ff0d0}
+.code-window .num{color:#9cc0ff}
+.dots{display:flex;gap:.35rem;margin-bottom:.7rem}
+.dots span{width:10px;height:10px;border-radius:50%;background:#2a3a5c}
+.dots span:nth-child(1){background:#ff5c7a}
+.dots span:nth-child(2){background:#ffb020}
+.dots span:nth-child(3){background:#22d3a6}
+
+.micro{
+  border-left:4px solid var(--accent);
+  background:rgba(47,155,255,.08);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:.9rem 1.1rem;margin:1rem 0;font-size:.94rem;
+}
+.micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#9cd0ff;margin-bottom:.25rem}
+.micro.ok{border-left-color:var(--ok);background:rgba(34,211,166,.08)}
+.micro.ok strong{color:var(--ok)}
+.micro.warn{border-left-color:var(--accent-3);background:rgba(255,176,32,.08)}
+.micro.warn strong{color:var(--accent-3)}
+.micro.danger{border-left-color:var(--danger);background:rgba(255,92,122,.08)}
+.micro.danger strong{color:var(--danger)}
+
+details.accordion{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);margin-bottom:.8rem;overflow:hidden;
+}
+details.accordion summary{
+  cursor:pointer;padding:1rem 1.2rem;font-weight:700;font-size:1.02rem;
+  list-style:none;display:flex;align-items:center;gap:.7rem;
+}
+details.accordion summary::-webkit-details-marker{display:none}
+details.accordion summary::after{
+  content:"+";margin-left:auto;font-size:1.3rem;color:var(--accent);
+  font-weight:700;transition:transform .2s;
+}
+details.accordion[open] summary::after{content:"–"}
+details.accordion summary:hover{background:var(--surface-2)}
+.acc-body{padding:0 1.2rem 1.2rem;border-top:1px solid var(--line)}
+.acc-body > :first-child{margin-top:1rem}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:.75rem .9rem;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);color:#fff;font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+td{color:var(--text-dim)}
+td strong{color:var(--text)}
+
+.quiz-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem;margin-bottom:1rem}
+.q-title{font-weight:700;color:#fff;margin-bottom:.7rem}
+.options{display:grid;gap:.5rem;margin-bottom:.6rem}
+.opt{
+  display:flex;align-items:center;gap:.7rem;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:.65rem .85rem;cursor:pointer;
+  transition:border-color .15s, background .15s;font-size:.94rem;
+}
+.opt:hover{border-color:var(--accent)}
+.opt input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.opt.correct{border-color:var(--ok);background:rgba(34,211,166,.12)}
+.opt.incorrect{border-color:var(--danger);background:rgba(255,92,122,.12)}
+.feedback{font-size:.9rem;border-radius:10px;padding:.7rem .9rem;margin-top:.6rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(34,211,166,.12);border:1px solid rgba(34,211,166,.35);color:#9ff3dd}
+.feedback.bad{background:rgba(255,92,122,.12);border:1px solid rgba(255,92,122,.35);color:#ffb3c2}
+.feedback.info{background:rgba(47,155,255,.12);border:1px solid rgba(47,155,255,.35);color:#b9d0ff}
+
+.lab{
+  background:linear-gradient(160deg,#111a30,#0c1322);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem;box-shadow:var(--shadow);margin-bottom:1.4rem;
+}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media(max-width:820px){.lab-grid{grid-template-columns:1fr}}
+.lab textarea{
+  width:100%;min-height:200px;font-family:var(--mono);font-size:.88rem;
+  background:#0a1020;color:#cfe0ff;border:1px solid var(--line);
+  border-radius:12px;padding:1rem;resize:vertical;line-height:1.7;
+}
+.lab textarea:focus{outline:3px solid var(--accent-3);outline-offset:2px}
+.lab-output{
+  background:#0a1020;border:1px solid var(--line);border-radius:12px;
+  padding:1rem;font-family:var(--mono);font-size:.88rem;min-height:200px;
+  white-space:pre-wrap;color:#9ff3dd;overflow:auto;
+}
+.lab-controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+.lab label{display:block;font-size:.82rem;color:var(--text-dim);margin-bottom:.3rem;font-weight:600}
+.lab select, .lab input[type=number]{
+  width:100%;background:#0a1020;color:#cfe0ff;border:1px solid var(--line);
+  border-radius:10px;padding:.6rem .8rem;font-family:var(--mono);font-size:.9rem;
+}
+.lab-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.7rem;margin-top:.8rem}
+
+.final-quiz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem}
+.quiz-progress{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:1.2rem}
+.quiz-progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s ease}
+.quiz-meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--text-dim);margin-bottom:1rem}
+.quiz-option{
+  display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:.8rem .95rem;cursor:pointer;font-family:inherit;
+  font-size:.95rem;margin-bottom:.5rem;transition:border-color .15s, background .15s;
+}
+.quiz-option:hover:not(:disabled){border-color:var(--accent)}
+.quiz-option:disabled{cursor:not-allowed;opacity:.85}
+.quiz-option.correct{border-color:var(--ok);background:rgba(34,211,166,.14)}
+.quiz-option.incorrect{border-color:var(--danger);background:rgba(255,92,122,.14)}
+.quiz-option .letter{
+  width:26px;height:26px;border-radius:8px;background:var(--bg);
+  display:grid;place-items:center;font-weight:800;font-size:.82rem;flex:none;
+}
+.quiz-result{text-align:center;padding:1rem 0}
+.quiz-result .score{
+  font-size:3rem;font-weight:900;letter-spacing:-.03em;
+  background:linear-gradient(90deg,#7cc4ff,var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+.rubric-table td:first-child{font-weight:700;color:var(--text);min-width:150px}
+
+.diary textarea{
+  width:100%;min-height:90px;background:#0a1020;color:#cfe0ff;
+  border:1px solid var(--line);border-radius:10px;padding:.8rem;font-family:inherit;
+  font-size:.94rem;resize:vertical;margin-bottom:.8rem;
+}
+.diary label{display:block;font-weight:600;color:var(--text);margin-bottom:.35rem;font-size:.94rem}
+
+.teacher-panel{
+  background:linear-gradient(160deg,#1a1430,#141a2e);
+  border:1px solid #3a2f5c;border-radius:var(--radius);padding:1.6rem;
+}
+.teacher-panel h3{color:#d6c7ff}
+
+footer{
+  border-top:1px solid var(--line);padding:2.5rem 0;margin-top:2rem;
+  background:rgba(11,16,32,.6);
+}
+.footer-inner{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;align-items:center}
+.footer-brand{font-weight:800}
+.footer-brand small{display:block;font-weight:400;color:var(--text-dim);font-size:.82rem}
+.footer-note{font-size:.85rem;color:var(--text-dim)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+
+/* Escalera de abstracción */
+.ladder{display:grid;gap:.6rem;margin:1.2rem 0}
+.ladder-step{
+  border-radius:12px;padding:.9rem 1.1rem;border:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(47,155,255,.15),rgba(47,155,255,.02));
+  position:relative;
+}
+.ladder-step b{display:block;color:#fff}
+.ladder-step span{font-size:.88rem;color:var(--text-dim)}
+.ladder-step.high{border-left:6px solid var(--accent-2)}
+.ladder-step.mid{border-left:6px solid var(--accent)}
+.ladder-step.low{border-left:6px solid var(--accent-3)}
+.ladder-labels{display:flex;justify-content:space-between;font-size:.78rem;color:var(--text-dim);margin-top:.3rem}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="container nav">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">B</div>
+      <div>
+        Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#actividades">Actividades</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- ================= PORTADA ================= -->
+<section class="hero" id="inicio">
+  <div class="container hero-inner">
+    <div>
+      <span class="eyebrow">Capítulo 4 · Bachillerato ecuatoriano</span>
+      <h1>Lenguajes de <span>Alto Nivel</span></h1>
+      <p class="tagline">
+        ¿Te imaginas calcular el promedio de tus calificaciones escribiendo ceros y unos?
+        Sería complejo y poco práctico. Los lenguajes de alto nivel surgieron para que puedas
+        expresar tus ideas con palabras y estructuras cercanas al razonamiento humano. En este
+        taller descubrirás qué son, cómo funcionan, cuáles son sus ventajas y limitaciones, y
+        darás tus primeros pasos en Python.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#objetivo">Comenzar el recorrido →</a>
+        <a class="btn btn-secondary" href="#laboratorio">Ir al laboratorio</a>
+      </div>
+      <p style="margin-top:1.4rem;font-size:.85rem;color:var(--text-dim)">
+        <strong>Bucle creativo</strong> · Aprender · Experimentar · Reflexionar · Crear
+      </p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="code-window">
+        <div class="dots"><span></span><span></span><span></span></div>
+<span class="cmt"># Calcular el promedio de tres notas</span>
+<span class="kw">nota1</span> = <span class="num">8</span>
+<span class="kw">nota2</span> = <span class="num">9</span>
+<span class="kw">nota3</span> = <span class="num">10</span>
+<span class="kw">promedio</span> = (nota1 + nota2 + nota3) / <span class="num">3</span>
+<span class="fn">print</span>(<span class="str">"El promedio es:"</span>, promedio)
+      </div>
+      <div style="margin-top:1rem;font-family:var(--mono);font-size:.85rem;color:#7ff0d0">
+        ▶ El promedio es: 9.0
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OBJETIVO ================= -->
+<section class="section" id="objetivo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Objetivo de aprendizaje</span>
+      <h2>¿Qué lograrás al finalizar este taller?</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead">
+        Comprender qué son los lenguajes de programación de alto nivel, identificar sus
+        características, ventajas y limitaciones, y reconocer su importancia en el desarrollo
+        de aplicaciones informáticas, mediante el análisis de sus conceptos fundamentales
+        —abstracción, portabilidad, reutilización, bibliotecas y mantenimiento—, la comparación
+        con los lenguajes de bajo nivel y la experimentación con ejemplos sencillos en Python,
+        para elaborar pequeños programas que expresen instrucciones de manera cercana al
+        razonamiento humano, actuando con responsabilidad, creatividad y disposición para
+        aprender de los errores.
+      </p>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:1.4rem">
+      <div class="card reveal">
+        <span class="tag">Qué</span>
+        <h4 style="margin-top:.7rem">Conceptos fundamentales</h4>
+        <p>Lenguaje de alto nivel, abstracción, portabilidad, reutilización, bibliotecas, sintaxis estructurada, mantenimiento.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Cómo</span>
+        <h4 style="margin-top:.7rem">Análisis y programación</h4>
+        <p>Comparando alto y bajo nivel, escribiendo programas sencillos en Python y analizando su funcionamiento.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Para qué</span>
+        <h4 style="margin-top:.7rem">Competencia para la vida</h4>
+        <p>Elegir el lenguaje adecuado, resolver problemas con estructuras comprensibles y construir soluciones informáticas.</p>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:1.2rem">
+      <h3>Al finalizar este capítulo serás capaz de:</h3>
+      <div class="grid grid-2">
+        <ul>
+          <li>Definir qué es un lenguaje de programación de alto nivel.</li>
+          <li>Identificar sus características principales.</li>
+          <li>Explicar el concepto de abstracción.</li>
+          <li>Reconocer las ventajas y limitaciones de estos lenguajes.</li>
+        </ul>
+        <ul>
+          <li>Identificar los principales lenguajes de alto nivel y sus aplicaciones.</li>
+          <li>Diferenciar los lenguajes de alto y bajo nivel.</li>
+          <li>Elaborar pequeños programas utilizando Python.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPETENCIA ================= -->
+<section class="section" id="competencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Competencia a desarrollar</span>
+      <h2>Competencia digital y pensamiento computacional</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead">
+        <strong>Analiza y utiliza lenguajes de alto nivel</strong> —especialmente Python— para
+        expresar instrucciones mediante estructuras comprensibles, identificando el concepto de
+        abstracción, las ventajas y limitaciones de estos lenguajes, y los criterios para
+        seleccionar el más adecuado según el proyecto, y elabora pequeños programas que
+        resuelven problemas cotidianos, con responsabilidad ética, creatividad y disposición
+        para aprender de los errores.
+      </p>
+      <div class="grid grid-2" style="margin-top:1rem">
+        <div>
+          <h4>Conocimientos conceptuales</h4>
+          <p style="margin-bottom:0">Lenguaje de alto nivel, abstracción, portabilidad, reutilización, bibliotecas, sintaxis estructurada, mantenimiento, bytecode.</p>
+        </div>
+        <div>
+          <h4>Habilidades técnicas</h4>
+          <p style="margin-bottom:0">Escribir programas sencillos en Python, usar variables, operadores, `print`, `input`, estructuras condicionales y funciones.</p>
+        </div>
+        <div>
+          <h4>Aplicación práctica</h4>
+          <p style="margin-bottom:0">Resolver problemas cotidianos (promedios, cálculos, reportes) mediante programas comprensibles.</p>
+        </div>
+        <div>
+          <h4>Responsabilidad y ética digital</h4>
+          <p style="margin-bottom:0">Reconocer el impacto de los lenguajes de alto nivel en la sociedad y usar la programación para el bien común.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVACIÓN ================= -->
+<section class="section" id="activacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Activación de conocimientos previos</span>
+      <h2>Del binario al promedio</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <p>
+          En los capítulos anteriores estudiamos los lenguajes de programación y conocimos los
+          lenguajes de bajo nivel, como el lenguaje máquina y el ensamblador. Estos lenguajes
+          permiten trabajar muy cerca del hardware, pero requieren que el programador conozca
+          detalles específicos del funcionamiento del procesador.
+        </p>
+        <p>
+          Imaginemos que queremos desarrollar un programa para calcular el promedio de las
+          calificaciones de un estudiante. Podríamos hacerlo mediante instrucciones cercanas al
+          funcionamiento interno del procesador, pero sería un trabajo complejo y poco práctico
+          para una tarea tan sencilla.
+        </p>
+        <p>
+          Los <strong>lenguajes de alto nivel</strong> surgieron para facilitar la programación.
+          Su principal característica es que permiten expresar las instrucciones mediante
+          palabras, estructuras y operaciones que resultan más comprensibles para las personas.
+        </p>
+      </div>
+      <div class="card reveal">
+        <h3>Pregunta detonante</h3>
+        <p>
+          Si para calcular el promedio con lenguaje de máquina necesitaríamos decenas de
+          instrucciones binarias, ¿cómo logramos hacerlo en Python con solo cinco líneas?
+        </p>
+        <div class="code-window" style="margin-top:.6rem">
+<span class="kw">nota1</span> = <span class="num">8</span>
+<span class="kw">nota2</span> = <span class="num">9</span>
+<span class="kw">nota3</span> = <span class="num">10</span>
+<span class="kw">promedio</span> = (nota1 + nota2 + nota3) / <span class="num">3</span>
+<span class="fn">print</span>(<span class="str">"El promedio es:"</span>, promedio)
+        </div>
+        <div class="micro">
+          <strong>PIENSA UN MOMENTO</strong>
+          Escribe en tu cuaderno tres razones por las que este programa es más fácil de leer
+          que una secuencia de ceros y unos. ¿Qué crees que ocurre «detrás» de esas cinco
+          líneas?
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          El programador no necesita escribir directamente las instrucciones binarias que
+          ejecutará el procesador. El lenguaje y las herramientas de ejecución se encargan de
+          realizar las transformaciones necesarias.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<section class="section" id="diagnostico">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Diagnóstico inicial</span>
+      <h2>¿Cuál es tu punto de partida?</h2>
+      <p class="lead">Responde con sinceridad. Este diagnóstico no tiene calificación punitiva: su único propósito es identificar qué sabes y qué necesitas reforzar.</p>
+    </div>
+
+    <div id="diagnosticoContainer"></div>
+    <div class="card" id="diagnosticoResult" style="display:none">
+      <h3>Interpretación de tu punto de partida</h3>
+      <p id="diagnosticoText"></p>
+      <button class="btn btn-secondary btn-small" id="resetDiagnostico">Volver a intentar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTENIDO ================= -->
+<section class="section" id="contenido">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Contenido y construcción del conocimiento</span>
+      <h2>Los conceptos fundamentales de los lenguajes de alto nivel</h2>
+      <p class="lead">Recorre cada tema. Cada acordeón contiene definición técnica, explicación sencilla, ejemplos, analogías y errores frecuentes. Ábrelos y explóralos a tu ritmo.</p>
+    </div>
+
+    <!-- 4.3 -->
+    <details class="accordion reveal" open>
+      <summary>1. ¿Qué son los lenguajes de alto nivel?</summary>
+      <div class="acc-body">
+        <p><strong>Definición:</strong> un lenguaje de alto nivel es un lenguaje de programación que ofrece un mayor nivel de abstracción respecto al hardware, permitiendo desarrollar programas mediante instrucciones y estructuras más comprensibles para los seres humanos.</p>
+        <p><strong>Explicación sencilla:</strong> los lenguajes de programación de alto nivel son aquellos que proporcionan estructuras, instrucciones y elementos de programación relativamente cercanos a la forma en que las personas expresan y organizan sus ideas. Están diseñados para facilitar la escritura, lectura, comprensión, modificación y mantenimiento de los programas.</p>
+        <p>A diferencia de los lenguajes de bajo nivel, <strong>no requieren que el programador trabaje directamente con registros del procesador, direcciones físicas de memoria o instrucciones binarias</strong>.</p>
+        <h4>Lenguajes de alto nivel más conocidos</h4>
+        <p>Python · Java · JavaScript · C# · PHP · Ruby · Kotlin · Swift · C y C++ (con características que permiten un control relativamente cercano al hardware).</p>
+        <div class="micro">
+          <strong>IDEA CLAVE</strong>
+          Los lenguajes de alto nivel ocultan los detalles del hardware para que el programador se
+          concentre en resolver el problema.
+        </div>
+      </div>
+    </details>
+
+    <!-- 4.4 -->
+    <details class="accordion reveal">
+      <summary>2. Características principales de los lenguajes de alto nivel</summary>
+      <div class="acc-body">
+        <h4>4.4.1. Facilidad de lectura</h4>
+        <p>Utilizan palabras clave, símbolos y estructuras que permiten comprender con mayor facilidad las instrucciones de un programa.</p>
+        <div class="code-window">
+<span class="kw">nombre</span> = <span class="fn">input</span>(<span class="str">"Ingrese su nombre: "</span>)
+<span class="fn">print</span>(<span class="str">"Bienvenido"</span>, nombre)
+        </div>
+        <p>Las instrucciones <code>input()</code> y <code>print()</code> permiten identificar claramente las operaciones: recibir información y mostrar un mensaje.</p>
+
+        <h4>4.4.2. Sintaxis estructurada</h4>
+        <p>La sintaxis establece las reglas que deben respetarse para escribir correctamente las instrucciones.</p>
+        <div class="code-window">
+edad = <span class="num">18</span>
+<span class="kw">if</span> edad &gt;= <span class="num">18</span>:
+    <span class="fn">print</span>(<span class="str">"Es mayor de edad"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Es menor de edad"</span>)
+        </div>
+        <p>Se utiliza <code>if</code> para establecer una condición y <code>else</code> para indicar qué debe ocurrir cuando la condición no se cumple.</p>
+
+        <h4>4.4.3. Mayor nivel de abstracción</h4>
+        <p>La abstracción permite trabajar con conceptos y operaciones sin tener que conocer todos los detalles internos de su funcionamiento.</p>
+        <div class="code-window">
+<span class="fn">print</span>(<span class="str">"Hola, mundo"</span>)
+        </div>
+        <p>No necesitamos programar manualmente el funcionamiento de la pantalla, la administración de la memoria o las operaciones internas del procesador.</p>
+
+        <h4>4.4.4. Portabilidad</h4>
+        <p>Muchos lenguajes de alto nivel permiten desarrollar programas que pueden ejecutarse en diferentes sistemas operativos o arquitecturas, siempre que exista el entorno de ejecución, compilador o herramientas compatibles. Python puede utilizarse en Windows, Linux y macOS.</p>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          La portabilidad no significa que todos los programas funcionen automáticamente en
+          cualquier dispositivo. Pueden existir diferencias relacionadas con bibliotecas, rutas
+          de archivos, recursos del sistema o dependencias.
+        </div>
+
+        <h4>4.4.5. Reutilización de código</h4>
+        <p>Permiten organizar instrucciones para utilizarlas en diferentes partes de un programa o en distintos proyectos.</p>
+        <div class="code-window">
+<span class="kw">def</span> <span class="fn">calcular_area</span>(base, altura):
+    area = base * altura
+    <span class="kw">return</span> area
+resultado = calcular_area(<span class="num">5</span>, <span class="num">4</span>)
+<span class="fn">print</span>(<span class="str">"Área:"</span>, resultado)
+        </div>
+        <p>La función <code>calcular_area()</code> puede reutilizarse cada vez que necesitemos calcular el área de un rectángulo.</p>
+
+        <h4>4.4.6. Disponibilidad de bibliotecas</h4>
+        <p>Los lenguajes modernos cuentan con bibliotecas que proporcionan funciones y herramientas ya desarrolladas. En Python existen bibliotecas para:</p>
+        <ul>
+          <li>Crear interfaces gráficas.</li>
+          <li>Administrar bases de datos.</li>
+          <li>Procesar imágenes.</li>
+          <li>Desarrollar videojuegos.</li>
+          <li>Analizar información.</li>
+          <li>Trabajar con inteligencia artificial.</li>
+          <li>Crear aplicaciones web.</li>
+        </ul>
+
+        <h4>4.4.7. Facilidad de mantenimiento</h4>
+        <p>Un programa escrito con estructuras claras, nombres descriptivos y comentarios adecuados resulta más sencillo de revisar, corregir y actualizar.</p>
+        <div class="code-window">
+<span class="cmt"># Calcular el total de una compra</span>
+precio = <span class="num">25</span>
+cantidad = <span class="num">3</span>
+total = precio * cantidad
+<span class="fn">print</span>(<span class="str">"Total a pagar:"</span>, total)
+        </div>
+      </div>
+    </details>
+
+    <!-- 4.5 -->
+    <details class="accordion reveal">
+      <summary>3. El concepto de abstracción</summary>
+      <div class="acc-body">
+        <p><strong>Definición:</strong> la abstracción consiste en representar una tarea mediante instrucciones sencillas, ocultando los detalles internos que no son necesarios para utilizarla.</p>
+        <p><strong>Analogía cotidiana:</strong> cuando utilizamos una calculadora, solamente ingresamos los números y seleccionamos la operación. No necesitamos conocer los circuitos electrónicos que realizan el cálculo.</p>
+        <div class="code-window">
+resultado = <span class="num">15</span> + <span class="num">20</span>
+        </div>
+        <p>El lenguaje permite expresar una suma sin que el programador tenga que describir manualmente cómo el procesador realiza cada operación.</p>
+
+        <h4>4.5.1. Niveles de abstracción</h4>
+        <div class="ladder">
+          <div class="ladder-step high">
+            <b>Lenguajes de alto nivel</b>
+            <span>Python, Java, JavaScript · Instrucciones comprensibles y estructuras de programación.</span>
+          </div>
+          <div class="ladder-step mid">
+            <b>Lenguaje ensamblador</b>
+            <span>Mnemónicos y registros · Representación simbólica de instrucciones del procesador.</span>
+          </div>
+          <div class="ladder-step low">
+            <b>Lenguaje máquina</b>
+            <span>Instrucciones codificadas en binario · Representación que ejecuta directamente el procesador.</span>
+          </div>
+        </div>
+        <div class="ladder-labels">
+          <span>↑ Mayor nivel de abstracción</span>
+          <span>↓ Menor nivel de abstracción</span>
+        </div>
+        <p>Cuanto mayor es el nivel de abstracción, más detalles del hardware quedan ocultos al programador.</p>
+
+        <h4>4.5.2. Ejemplo de abstracción en Python</h4>
+        <div class="code-window">
+radio = <span class="num">5</span>
+pi = <span class="num">3.1416</span>
+area = pi * radio ** <span class="num">2</span>
+<span class="fn">print</span>(<span class="str">"Área del círculo:"</span>, area)
+        </div>
+        <p>El programa utiliza conceptos matemáticos conocidos y operaciones sencillas. El lenguaje se encarga de gestionar los detalles internos necesarios para ejecutar las instrucciones.</p>
+      </div>
+    </details>
+
+    <!-- 4.6 -->
+    <details class="accordion reveal">
+      <summary>4. Ventajas de los lenguajes de alto nivel</summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Ventaja</th><th>Descripción</th></tr>
+            <tr><td><strong>Facilidad de aprendizaje</strong></td><td>Sus instrucciones suelen ser más comprensibles.</td></tr>
+            <tr><td><strong>Productividad</strong></td><td>Permiten desarrollar programas con menos instrucciones de bajo nivel.</td></tr>
+            <tr><td><strong>Mantenimiento</strong></td><td>Facilitan la lectura y modificación del código.</td></tr>
+            <tr><td><strong>Portabilidad</strong></td><td>Muchos programas pueden ejecutarse en diferentes plataformas.</td></tr>
+            <tr><td><strong>Bibliotecas</strong></td><td>Proporcionan funcionalidades ya desarrolladas.</td></tr>
+            <tr><td><strong>Reutilización</strong></td><td>Permiten organizar y aprovechar código existente.</td></tr>
+            <tr><td><strong>Comunidad</strong></td><td>Muchos cuentan con documentación, cursos y comunidades de apoyo.</td></tr>
+            <tr><td><strong>Desarrollo rápido</strong></td><td>Facilitan la creación de prototipos y aplicaciones.</td></tr>
+          </table>
+        </div>
+        <h4>Ejemplo práctico</h4>
+        <p>Una institución educativa necesita un programa que registre calificaciones y calcule promedios. Con Python:</p>
+        <div class="code-window">
+estudiante = <span class="fn">input</span>(<span class="str">"Nombre del estudiante: "</span>)
+matematicas = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Nota de Matemáticas: "</span>))
+informatica = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Nota de Informática: "</span>))
+ciencias = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Nota de Ciencias: "</span>))
+promedio = (matematicas + informatica + ciencias) / <span class="num">3</span>
+<span class="fn">print</span>(<span class="str">"\nREPORTE DE CALIFICACIONES"</span>)
+<span class="fn">print</span>(<span class="str">"Estudiante:"</span>, estudiante)
+<span class="fn">print</span>(<span class="str">"Promedio:"</span>, <span class="fn">round</span>(promedio, <span class="num">2</span>))
+        </div>
+        <p>Este programa permite comprender cómo un lenguaje de alto nivel facilita la solución de problemas cotidianos.</p>
+      </div>
+    </details>
+
+    <!-- 4.7 -->
+    <details class="accordion reveal">
+      <summary>5. Desventajas y limitaciones</summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Limitación</th><th>Explicación</th></tr>
+            <tr><td><strong>Dependencia de herramientas</strong></td><td>Necesitan compiladores, intérpretes o entornos de ejecución compatibles.</td></tr>
+            <tr><td><strong>Menor control directo</strong></td><td>Ocultan algunos detalles del hardware.</td></tr>
+            <tr><td><strong>Consumo de recursos</strong></td><td>Determinadas implementaciones pueden utilizar más memoria o procesamiento.</td></tr>
+            <tr><td><strong>Rendimiento variable</strong></td><td>Algunas aplicaciones pueden ejecutarse más lentamente que soluciones optimizadas de bajo nivel.</td></tr>
+            <tr><td><strong>Dependencias</strong></td><td>Los programas pueden necesitar bibliotecas y versiones específicas.</td></tr>
+            <tr><td><strong>Abstracciones complejas</strong></td><td>En ocasiones, las operaciones internas ocultas dificultan identificar problemas de rendimiento.</td></tr>
+          </table>
+        </div>
+        <p>Estas limitaciones no se presentan de la misma manera en todos los lenguajes ni en todos los programas. Por ejemplo, un programa escrito en C puede ofrecer un rendimiento elevado y permitir un control considerable sobre la memoria. Python, por su parte, suele facilitar el desarrollo y la experimentación, aunque determinadas operaciones pueden requerir más recursos.</p>
+        <div class="micro">
+          <strong>IDEA CLAVE</strong>
+          La elección del lenguaje depende del problema que se desea resolver.
+        </div>
+      </div>
+    </details>
+
+    <!-- 4.8 -->
+    <details class="accordion reveal">
+      <summary>6. Principales lenguajes de alto nivel</summary>
+      <div class="acc-body">
+        <div class="grid grid-2">
+          <div class="card"><h4>Python</h4><p>Conocido por su sintaxis clara y su facilidad de aprendizaje. Se utiliza en educación, automatización, análisis de datos, inteligencia artificial, desarrollo web y aplicaciones de escritorio.</p></div>
+          <div class="card"><h4>Java</h4><p>Aplicaciones empresariales, sistemas de gran escala y desarrollo de aplicaciones para Android. Su ecosistema incluye la máquina virtual Java (JVM).</p></div>
+          <div class="card"><h4>JavaScript</h4><p>Principalmente para desarrollar funcionalidades interactivas en páginas web. También permite crear aplicaciones de servidor y de escritorio mediante diferentes entornos.</p></div>
+          <div class="card"><h4>C#</h4><p>Desarrollado por Microsoft. Se utiliza para crear aplicaciones de escritorio, servicios web, sistemas empresariales y videojuegos.</p></div>
+          <div class="card"><h4>PHP</h4><p>Principalmente en el desarrollo web del lado del servidor y en sistemas de administración de contenidos.</p></div>
+          <div class="card"><h4>Kotlin</h4><p>Lenguaje moderno utilizado especialmente en el desarrollo de aplicaciones Android. También puede emplearse en otros tipos de aplicaciones.</p></div>
+          <div class="card"><h4>Swift</h4><p>Utilizado principalmente para desarrollar aplicaciones destinadas a los sistemas operativos de Apple, como iOS y macOS.</p></div>
+          <div class="card"><h4>Ruby</h4><p>Conocido por su sintaxis expresiva. Se utiliza en desarrollo web, automatización y creación de aplicaciones.</p></div>
+        </div>
+        <p>También encontramos <strong>C y C++</strong>, que suelen clasificarse como lenguajes de alto nivel, aunque proporcionan mecanismos para trabajar con memoria y recursos del sistema de manera relativamente cercana al hardware.</p>
+      </div>
+    </details>
+
+    <!-- 4.9 -->
+    <details class="accordion reveal">
+      <summary>7. Aplicaciones de los lenguajes de alto nivel</summary>
+      <div class="acc-body">
+        <div class="grid grid-2">
+          <div class="card"><h4>4.9.1. Aplicaciones de escritorio</h4><p>Programas instalados en computadoras para administrar información, realizar cálculos, gestionar inventarios y procesar documentos.</p></div>
+          <div class="card"><h4>4.9.2. Desarrollo web</h4><p>Creación de páginas web, plataformas educativas, tiendas virtuales y sistemas administrativos.</p></div>
+          <div class="card"><h4>4.9.3. Aplicaciones móviles</h4><p>Desarrollo de aplicaciones para teléfonos inteligentes y tabletas.</p></div>
+          <div class="card"><h4>4.9.4. Inteligencia artificial</h4><p>Procesamiento de datos, aprendizaje automático, reconocimiento de patrones y desarrollo de asistentes inteligentes.</p></div>
+          <div class="card"><h4>4.9.5. Videojuegos</h4><p>Creación de videojuegos educativos, simuladores y experiencias interactivas.</p></div>
+          <div class="card"><h4>4.9.6. Bases de datos</h4><p>Consulta, almacenamiento, actualización y administración de información. SQL es un lenguaje especializado de alto nivel para bases de datos relacionales.</p></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 4.10 -->
+    <details class="accordion reveal">
+      <summary>8. Ejemplos prácticos utilizando Python</summary>
+      <div class="acc-body">
+        <p>Python es una excelente alternativa para comenzar a estudiar programación porque permite concentrarse en la lógica de los problemas sin tener que escribir instrucciones complejas de bajo nivel.</p>
+
+        <h4>Ejemplo 1. Mostrar un mensaje</h4>
+        <div class="code-window">
+<span class="fn">print</span>(<span class="str">"Bienvenidos a la programación"</span>)
+<span class="fn">print</span>(<span class="str">"Unidad Educativa Ibarra"</span>)
+<span class="fn">print</span>(<span class="str">"Primero de Bachillerato Técnico"</span>)
+        </div>
+        <p><strong>Explicación:</strong> <code>print()</code> es una función que permite mostrar información. Los textos se escriben entre comillas. Cada instrucción realiza una operación independiente.</p>
+
+        <h4>Ejemplo 2. Realizar una operación matemática</h4>
+        <div class="code-window">
+numero1 = <span class="num">25</span>
+numero2 = <span class="num">15</span>
+suma = numero1 + numero2
+resta = numero1 - numero2
+multiplicacion = numero1 * numero2
+division = numero1 / numero2
+<span class="fn">print</span>(<span class="str">"Suma:"</span>, suma)
+<span class="fn">print</span>(<span class="str">"Resta:"</span>, resta)
+<span class="fn">print</span>(<span class="str">"Multiplicación:"</span>, multiplicacion)
+<span class="fn">print</span>(<span class="str">"División:"</span>, division)
+        </div>
+        <p><strong>Explicación:</strong> el programa utiliza variables para almacenar números y operadores matemáticos para realizar diferentes cálculos.</p>
+
+        <h4>Ejemplo 3. Determinar si un estudiante está aprobado</h4>
+        <div class="code-window">
+nota = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Ingrese la calificación: "</span>))
+<span class="kw">if</span> nota &gt;= <span class="num">7</span>:
+    <span class="fn">print</span>(<span class="str">"Estudiante aprobado"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Estudiante no aprobado"</span>)
+        </div>
+        <p><strong>Explicación:</strong> <code>input()</code> recibe una calificación; <code>float()</code> convierte el dato en un número decimal; <code>if</code> comprueba si la nota es mayor o igual a 7; <code>else</code> ejecuta una instrucción alternativa.</p>
+
+        <h4>Ejemplo 4. Calcular el promedio de tres calificaciones</h4>
+        <div class="code-window">
+<span class="fn">print</span>(<span class="str">"REGISTRO DE CALIFICACIONES"</span>)
+nota1 = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Ingrese la primera nota: "</span>))
+nota2 = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Ingrese la segunda nota: "</span>))
+nota3 = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Ingrese la tercera nota: "</span>))
+promedio = (nota1 + nota2 + nota3) / <span class="num">3</span>
+<span class="fn">print</span>(<span class="str">"El promedio es:"</span>, <span class="fn">round</span>(promedio, <span class="num">2</span>))
+        </div>
+        <p><strong>Explicación:</strong> el programa recibe tres calificaciones, calcula el promedio y presenta el resultado con dos decimales.</p>
+      </div>
+    </details>
+
+    <!-- 4.11 -->
+    <details class="accordion reveal">
+      <summary>9. Comparación entre lenguajes de alto y bajo nivel</summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Característica</th><th>Alto nivel</th><th>Bajo nivel</th></tr>
+            <tr><td><strong>Abstracción</strong></td><td>Mayor</td><td>Menor</td></tr>
+            <tr><td><strong>Comprensión humana</strong></td><td>Generalmente más sencilla</td><td>Más especializada</td></tr>
+            <tr><td><strong>Relación con hardware</strong></td><td>Más indirecta</td><td>Más directa</td></tr>
+            <tr><td><strong>Escritura del código</strong></td><td>Utiliza estructuras y palabras clave</td><td>Utiliza instrucciones cercanas al procesador</td></tr>
+            <tr><td><strong>Portabilidad</strong></td><td>Generalmente mayor</td><td>Generalmente menor</td></tr>
+            <tr><td><strong>Control del hardware</strong></td><td>Más limitado o indirecto</td><td>Más directo</td></tr>
+            <tr><td><strong>Aprendizaje inicial</strong></td><td>Generalmente más sencillo</td><td>Requiere conocimientos especializados</td></tr>
+            <tr><td><strong>Ejemplos</strong></td><td>Python, Java, JavaScript</td><td>Ensamblador y lenguaje máquina</td></tr>
+          </table>
+        </div>
+        <h4>Ejemplo comparativo</h4>
+        <div class="grid grid-2">
+          <div class="card">
+            <h4>Alto nivel: Python</h4>
+            <div class="code-window"><span class="fn">print</span>(<span class="str">"Hola, mundo"</span>)</div>
+            <p style="margin-top:.5rem;font-size:.86rem">El programador expresa directamente la tarea que desea realizar.</p>
+          </div>
+          <div class="card">
+            <h4>Bajo nivel: ensamblador</h4>
+            <div class="code-window">MOV AH, 09h</div>
+            <p style="margin-top:.5rem;font-size:.86rem">Instrucción simbólica asociada a operaciones específicas de una arquitectura. Este fragmento aislado no constituye un programa completo.</p>
+          </div>
+        </div>
+        <p>No debemos interpretar que los lenguajes de alto nivel son siempre mejores. Cada categoría responde a necesidades diferentes. Para desarrollar una aplicación administrativa puede resultar conveniente Python; para programar determinadas funciones de un sistema embebido puede ser apropiado C o ensamblador.</p>
+      </div>
+    </details>
+
+    <!-- 4.12 -->
+    <details class="accordion reveal">
+      <summary>10. Relación entre los lenguajes de alto nivel y el hardware</summary>
+      <div class="acc-body">
+        <p>Aunque los lenguajes de alto nivel facilitan la programación, el procesador no ejecuta directamente instrucciones como <code>print()</code>, <code>if</code> o <code>while</code> de Python. El código debe pasar por mecanismos de traducción y ejecución.</p>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Etapa</th><th>Qué ocurre</th></tr>
+            <tr><td><strong>Código fuente</strong></td><td>Instrucciones escritas por el programador.</td></tr>
+            <tr><td><strong>Herramientas de traducción y ejecución</strong></td><td>Compiladores, intérpretes, máquinas virtuales o motores de ejecución.</td></tr>
+            <tr><td><strong>Instrucciones ejecutables</strong></td><td>Operaciones que el sistema puede ejecutar.</td></tr>
+            <tr><td><strong>Procesador y otros componentes</strong></td><td>CPU, memoria y dispositivos de entrada y salida.</td></tr>
+          </table>
+        </div>
+        <h4>Mecanismos concretos según el lenguaje</h4>
+        <ul>
+          <li><strong>Python</strong>, en su implementación CPython habitual, transforma el código en bytecode y lo ejecuta mediante una máquina virtual.</li>
+          <li><strong>Java</strong> suele compilar el código fuente a bytecode, que ejecuta la máquina virtual Java.</li>
+          <li><strong>JavaScript</strong> se ejecuta mediante motores que pueden utilizar interpretación y compilación JIT.</li>
+          <li><strong>C</strong> suele compilarse a código máquina para una arquitectura determinada.</li>
+        </ul>
+        <p>Estos procesos serán estudiados con mayor profundidad en el capítulo 5, dedicado a los compiladores e intérpretes.</p>
+      </div>
+    </details>
+
+    <!-- Glosario -->
+    <details class="accordion reveal">
+      <summary>Glosario de términos</summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Término</th><th>Definición</th></tr>
+            <tr><td><strong>Abstracción</strong></td><td>Proceso de representar una tarea ocultando detalles internos innecesarios.</td></tr>
+            <tr><td><strong>Alto nivel</strong></td><td>Categoría de lenguajes con mayor abstracción respecto al hardware.</td></tr>
+            <tr><td><strong>Biblioteca</strong></td><td>Conjunto de herramientas y funcionalidades reutilizables.</td></tr>
+            <tr><td><strong>Código fuente</strong></td><td>Instrucciones escritas por el programador.</td></tr>
+            <tr><td><strong>Compilador</strong></td><td>Herramienta que traduce código fuente a otra representación ejecutable o intermedia.</td></tr>
+            <tr><td><strong>Intérprete</strong></td><td>Programa que ejecuta instrucciones mediante un proceso de interpretación.</td></tr>
+            <tr><td><strong>Portabilidad</strong></td><td>Capacidad de un programa para funcionar en diferentes plataformas con las condiciones necesarias.</td></tr>
+            <tr><td><strong>Sintaxis</strong></td><td>Reglas que determinan cómo deben escribirse las instrucciones.</td></tr>
+            <tr><td><strong>Variable</strong></td><td>Elemento utilizado para almacenar un dato.</td></tr>
+            <tr><td><strong>Función</strong></td><td>Bloque de código que realiza una tarea específica.</td></tr>
+            <tr><td><strong>Bytecode</strong></td><td>Representación intermedia de instrucciones que puede ejecutar una máquina virtual.</td></tr>
+            <tr><td><strong>Hardware</strong></td><td>Componentes físicos de una computadora.</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<!-- ================= ACTIVIDADES ================= -->
+<section class="section" id="actividades">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Desarrollo de las actividades</span>
+      <h2>Actividades de aprendizaje mediante ERCA</h2>
+      <p class="lead">La metodología ERCA organiza el aprendizaje en cuatro etapas: Experiencia, Reflexión, Conceptualización y Aplicación.</p>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <span class="tag">E — Experiencia</span>
+        <h3 style="margin-top:.7rem">Actividad: Identificando los lenguajes de programación</h3>
+        <div class="code-window" style="margin-top:.5rem">
+<span class="fn">print</span>(<span class="str">"Hola"</span>)
+<span class="kw">if</span> nota &gt;= <span class="num">7</span>:
+    <span class="fn">print</span>(<span class="str">"Aprobado"</span>)
+        </div>
+        <p style="margin-top:.6rem">Responde:</p>
+        <ol>
+          <li>¿Qué palabras puedes comprender sin conocimientos avanzados de programación?</li>
+          <li>¿Qué información muestra la función <code>print()</code>?</li>
+          <li>¿Qué sucede cuando se cumple la condición?</li>
+          <li>¿Por qué estos ejemplos son más fáciles de leer que una secuencia de números binarios?</li>
+        </ol>
+      </div>
+      <div class="card reveal">
+        <span class="tag">R — Reflexión</span>
+        <h3 style="margin-top:.7rem">Actividad: La programación y la vida cotidiana</h3>
+        <ol>
+          <li>¿Por qué sería complicado desarrollar una aplicación escribiendo instrucciones binarias?</li>
+          <li>¿Qué ventajas tiene utilizar palabras y estructuras comprensibles?</li>
+          <li>¿Por qué un programador necesita elegir el lenguaje adecuado para cada proyecto?</li>
+          <li>¿Los lenguajes de alto nivel eliminan completamente la necesidad de conocer el hardware?</li>
+        </ol>
+      </div>
+      <div class="card reveal">
+        <span class="tag">C — Conceptualización</span>
+        <h3 style="margin-top:.7rem">Actividad: Construcción de un organizador gráfico</h3>
+        <p>Elabora un mapa conceptual que contenga: definición de lenguaje de alto nivel, características principales, abstracción, ventajas, limitaciones, ejemplos de lenguajes y aplicaciones informáticas.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">A — Aplicación</span>
+        <h3 style="margin-top:.7rem">Actividades prácticas</h3>
+        <ol>
+          <li><strong>Programa de bienvenida:</strong> solicita el nombre del estudiante y muestra un mensaje de bienvenida.</li>
+          <li><strong>Calculadora básica:</strong> solicita dos números y calcula suma, resta, multiplicación y división.</li>
+          <li><strong>Registro de calificaciones:</strong> solicita tres calificaciones, calcula el promedio y muestra si el estudiante aprobó o no (nota mínima 7).</li>
+          <li><strong>Investigación de lenguajes:</strong> investiga tres lenguajes de alto nivel diferentes a Python (año de aparición, creador, características, aplicaciones, ejemplo).</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem" class="reveal">Actividad grupal: ¿Qué lenguaje elegiríamos?</h3>
+    <div class="card reveal">
+      <p><strong>Situación problemática:</strong> una institución educativa necesita desarrollar tres soluciones informáticas:</p>
+      <ol>
+        <li>Un sistema para administrar las calificaciones de los estudiantes.</li>
+        <li>Una aplicación móvil para consultar información institucional.</li>
+        <li>Una página web para publicar noticias y actividades.</li>
+      </ol>
+      <p>Organicen equipos de trabajo y seleccionen un lenguaje apropiado para cada solución. Completen la siguiente tabla y presenten sus decisiones explicando las razones de su selección.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Proyecto</th><th>Lenguaje seleccionado</th><th>Justificación</th></tr>
+          <tr><td>Sistema de calificaciones</td><td>—</td><td>—</td></tr>
+          <tr><td>Aplicación móvil</td><td>—</td><td>—</td></tr>
+          <tr><td>Página web</td><td>—</td><td>—</td></tr>
+        </table>
+      </div>
+      <div class="micro warn">
+        <strong>RETO RÁPIDO</strong>
+        Prueba el selector de lenguajes del laboratorio y compara sus recomendaciones con las
+        decisiones de tu equipo. ¿Coinciden? ¿Por qué?
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem" class="reveal">Preguntas de reflexión</h3>
+    <div class="card reveal">
+      <ol>
+        <li>¿Por qué los lenguajes de alto nivel facilitaron el desarrollo del software?</li>
+        <li>¿Qué relación existe entre abstracción y facilidad de programación?</li>
+        <li>¿Qué ventajas ofrece Python para una persona que aprende programación?</li>
+        <li>¿Por qué un programa escrito en un lenguaje de alto nivel necesita herramientas para ejecutarse?</li>
+        <li>¿En qué situaciones podría ser conveniente utilizar un lenguaje de bajo nivel?</li>
+        <li>¿Por qué es importante conocer las características de diferentes lenguajes antes de desarrollar un proyecto?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LABORATORIO ================= -->
+<section class="section" id="laboratorio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Laboratorio práctico</span>
+      <h2>Intérprete didáctico de Python · Selector de lenguajes</h2>
+      <p class="lead">Dos laboratorios para experimentar con lenguajes de alto nivel. El intérprete reconoce un subconjunto seguro de Python y no ejecuta código arbitrario.</p>
+    </div>
+
+    <!-- LAB 1: intérprete didáctico -->
+    <div class="lab reveal">
+      <h3>Laboratorio 1 · Intérprete didáctico de Python</h3>
+      <p><strong>Contextualización:</strong> en los lenguajes de alto nivel puedes escribir instrucciones como <code>print("Hola")</code>, asignar variables y usar condicionales. Este laboratorio te permite observar la salida de tus programas.</p>
+      <p><strong>Objetivo:</strong> comprender cómo las instrucciones de alto nivel producen resultados sin que el programador escriba código de máquina.</p>
+
+      <div class="lab-grid" style="margin-top:1rem">
+        <div>
+          <label for="pyCode">Escribe tu programa en Python</label>
+          <textarea id="pyCode" aria-label="Editor de Python didáctico">nota1 = 8
+nota2 = 9
+nota3 = 10
+promedio = (nota1 + nota2 + nota3) / 3
+print("El promedio es:", promedio)
+if promedio >= 7:
+    print("Estudiante aprobado")
+else:
+    print("Estudiante no aprobado")</textarea>
+          <div class="lab-controls">
+            <button class="btn btn-primary btn-small" id="pyRun">▶ Ejecutar</button>
+            <button class="btn btn-secondary btn-small" id="pyReset">↺ Restablecer</button>
+          </div>
+          <p style="font-size:.82rem;color:var(--text-dim);margin-top:.6rem">
+            Instrucciones reconocidas: asignaciones (<code>variable = expresión</code>), <code>print(...)</code>,
+            <code>if ...:</code>, <code>else:</code>, operadores <code>+ - * / **</code> y comparadores
+            <code>&gt;= &lt;= == != &gt; &lt;</code>. Para <code>input()</code> usa los campos de abajo.
+          </p>
+        </div>
+        <div>
+          <h4>Salida del programa</h4>
+          <div class="lab-output" id="pyOutput" aria-live="polite">Presiona «Ejecutar» para ver la salida.</div>
+        </div>
+      </div>
+
+      <h4 style="margin-top:1.2rem">Valores para input() (opcional)</h4>
+      <div class="lab-inputs">
+        <div>
+          <label for="inp1">input 1</label>
+          <input id="inp1" type="text" value="8" style="width:100%;background:#0a1020;color:#cfe0ff;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;font-family:var(--mono)">
+        </div>
+        <div>
+          <label for="inp2">input 2</label>
+          <input id="inp2" type="text" value="9" style="width:100%;background:#0a1020;color:#cfe0ff;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;font-family:var(--mono)">
+        </div>
+        <div>
+          <label for="inp3">input 3</label>
+          <input id="inp3" type="text" value="10" style="width:100%;background:#0a1020;color:#cfe0ff;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;font-family:var(--mono)">
+        </div>
+      </div>
+
+      <div class="micro warn" style="margin-top:1rem">
+        <strong>OJO CON ESTO</strong>
+        El intérprete didáctico reconoce solo un subconjunto de Python. No ejecuta código
+        arbitrario ni usa <code>eval()</code>: analiza las instrucciones con reglas propias.
+      </div>
+
+      <h4 style="margin-top:1.2rem">Preguntas de análisis</h4>
+      <ul>
+        <li>¿Qué ocurre si cambias las notas para que el promedio sea menor que 7? ¿Qué rama del <code>if</code> se ejecuta?</li>
+        <li>¿Por qué <code>print()</code> muestra el resultado sin que escribas instrucciones binarias?</li>
+        <li>¿Qué error sintáctico aparece si olvidas los dos puntos en el <code>if</code>?</li>
+      </ul>
+    </div>
+
+    <!-- LAB 2: selector de lenguajes -->
+    <div class="lab reveal">
+      <h3>Laboratorio 2 · Selector de lenguajes según el proyecto</h3>
+      <p><strong>Contextualización:</strong> no existe un lenguaje mejor para todos los proyectos. La elección depende de las necesidades, los recursos y el nivel de control requerido.</p>
+      <p><strong>Objetivo:</strong> relacionar un tipo de proyecto con lenguajes de alto nivel recomendados y justificar la elección.</p>
+
+      <div style="margin-top:1rem">
+        <label for="projectSelect">Selecciona el tipo de proyecto</label>
+        <select id="projectSelect">
+          <option value="escritorio">Aplicación de escritorio</option>
+          <option value="web">Página o aplicación web</option>
+          <option value="movil">Aplicación móvil</option>
+          <option value="ia">Inteligencia artificial / análisis de datos</option>
+          <option value="videojuego">Videojuego</option>
+          <option value="empresarial">Sistema empresarial</option>
+          <option value="educacion">Aplicación educativa</option>
+        </select>
+        <div class="lab-controls">
+          <button class="btn btn-primary btn-small" id="selectRun">Recomendar lenguajes</button>
+        </div>
+        <div class="lab-output" id="selectOutput" style="margin-top:.8rem;min-height:120px" aria-live="polite">Selecciona un proyecto y presiona «Recomendar lenguajes».</div>
+      </div>
+
+      <div class="micro" style="margin-top:1rem">
+        <strong>PIENSA UN MOMENTO</strong>
+        Las recomendaciones son orientativas y se basan en los lenguajes presentados en el
+        capítulo. En un proyecto real también influyen el equipo, los recursos, los plazos y
+        las bibliotecas disponibles.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESAFÍO INTEGRADOR ================= -->
+<section class="section" id="desafio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Desafío integrador</span>
+      <h2>Proyecto: Sistema de reportes para un emprendimiento local</h2>
+    </div>
+    <div class="card reveal">
+      <div class="grid grid-2">
+        <div>
+          <h4>Nombre</h4>
+          <p><strong>“Reportes con Python”</strong> — un programa sencillo que calcula promedios, totales o resultados para un emprendimiento o institución de tu entorno.</p>
+          <h4>Problema</h4>
+          <p>Un emprendimiento familiar o una institución educativa de tu comunidad necesita calcular promedios de ventas, notas o costos, y presentar un reporte claro. Hacerlo manualmente es lento y propenso a errores.</p>
+          <h4>Objetivo</h4>
+          <p>Diseñar y escribir un programa en Python que solicite datos, realice cálculos, use una estructura condicional y presente un reporte comprensible, aplicando los conceptos de abstracción, reutilización y mantenibilidad propios de los lenguajes de alto nivel.</p>
+        </div>
+        <div>
+          <h4>Producto esperado</h4>
+          <ul>
+            <li>Código fuente comentado en Python.</li>
+            <li>Tabla de pruebas con al menos tres casos.</li>
+            <li>Explicación de por qué elegiste Python y no otro lenguaje.</li>
+            <li>Comparación breve entre alto y bajo nivel aplicada al proyecto.</li>
+            <li>Reflexión sobre abstracción y portabilidad.</li>
+          </ul>
+          <h4>Requisitos técnicos</h4>
+          <ul>
+            <li>Solicitar al menos tres datos de entrada.</li>
+            <li>Realizar al menos un cálculo con operadores.</li>
+            <li>Usar al menos una estructura condicional (<code>if/else</code>).</li>
+            <li>Mostrar un reporte con <code>print()</code>.</li>
+            <li>Incluir comentarios que expliquen las instrucciones.</li>
+          </ul>
+        </div>
+      </div>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Identifica la necesidad: ¿qué debe calcular el programa y para quién?</li>
+        <li>Diseña el algoritmo en lenguaje natural.</li>
+        <li>Escribe el programa en Python usando variables, operadores, <code>input()</code>, <code>print()</code> y <code>if/else</code>.</li>
+        <li>Prueba con diferentes datos y registra los resultados.</li>
+        <li>Explica por qué Python es adecuado para este proyecto y menciona una limitación.</li>
+        <li>Compara brevemente cómo se haría en bajo nivel y por qué sería más complejo.</li>
+      </ol>
+      <h4>Evidencias</h4>
+      <ul>
+        <li>Código fuente comentado.</li>
+        <li>Tabla de pruebas.</li>
+        <li>Explicación de la elección del lenguaje.</li>
+        <li>Reflexión metacognitiva final.</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Se valoran la comprensión conceptual, la identificación de características, la programación en Python, la resolución de problemas y el trabajo colaborativo. Consulta la rúbrica de la sección siguiente.</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul>
+        <li>¿Qué fue lo más difícil de tu programa y cómo lo resolviste?</li>
+        <li>¿Qué error cometiste y qué aprendiste de él?</li>
+        <li>¿Cómo aplicarías este conocimiento para resolver una necesidad de tu comunidad?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVALUACIÓN FINAL ================= -->
+<section class="section" id="evaluacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Evaluación lúdica final</span>
+      <h2>Pon a prueba tu comprensión</h2>
+      <p class="lead">Cinco preguntas, cuatro alternativas cada una, una sola respuesta correcta. Recibirás retroalimentación inmediata y no podrás avanzar sin responder.</p>
+    </div>
+    <div class="final-quiz reveal" id="finalQuiz"></div>
+  </div>
+</section>
+
+<!-- ================= RÚBRICA ================= -->
+<section class="section" id="rubrica">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Rúbrica de evaluación por competencias</span>
+      <h2>Criterios para orientar tu mejora</h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="rubric-table">
+        <tr>
+          <th>Criterio</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td>Comprensión conceptual (20 %)</td>
+          <td>Explica con claridad los conceptos y sus relaciones.</td>
+          <td>Comprende la mayoría de los conceptos.</td>
+          <td>Presenta algunas confusiones.</td>
+          <td>Tiene dificultades para identificar los conceptos.</td>
+        </tr>
+        <tr>
+          <td>Identificación de características (20 %)</td>
+          <td>Reconoce y explica las características principales.</td>
+          <td>Identifica varias características.</td>
+          <td>Reconoce pocas características.</td>
+          <td>No identifica las características fundamentales.</td>
+        </tr>
+        <tr>
+          <td>Programación en Python (25 %)</td>
+          <td>Desarrolla correctamente los programas solicitados.</td>
+          <td>Desarrolla programas con errores menores.</td>
+          <td>Necesita apoyo para completar los programas.</td>
+          <td>No logra construir los programas propuestos.</td>
+        </tr>
+        <tr>
+          <td>Resolución de problemas (20 %)</td>
+          <td>Propone soluciones ordenadas y justificadas.</td>
+          <td>Resuelve los problemas principales.</td>
+          <td>Requiere orientación frecuente.</td>
+          <td>Presenta dificultades para plantear soluciones.</td>
+        </tr>
+        <tr>
+          <td>Trabajo colaborativo (15 %)</td>
+          <td>Participa y aporta activamente al equipo.</td>
+          <td>Participa de manera adecuada.</td>
+          <td>Participa ocasionalmente.</td>
+          <td>Presenta poca participación.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CIERRE ================= -->
+<section class="section" id="cierre">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Cierre pedagógico</span>
+      <h2>Lo que te llevas de este taller</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <h3>Síntesis conceptual</h3>
+        <ul>
+          <li>Los lenguajes de alto nivel permiten escribir instrucciones mediante estructuras más comprensibles para las personas.</li>
+          <li>Ocultan numerosos detalles del funcionamiento interno del hardware.</li>
+          <li>Entre sus características: facilidad de lectura y escritura, mayor abstracción, reutilización de código, bibliotecas, mantenimiento y portabilidad.</li>
+          <li>Entre los lenguajes más conocidos: Python, Java, JavaScript, C#, PHP, Kotlin y Swift.</li>
+          <li>Se usan en aplicaciones de escritorio, web, móviles, videojuegos, sistemas empresariales, inteligencia artificial y bases de datos.</li>
+          <li>No todos los lenguajes son apropiados para cualquier proyecto: la elección depende de las necesidades, los recursos, la plataforma y los objetivos.</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <h3>Habilidades desarrolladas</h3>
+        <ul>
+          <li>Explicar el concepto de abstracción y sus niveles.</li>
+          <li>Comparar lenguajes de alto y bajo nivel.</li>
+          <li>Escribir programas sencillos en Python.</li>
+          <li>Usar variables, operadores, <code>print()</code>, <code>input()</code> y estructuras condicionales.</li>
+          <li>Seleccionar el lenguaje adecuado según el proyecto.</li>
+          <li>Reflexionar sobre las ventajas y limitaciones de los lenguajes de alto nivel.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:1.2rem">
+      <h3>Actividad de transferencia</h3>
+      <p>Elige un problema cotidiano de tu institución o comunidad (por ejemplo, calcular el promedio de las notas de un curso, el total de ventas de una feria o el costo de un proyecto). Escribe un programa en Python que lo resuelva, usando variables, operadores, <code>print()</code> y una estructura condicional. Comparte tu programa y explica por qué elegiste Python.</p>
+      <div class="micro ok">
+        <strong>MENSAJE INSPIRADOR</strong>
+        Los lenguajes de alto nivel permiten que el programador se concentre principalmente en
+        resolver problemas mediante algoritmos y estructuras de programación, sin tener que
+        administrar directamente todos los detalles del hardware. La programación no consiste
+        solamente en escribir instrucciones: implica analizar problemas, diseñar soluciones,
+        probar resultados y mejorar continuamente el código. Sigue investigando, experimentando
+        y creando.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIARIO ================= -->
+<section class="section" id="diario">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Diario de aprendizaje</span>
+      <h2>Reflexiona sobre tu proceso</h2>
+      <p class="lead">Este espacio es voluntario y privado. No se almacena ningún dato personal; tus respuestas quedan solo en tu dispositivo.</p>
+    </div>
+    <div class="card diary reveal">
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d4">¿Qué puedo mejorar?</label>
+      <textarea id="d4" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d5" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <button class="btn btn-secondary btn-small" id="saveDiary">Guardar en mi dispositivo</button>
+      <span id="diaryStatus" style="font-size:.85rem;color:var(--ok);margin-left:.6rem"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL DOCENTE ================= -->
+<section class="section" id="docente">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Recursos de apoyo para el docente</span>
+      <h2>Panel docente</h2>
+    </div>
+    <div class="teacher-panel reveal">
+      <h3>Orientaciones metodológicas</h3>
+      <p><strong>Propósito:</strong> que el estudiante comprenda qué son los lenguajes de alto nivel, explique el concepto de abstracción, compare alto y bajo nivel y escriba pequeños programas en Python.</p>
+      <p><strong>Recomendaciones:</strong> acompaña la exploración con preguntas guía; promueve que cada estudiante explique con sus propias palabras qué significa abstracción; utiliza el intérprete didáctico para que experimenten con la salida de sus programas; conecta los ejemplos con problemas de la institución educativa.</p>
+
+      <h3>Planificación sugerida</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Momento</th><th>Recursos</th><th>Tiempo estimado</th></tr>
+          <tr><td>Activación y diagnóstico</td><td>Portada, situación del promedio, diagnóstico inicial</td><td>1 hora</td></tr>
+          <tr><td>Contenido y construcción</td><td>Acordeones temáticos, microaprendizajes, escalera de abstracción</td><td>2–3 horas</td></tr>
+          <tr><td>Actividades ERCA y prácticas</td><td>Actividades individuales y grupales</td><td>2 horas</td></tr>
+          <tr><td>Laboratorios</td><td>Intérprete didáctico y selector de lenguajes</td><td>1–2 horas</td></tr>
+          <tr><td>Desafío integrador</td><td>Proyecto “Reportes con Python”</td><td>2–3 horas</td></tr>
+          <tr><td>Evaluación y cierre</td><td>Cuestionario final, rúbrica, diario</td><td>1 hora</td></tr>
+        </table>
+      </div>
+
+      <h3>Evaluación</h3>
+      <p>Utiliza la rúbrica de competencias de esta página y el cuestionario final como evidencia de comprensión. Recuerda que la evaluación formativa (diagnóstico, microaprendizajes, laboratorios) orienta la mejora y no debe tener carácter punitivo.</p>
+
+      <h3>Adaptaciones</h3>
+      <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong> trabaja con el ejemplo del promedio paso a paso, ofrece plantillas de código y permite que primero describan el algoritmo en lenguaje natural antes de escribirlo en Python.</p>
+      <p><strong>Para contextos con conectividad limitada:</strong> imprime los acordeones y los laboratorios en versión papel; el intérprete didáctico puede reemplazarse con una tabla de instrucciones y salidas esperadas.</p>
+
+      <h3>Recomendaciones y extensiones</h3>
+      <p>Como continuación, propone la introducción a variables, operadores, estructuras condicionales, ciclos y funciones en Python. Conecta con Matemáticas (operaciones y promedios), Lengua y Literatura (redacción de reportes claros), Ciencias Sociales (impacto social de la tecnología) y Emprendimiento (automatización de procesos locales).</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      Bucle creativo
+      <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+    </div>
+    <div class="footer-note">
+      Diseñado por: Edwin Méndez J.
+      <br>Lenguajes de Alto Nivel · Bachillerato ecuatoriano
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   BUCLE CREATIVO — Lógica de interacción (Capítulo 4)
+   ============================================================ */
+
+/* ---------- Barra de progreso de lectura ---------- */
+(function(){
+  const bar = document.getElementById('progress-bar');
+  const update = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    bar.style.width = pct + '%';
+  };
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
+
+/* ---------- Menú móvil ---------- */
+(function(){
+  const toggle = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+    toggle.textContent = open ? '✕' : '☰';
+  });
+  links.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.textContent = '☰';
+    });
+  });
+})();
+
+/* ---------- Animación de aparición (reveal) ---------- */
+(function(){
+  const items = document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){
+    items.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, {threshold:.12});
+  items.forEach(el => obs.observe(el));
+})();
+
+/* ============================================================
+   DIAGNÓSTICO INICIAL
+   ============================================================ */
+(function(){
+  const preguntas = [
+    {
+      q: '¿Qué caracteriza principalmente a un lenguaje de alto nivel?',
+      opts: [
+        'Utiliza exclusivamente números binarios.',
+        'Permite escribir instrucciones más comprensibles para las personas.',
+        'Funciona únicamente en una computadora específica.',
+        'Necesita que el programador controle directamente todos los registros del procesador.'
+      ],
+      correct: 1,
+      ok: '¡Correcto! Los lenguajes de alto nivel permiten expresar instrucciones mediante estructuras más comprensibles para las personas.',
+      bad: 'Los lenguajes de alto nivel se caracterizan por permitir instrucciones más comprensibles para las personas.'
+    },
+    {
+      q: '¿Qué significa abstracción en programación?',
+      opts: [
+        'Eliminar todos los datos de un programa.',
+        'Convertir automáticamente un programa en una página web.',
+        'Ocultar detalles internos innecesarios y trabajar con representaciones más sencillas.',
+        'Escribir instrucciones exclusivamente en lenguaje máquina.'
+      ],
+      correct: 2,
+      ok: '¡Muy bien! La abstracción consiste en representar una tarea mediante instrucciones sencillas, ocultando los detalles internos que no son necesarios.',
+      bad: 'La abstracción oculta detalles internos innecesarios y trabaja con representaciones más sencillas.'
+    },
+    {
+      q: '¿Cuál de los siguientes lenguajes se utiliza ampliamente en inteligencia artificial y educación?',
+      opts: [
+        'Python.',
+        'Lenguaje máquina.',
+        'Ensamblador.',
+        'Código binario.'
+      ],
+      correct: 0,
+      ok: '¡Exacto! Python se utiliza en educación, automatización, análisis de datos e inteligencia artificial.',
+      bad: 'Python es el lenguaje de alto nivel ampliamente utilizado en inteligencia artificial y educación.'
+    },
+    {
+      q: '¿Cuál es una ventaja de los lenguajes de alto nivel?',
+      opts: [
+        'No necesitan herramientas de ejecución.',
+        'Siempre consumen menos memoria que cualquier lenguaje de bajo nivel.',
+        'Funcionan sin depender del sistema operativo.',
+        'Facilitan la lectura, escritura y mantenimiento del código.'
+      ],
+      correct: 3,
+      ok: '¡Correcto! Los lenguajes de alto nivel facilitan la lectura, escritura y mantenimiento del código.',
+      bad: 'Una ventaja de los lenguajes de alto nivel es que facilitan la lectura, escritura y mantenimiento del código.'
+    },
+    {
+      q: '¿Qué permite realizar la función print() en Python?',
+      opts: [
+        'Crear una base de datos automáticamente.',
+        'Mostrar información en pantalla.',
+        'Apagar el procesador.',
+        'Traducir el programa a lenguaje ensamblador.'
+      ],
+      correct: 1,
+      ok: '¡Muy bien! print() es una función que permite mostrar información.',
+      bad: 'print() permite mostrar información en pantalla.'
+    }
+  ];
+
+  const cont = document.getElementById('diagnosticoContainer');
+  const result = document.getElementById('diagnosticoResult');
+  const text = document.getElementById('diagnosticoText');
+  let respondidas = 0;
+  let aciertos = 0;
+
+  function render(){
+    cont.innerHTML = '';
+    respondidas = 0;
+    aciertos = 0;
+    result.style.display = 'none';
+
+    preguntas.forEach((p, i) => {
+      const box = document.createElement('div');
+      box.className = 'quiz-box';
+      const title = document.createElement('p');
+      title.className = 'q-title';
+      title.textContent = (i+1) + '. ' + p.q;
+      box.appendChild(title);
+
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      p.opts.forEach((o, j) => {
+        const label = document.createElement('label');
+        label.className = 'opt';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'diag' + i;
+        input.value = j;
+        const span = document.createElement('span');
+        span.textContent = o;
+        label.appendChild(input);
+        label.appendChild(span);
+        opts.appendChild(label);
+      });
+      box.appendChild(opts);
+
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+      box.appendChild(fb);
+
+      let answered = false;
+      opts.addEventListener('change', (e) => {
+        if(answered) return;
+        if(!e.target.matches('input[type=radio]')) return;
+        answered = true;
+        respondidas++;
+        const val = Number(e.target.value);
+        const isOk = val === p.correct;
+        if(isOk) aciertos++;
+        fb.className = 'feedback show ' + (isOk ? 'ok' : 'bad');
+        fb.textContent = isOk ? p.ok : p.bad;
+        opts.querySelectorAll('.opt').forEach((lab, k) => {
+          lab.querySelector('input').disabled = true;
+          if(k === p.correct) lab.classList.add('correct');
+          else if(k === val && !isOk) lab.classList.add('incorrect');
+        });
+        if(respondidas === preguntas.length) mostrarResultado();
+      });
+
+      cont.appendChild(box);
+    });
+  }
+
+  function mostrarResultado(){
+    result.style.display = 'block';
+    let msg = '';
+    if(aciertos <= 1){
+      msg = 'Tu punto de partida es inicial. No te preocupes: este taller está diseñado para que avances paso a paso. Comienza por el acordeón «¿Qué son los lenguajes de alto nivel?» y revisa cada ejemplo con calma.';
+    } else if(aciertos <= 3){
+      msg = 'Tienes una base en proceso. Ya reconoces algunos conceptos. Te recomendamos profundizar en el concepto de abstracción y practicar con el intérprete didáctico.';
+    } else {
+      msg = '¡Tu punto de partida es satisfactorio! Muestras una buena comprensión. Aprovecha para aplicar lo aprendido en el desafío integrador y profundizar en la comparación alto/bajo nivel.';
+    }
+    text.innerHTML = '<strong>' + aciertos + ' de ' + preguntas.length + ' respuestas correctas.</strong> ' + msg;
+  }
+
+  document.getElementById('resetDiagnostico').addEventListener('click', render);
+  render();
+})();
+
+/* ============================================================
+   LABORATORIO 1 — Intérprete didáctico de Python
+   Sin eval(). Analizador propio de un subconjunto seguro.
+   ============================================================ */
+(function(){
+  const codeArea = document.getElementById('pyCode');
+  const output = document.getElementById('pyOutput');
+  const btnRun = document.getElementById('pyRun');
+  const btnReset = document.getElementById('pyReset');
+  const CODIGO_INICIAL = codeArea.value;
+
+  let inputQueue = [];
+  let inputIdx = 0;
+
+  function siguienteInput(){
+    if(inputIdx < inputQueue.length){
+      return inputQueue[inputIdx++];
+    }
+    return '';
+  }
+
+  function esNumero(v){
+    return typeof v === 'number' && !isNaN(v);
+  }
+
+  function formatear(v){
+    if(typeof v === 'number'){
+      if(Number.isInteger(v)) return String(v);
+      return String(parseFloat(v.toFixed(6)));
+    }
+    return String(v);
+  }
+
+  function ejecutar(){
+    inputQueue = [
+      document.getElementById('inp1').value,
+      document.getElementById('inp2').value,
+      document.getElementById('inp3').value
+    ];
+    inputIdx = 0;
+
+    const lineas = codeArea.value.split('\n');
+    const vars = {};
+    const salida = [];
+    let error = null;
+
+    // Pila de contextos: {tipo:'if'|'else', activo:bool}
+    const contexto = [];
+
+    const activo = () => contexto.every(c => c.activo);
+
+    const evalExpr = (expr) => {
+      let e = expr.trim();
+
+      // Reemplazar input() por siguiente valor de la cola
+      e = e.replace(/input\s*\(\s*(['"]).*?\1\s*\)/g, () => {
+        return JSON.stringify(siguienteInput());
+      });
+      // Reemplazar float(...) y int(...)
+      e = e.replace(/float\s*\(/g, 'Number(');
+      e = e.replace(/int\s*\(/g, 'Math.trunc(');
+      e = e.replace(/round\s*\(/g, 'Math.round(');
+      e = e.replace(/\*\*/g, '**');
+
+      // Reemplazar variables por sus valores
+      Object.keys(vars).forEach(k => {
+        const re = new RegExp('\\b' + k + '\\b', 'g');
+        let val = vars[k];
+        if(typeof val === 'string') val = JSON.stringify(val);
+        e = e.replace(re, val);
+      });
+
+      // Validar caracteres permitidos
+      if(!/^[\d\s\+\-\*\/\(\)\.\,\<\>\=\!\&\|\?\:\"\'A-Za-z_]+$/.test(e)){
+        throw new Error('Expresión no permitida: ' + expr);
+      }
+      // Bloquear identificadores peligrosos
+      if(/\b(eval|Function|window|document|globalThis|constructor|prototype|import|require)\b/.test(e)){
+        throw new Error('Expresión no permitida por seguridad.');
+      }
+      try{
+        return Function('"use strict";return (' + e + ');')();
+      } catch(err){
+        throw new Error('No se pudo evaluar: ' + expr);
+      }
+    };
+
+    for(let i = 0; i < lineas.length; i++){
+      const raw = lineas[i].replace(/\t/g, '    ');
+      const trim = raw.trim();
+      const n = i + 1;
+      if(!trim || trim.startsWith('#')) continue;
+
+      try{
+        // Indentación simple: contamos espacios iniciales
+        const indent = raw.length - raw.replace(/^\s+/, '').length;
+
+        // Estructuras de control
+        if(/^if\s+.+:$/.test(trim)){
+          const cond = trim.slice(3, -1).trim();
+          const cumple = activo() ? Boolean(evalExpr(cond)) : false;
+          contexto.push({tipo:'if', activo: cumple});
+          continue;
+        }
+        if(trim === 'else:'){
+          // Modificar el último contexto: si era if activo, ahora no; si no, ahora sí
+          const top = contexto[contexto.length - 1];
+          if(!top || top.tipo !== 'if'){
+            throw new Error('Línea ' + n + ': else sin if correspondiente.');
+          }
+          top.activo = !top.activo;
+          top.tipo = 'else';
+          continue;
+        }
+        // Cierre implícito de bloque: si la línea siguiente no está indentada,
+        // las estructuras se cierran al final del archivo o al encontrar nueva línea no indentada
+        // Para simplificar: cuando encontramos una línea no indentada y hay contextos abiertos,
+        // los cerramos (excepto si la línea es else o elif).
+        if(indent === 0 && contexto.length > 0 && !/^else:$/.test(trim)){
+          // Si la línea anterior pertenecía a un bloque if/else, cerramos el bloque
+          contexto.length = 0;
+        }
+
+        if(!activo()) continue;
+
+        // print(...)
+        if(/^print\s*\(/.test(trim)){
+          const m = trim.match(/^print\s*\((.*)\)$/);
+          if(!m){
+            throw new Error('Línea ' + n + ': paréntesis desbalanceados en print.');
+          }
+          const args = m[1].trim();
+          if(args === ''){ salida.push(''); continue; }
+          // Separar argumentos por coma (respetando comillas simples)
+          const partes = [];
+          let actual = '';
+          let enCadena = false;
+          let comilla = '';
+          for(let k = 0; k < args.length; k++){
+            const c = args[k];
+            if(!enCadena && (c === '"' || c === "'")){ enCadena = true; comilla = c; actual += c; }
+            else if(enCadena && c === comilla){ enCadena = false; actual += c; }
+            else if(!enCadena && c === ','){ partes.push(actual.trim()); actual = ''; }
+            else { actual += c; }
+          }
+          if(actual.trim() !== '') partes.push(actual.trim());
+
+          const valores = partes.map(p => {
+            if(/^".*"$/.test(p) || /^'.*'$/.test(p)){
+              return p.slice(1, -1);
+            }
+            return formatear(evalExpr(p));
+          });
+          salida.push(valores.join(' '));
+          continue;
+        }
+
+        // Asignación
+        const asig = trim.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/);
+        if(asig){
+          const nombre = asig[1];
+          const expr = asig[2];
+          vars[nombre] = evalExpr(expr);
+          continue;
+        }
+
+        // Instrucción no reconocida
+        throw new Error('Línea ' + n + ': instrucción no reconocida: ' + trim);
+      } catch(err){
+        error = err.message;
+        break;
+      }
+    }
+
+    if(error){
+      output.textContent = '❌ Error: ' + error;
+    } else {
+      output.textContent = salida.length ? salida.join('\n') : '(El programa no produjo salida visible. Recuerda usar print() para mostrar resultados.)';
+    }
+  }
+
+  btnRun.addEventListener('click', ejecutar);
+  btnReset.addEventListener('click', () => {
+    codeArea.value = CODIGO_INICIAL;
+    document.getElementById('inp1').value = '8';
+    document.getElementById('inp2').value = '9';
+    document.getElementById('inp3').value = '10';
+    output.textContent = 'Presiona «Ejecutar» para ver la salida.';
+  });
+})();
+
+/* ============================================================
+   LABORATORIO 2 — Selector de lenguajes según el proyecto
+   Basado en la sección 4.8 y la actividad grupal 4.14.
+   ============================================================ */
+(function(){
+  const select = document.getElementById('projectSelect');
+  const output = document.getElementById('selectOutput');
+  const btn = document.getElementById('selectRun');
+
+  const RECOMENDACIONES = {
+    escritorio: {
+      lenguajes: ['Python', 'C#', 'Java'],
+      justificacion: 'Para aplicaciones de escritorio se usan lenguajes con bibliotecas de interfaz gráfica. Python (con Tkinter/PyQt) es sencillo para aprender; C# y Java son comunes en sistemas empresariales.'
+    },
+    web: {
+      lenguajes: ['JavaScript', 'PHP', 'Python'],
+      justificacion: 'JavaScript es el lenguaje principal del lado del cliente. PHP se usa en el lado del servidor y administración de contenidos. Python también se usa con frameworks web.'
+    },
+    movil: {
+      lenguajes: ['Kotlin', 'Swift', 'Java'],
+      justificacion: 'Kotlin es el lenguaje moderno para Android; Swift para iOS y macOS; Java sigue presente en Android y sistemas empresariales.'
+    },
+    ia: {
+      lenguajes: ['Python', 'C++'],
+      justificacion: 'Python es el lenguaje más utilizado en inteligencia artificial y análisis de datos por sus bibliotecas. C++ se usa cuando se requiere alto rendimiento en componentes específicos.'
+    },
+    videojuego: {
+      lenguajes: ['C#', 'C++', 'JavaScript'],
+      justificacion: 'C# se usa en motores como Unity; C++ en motores de alto rendimiento; JavaScript en videojuegos web y educativos.'
+    },
+    empresarial: {
+      lenguajes: ['Java', 'C#', 'Python'],
+      justificacion: 'Java y C# son comunes en sistemas empresariales de gran escala. Python se usa en automatización y análisis.'
+    },
+    educacion: {
+      lenguajes: ['Python', 'JavaScript', 'Ruby'],
+      justificacion: 'Python destaca por su sintaxis clara y su uso en educación. JavaScript permite aplicaciones interactivas en el navegador. Ruby es conocido por su sintaxis expresiva.'
+    }
+  };
+
+  btn.addEventListener('click', () => {
+    const key = select.value;
+    const r = RECOMENDACIONES[key];
+    if(!r){ output.textContent = 'Selecciona un proyecto.'; return; }
+    output.textContent =
+      'Proyecto seleccionado: ' + select.options[select.selectedIndex].text + '\n\n' +
+      'Lenguajes recomendados: ' + r.lenguajes.join(', ') + '\n\n' +
+      'Justificación: ' + r.justificacion + '\n\n' +
+      'Recuerda: la elección final depende también del equipo, los recursos, los plazos y las bibliotecas disponibles.';
+  });
+})();
+
+/* ============================================================
+   EVALUACIÓN LÚDICA FINAL — 5 preguntas
+   ============================================================ */
+(function(){
+  const preguntas = [
+    {
+      q: '¿Qué caracteriza principalmente a un lenguaje de alto nivel?',
+      opts: [
+        'Utiliza exclusivamente números binarios.',
+        'Permite escribir instrucciones más comprensibles para las personas.',
+        'Funciona únicamente en una computadora específica.',
+        'Necesita que el programador controle directamente todos los registros del procesador.'
+      ],
+      correct: 1,
+      exp: 'Los lenguajes de alto nivel ofrecen un mayor nivel de abstracción respecto al hardware, permitiendo desarrollar programas mediante instrucciones y estructuras más comprensibles para los seres humanos.'
+    },
+    {
+      q: '¿Qué significa abstracción en programación?',
+      opts: [
+        'Eliminar todos los datos de un programa.',
+        'Convertir automáticamente un programa en una página web.',
+        'Ocultar detalles internos innecesarios y trabajar con representaciones más sencillas.',
+        'Escribir instrucciones exclusivamente en lenguaje máquina.'
+      ],
+      correct: 2,
+      exp: 'La abstracción consiste en representar una tarea mediante instrucciones sencillas, ocultando los detalles internos que no son necesarios para utilizarla.'
+    },
+    {
+      q: '¿Cuál de los siguientes lenguajes se utiliza ampliamente en inteligencia artificial y educación?',
+      opts: [
+        'Python.',
+        'Lenguaje máquina.',
+        'Ensamblador.',
+        'Código binario.'
+      ],
+      correct: 0,
+      exp: 'Python es conocido por su sintaxis clara y su facilidad de aprendizaje. Se utiliza en educación, automatización, análisis de datos, inteligencia artificial, desarrollo web y aplicaciones de escritorio.'
+    },
+    {
+      q: '¿Cuál es una ventaja de los lenguajes de alto nivel?',
+      opts: [
+        'No necesitan herramientas de ejecución.',
+        'Siempre consumen menos memoria que cualquier lenguaje de bajo nivel.',
+        'Funcionan sin depender del sistema operativo.',
+        'Facilitan la lectura, escritura y mantenimiento del código.'
+      ],
+      correct: 3,
+      exp: 'Entre las ventajas de los lenguajes de alto nivel se encuentran la facilidad de lectura, la productividad, el mantenimiento, la portabilidad, las bibliotecas, la reutilización, la comunidad y el desarrollo rápido.'
+    },
+    {
+      q: '¿Qué permite realizar la función print() en Python?',
+      opts: [
+        'Crear una base de datos automáticamente.',
+        'Mostrar información en pantalla.',
+        'Apagar el procesador.',
+        'Traducir el programa a lenguaje ensamblador.'
+      ],
+      correct: 1,
+      exp: 'print() es una función que permite mostrar información. Los textos se escriben entre comillas y cada instrucción realiza una operación independiente.'
+    }
+  ];
+
+  const cont = document.getElementById('finalQuiz');
+  let actual = 0;
+  let puntaje = 0;
+  let respondido = false;
+
+  function renderPregunta(){
+    respondido = false;
+    const p = preguntas[actual];
+    const pct = (actual / preguntas.length) * 100;
+
+    cont.innerHTML = `
+      <div class="quiz-progress"><div style="width:${pct}%"></div></div>
+      <div class="quiz-meta">
+        <span>Pregunta ${actual+1} de ${preguntas.length}</span>
+        <span>Puntaje: ${puntaje}</span>
+      </div>
+      <h3 style="margin-bottom:1rem">${p.q}</h3>
+      <div id="optsContainer"></div>
+      <div class="feedback" id="finalFeedback"></div>
+      <div style="margin-top:1rem">
+        <button class="btn btn-primary btn-small" id="nextBtn" style="display:none">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('optsContainer');
+    const letters = ['A','B','C','D'];
+
+    p.opts.forEach((o, j) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerHTML = '<span class="letter">' + letters[j] + '</span><span>' + o + '</span>';
+      btn.addEventListener('click', () => seleccionar(j, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', siguiente);
+  }
+
+  function seleccionar(j, btn){
+    if(respondido) return;
+    respondido = true;
+    const p = preguntas[actual];
+    const botones = document.querySelectorAll('.quiz-option');
+    botones.forEach((b, k) => {
+      b.disabled = true;
+      if(k === p.correct) b.classList.add('correct');
+      else if(k === j && j !== p.correct) b.classList.add('incorrect');
+    });
+    const fb = document.getElementById('finalFeedback');
+    if(j === p.correct){
+      puntaje++;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<strong>¡Correcto!</strong> ' + p.exp;
+    } else {
+      fb.className = 'feedback show bad';
+      fb.innerHTML = '<strong>Respuesta incorrecta.</strong> ' + p.exp;
+    }
+    document.getElementById('nextBtn').style.display = 'inline-flex';
+  }
+
+  function siguiente(){
+    actual++;
+    if(actual < preguntas.length){
+      renderPregunta();
+    } else {
+      mostrarResultado();
+    }
+  }
+
+  function mostrarResultado(){
+    const pct = Math.round((puntaje / preguntas.length) * 100);
+    let msg = '';
+    if(pct === 100) msg = '¡Excelente! Dominas los conceptos fundamentales. Ahora te invitamos a aplicarlos en el desafío integrador.';
+    else if(pct >= 60) msg = '¡Muy bien! Tienes una comprensión sólida. Revisa las preguntas en las que fallaste y sigue practicando.';
+    else msg = 'Estás en proceso. No te desanimes: vuelve a los acordeones temáticos y al intérprete didáctico, y prueba de nuevo. Cada intento te acerca más al dominio.';
+
+    cont.innerHTML = `
+      <div class="quiz-result">
+        <h3>Resultado final</h3>
+        <div class="score">${puntaje} / ${preguntas.length}</div>
+        <p style="font-size:1.05rem;color:var(--text)">${pct} % de aciertos</p>
+        <p class="lead" style="max-width:52ch;margin-inline:auto">${msg}</p>
+        <button class="btn btn-primary" id="restartQuiz">↺ Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      actual = 0; puntaje = 0; respondido = false;
+      renderPregunta();
+    });
+  }
+
+  renderPregunta();
+})();
+
+/* ============================================================
+   DIARIO DE APRENDIZAJE — guardado local
+   ============================================================ */
+(function(){
+  const ids = ['d1','d2','d3','d4','d5'];
+  const status = document.getElementById('diaryStatus');
+  const saveBtn = document.getElementById('saveDiary');
+
+  try{
+    ids.forEach(id => {
+      const val = localStorage.getItem('bc4_' + id);
+      if(val) document.getElementById(id).value = val;
+    });
+  } catch(e){ /* localStorage no disponible */ }
+
+  saveBtn.addEventListener('click', () => {
+    try{
+      ids.forEach(id => {
+        localStorage.setItem('bc4_' + id, document.getElementById(id).value);
+      });
+      status.textContent = '✓ Guardado en tu dispositivo.';
+      setTimeout(() => { status.textContent = ''; }, 3000);
+    } catch(e){
+      status.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+    }
+  });
+})();
+</script>
+</body>
+</html>

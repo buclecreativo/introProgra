@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle creativo · Lenguajes de Programación</title>
+<style>
+/* ============================================================
+   BUCLE CREATIVO — Sistema de diseño (Capítulo 2)
+   ============================================================ */
+:root{
+  --bg:            #0b1020;
+  --bg-soft:       #121a2e;
+  --surface:       #16213a;
+  --surface-2:     #1d2a47;
+  --line:          #2a3a5c;
+  --text:          #e8eefc;
+  --text-dim:      #a8b6d4;
+  --accent:        #7c5cff;
+  --accent-2:      #22d3a6;
+  --accent-3:      #ffb020;
+  --danger:        #ff5c7a;
+  --ok:            #22d3a6;
+  --radius:        16px;
+  --radius-sm:     10px;
+  --shadow:        0 10px 30px rgba(0,0,0,.35);
+  --font:          'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono:          'Consolas', 'SF Mono', 'Courier New', monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(124,92,255,.20), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(34,211,166,.12), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent-3);outline-offset:3px;border-radius:6px}
+
+.container{width:min(1140px,92%);margin-inline:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{
+  position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;
+  padding:.7rem 1.2rem;z-index:1000;border-radius:0 0 10px 0;font-weight:700;
+}
+.skip-link:focus{left:0}
+.section{padding:clamp(3rem,7vw,5.5rem) 0;scroll-margin-top:80px}
+.section-head{margin-bottom:2rem}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent-2);font-weight:700;margin-bottom:.6rem;
+}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--accent-2);border-radius:2px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .6rem}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.02em}
+h3{font-size:clamp(1.2rem,2.2vw,1.5rem);color:#fff}
+h4{font-size:1.05rem;color:#b9a8ff}
+p{margin:0 0 1rem;color:var(--text-dim)}
+p strong,li strong{color:var(--text)}
+.lead{font-size:1.08rem;color:var(--text-dim)}
+.grid{display:grid;gap:1.2rem}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{
+  background:linear-gradient(160deg,var(--surface),var(--bg-soft));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:1.4rem;
+  box-shadow:var(--shadow);
+}
+.card h3{margin-bottom:.4rem}
+.card p:last-child{margin-bottom:0}
+.tag{
+  display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:.28rem .65rem;border-radius:999px;
+  background:rgba(124,92,255,.15);color:#c3b3ff;border:1px solid rgba(124,92,255,.3);
+}
+.tag.ok{background:rgba(34,211,166,.14);color:#7ff0d0;border-color:rgba(34,211,166,.3)}
+.tag.warn{background:rgba(255,176,32,.14);color:#ffd27a;border-color:rgba(255,176,32,.3)}
+.tag.danger{background:rgba(255,92,122,.14);color:#ff9db1;border-color:rgba(255,92,122,.3)}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;z-index:999;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .15s linear;
+}
+
+header.site-header{
+  position:sticky;top:0;z-index:900;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:800;letter-spacing:-.02em}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#04101f;font-weight:900;font-size:1.1rem;flex:none;
+}
+.brand small{display:block;font-weight:500;font-size:.72rem;color:var(--text-dim);letter-spacing:0}
+.nav-links{display:flex;gap:.2rem;align-items:center;flex-wrap:wrap}
+.nav-links a{
+  color:var(--text-dim);font-size:.88rem;padding:.45rem .7rem;border-radius:8px;
+  font-weight:600;
+}
+.nav-links a:hover{background:var(--surface-2);color:#fff;text-decoration:none}
+.nav-toggle{
+  display:none;background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:.5rem .7rem;font-size:1.2rem;cursor:pointer;
+}
+@media(max-width:900px){
+  .nav-toggle{display:block}
+  .nav-links{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    background:var(--bg-soft);border-bottom:1px solid var(--line);
+    flex-direction:column;align-items:stretch;padding:.6rem .8rem 1rem;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:.7rem .8rem;border-radius:8px}
+}
+
+.hero{
+  position:relative;overflow:hidden;
+  padding:clamp(4rem,10vw,7rem) 0 clamp(3rem,7vw,5rem);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    radial-gradient(700px 380px at 15% 20%, rgba(124,92,255,.28), transparent 60%),
+    radial-gradient(600px 340px at 85% 70%, rgba(34,211,166,.18), transparent 60%);
+}
+.hero-inner{display:grid;grid-template-columns:1.15fr .85fr;gap:2.5rem;align-items:center}
+@media(max-width:860px){.hero-inner{grid-template-columns:1fr}}
+.hero h1{
+  font-size:clamp(2.1rem,5.2vw,3.4rem);letter-spacing:-.03em;margin-bottom:1rem;
+}
+.hero h1 span{
+  background:linear-gradient(90deg,#a78bfa,var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero .tagline{
+  font-size:1.05rem;color:var(--text-dim);max-width:60ch;margin-bottom:1.6rem;
+}
+.hero-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;
+  border:none;border-radius:12px;padding:.85rem 1.4rem;
+  font-weight:700;font-size:.98rem;cursor:pointer;font-family:inherit;
+  transition:transform .12s ease, box-shadow .2s ease, background .2s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),#5b3fd6);
+  color:#fff;box-shadow:0 8px 24px rgba(124,92,255,.35);
+}
+.btn-secondary{
+  background:var(--surface-2);color:var(--text);border:1px solid var(--line);
+}
+.btn-small{padding:.55rem .95rem;font-size:.86rem;border-radius:10px}
+.hero-visual{
+  position:relative;border-radius:24px;overflow:hidden;
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  background:linear-gradient(160deg,#16213a,#0d1426);
+  padding:1.2rem;
+}
+.code-window{
+  font-family:var(--mono);font-size:.82rem;line-height:1.7;
+  background:#0a1020;border:1px solid var(--line);border-radius:14px;padding:1rem;
+  color:#cfe0ff;overflow:auto;
+}
+.code-window .cmt{color:#6b7fa8}
+.code-window .kw{color:#ff9db1}
+.code-window .fn{color:#ffd27a}
+.code-window .str{color:#7ff0d0}
+.code-window .num{color:#9cc0ff}
+.dots{display:flex;gap:.35rem;margin-bottom:.7rem}
+.dots span{width:10px;height:10px;border-radius:50%;background:#2a3a5c}
+.dots span:nth-child(1){background:#ff5c7a}
+.dots span:nth-child(2){background:#ffb020}
+.dots span:nth-child(3){background:#22d3a6}
+
+.micro{
+  border-left:4px solid var(--accent);
+  background:rgba(124,92,255,.08);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:.9rem 1.1rem;margin:1rem 0;font-size:.94rem;
+}
+.micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#b9a8ff;margin-bottom:.25rem}
+.micro.ok{border-left-color:var(--ok);background:rgba(34,211,166,.08)}
+.micro.ok strong{color:var(--ok)}
+.micro.warn{border-left-color:var(--accent-3);background:rgba(255,176,32,.08)}
+.micro.warn strong{color:var(--accent-3)}
+.micro.danger{border-left-color:var(--danger);background:rgba(255,92,122,.08)}
+.micro.danger strong{color:var(--danger)}
+
+details.accordion{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);margin-bottom:.8rem;overflow:hidden;
+}
+details.accordion summary{
+  cursor:pointer;padding:1rem 1.2rem;font-weight:700;font-size:1.02rem;
+  list-style:none;display:flex;align-items:center;gap:.7rem;
+}
+details.accordion summary::-webkit-details-marker{display:none}
+details.accordion summary::after{
+  content:"+";margin-left:auto;font-size:1.3rem;color:var(--accent);
+  font-weight:700;transition:transform .2s;
+}
+details.accordion[open] summary::after{content:"–"}
+details.accordion summary:hover{background:var(--surface-2)}
+.acc-body{padding:0 1.2rem 1.2rem;border-top:1px solid var(--line)}
+.acc-body > :first-child{margin-top:1rem}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:.75rem .9rem;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);color:#fff;font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+td{color:var(--text-dim)}
+td strong{color:var(--text)}
+
+.quiz-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem;margin-bottom:1rem}
+.q-title{font-weight:700;color:#fff;margin-bottom:.7rem}
+.options{display:grid;gap:.5rem;margin-bottom:.6rem}
+.opt{
+  display:flex;align-items:center;gap:.7rem;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:.65rem .85rem;cursor:pointer;
+  transition:border-color .15s, background .15s;font-size:.94rem;
+}
+.opt:hover{border-color:var(--accent)}
+.opt input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.opt.correct{border-color:var(--ok);background:rgba(34,211,166,.12)}
+.opt.incorrect{border-color:var(--danger);background:rgba(255,92,122,.12)}
+.feedback{font-size:.9rem;border-radius:10px;padding:.7rem .9rem;margin-top:.6rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(34,211,166,.12);border:1px solid rgba(34,211,166,.35);color:#9ff3dd}
+.feedback.bad{background:rgba(255,92,122,.12);border:1px solid rgba(255,92,122,.35);color:#ffb3c2}
+.feedback.info{background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.35);color:#d6c9ff}
+
+.lab{
+  background:linear-gradient(160deg,#111a30,#0c1322);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem;box-shadow:var(--shadow);
+}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media(max-width:820px){.lab-grid{grid-template-columns:1fr}}
+.lab textarea{
+  width:100%;min-height:150px;font-family:var(--mono);font-size:.88rem;
+  background:#0a1020;color:#cfe0ff;border:1px solid var(--line);
+  border-radius:12px;padding:1rem;resize:vertical;line-height:1.7;
+}
+.lab textarea:focus{outline:3px solid var(--accent-3);outline-offset:2px}
+.lab-output{
+  background:#0a1020;border:1px solid var(--line);border-radius:12px;
+  padding:1rem;font-family:var(--mono);font-size:.88rem;min-height:150px;
+  white-space:pre-wrap;color:#9ff3dd;overflow:auto;
+}
+.lab-controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+.triada{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-top:.8rem}
+.triada .capa{
+  background:#0a1020;border:1px solid var(--line);border-radius:12px;padding:.9rem;
+  font-family:var(--mono);font-size:.85rem;
+}
+.triada .capa b{display:block;font-family:var(--font);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent-2);margin-bottom:.35rem}
+
+.final-quiz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem}
+.quiz-progress{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:1.2rem}
+.quiz-progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s ease}
+.quiz-meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--text-dim);margin-bottom:1rem}
+.quiz-option{
+  display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:.8rem .95rem;cursor:pointer;font-family:inherit;
+  font-size:.95rem;margin-bottom:.5rem;transition:border-color .15s, background .15s;
+}
+.quiz-option:hover:not(:disabled){border-color:var(--accent)}
+.quiz-option:disabled{cursor:not-allowed;opacity:.85}
+.quiz-option.correct{border-color:var(--ok);background:rgba(34,211,166,.14)}
+.quiz-option.incorrect{border-color:var(--danger);background:rgba(255,92,122,.14)}
+.quiz-option .letter{
+  width:26px;height:26px;border-radius:8px;background:var(--bg);
+  display:grid;place-items:center;font-weight:800;font-size:.82rem;flex:none;
+}
+.quiz-result{text-align:center;padding:1rem 0}
+.quiz-result .score{
+  font-size:3rem;font-weight:900;letter-spacing:-.03em;
+  background:linear-gradient(90deg,#a78bfa,var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+.rubric-table td:first-child{font-weight:700;color:var(--text);min-width:150px}
+
+.diary textarea{
+  width:100%;min-height:90px;background:#0a1020;color:#cfe0ff;
+  border:1px solid var(--line);border-radius:10px;padding:.8rem;font-family:inherit;
+  font-size:.94rem;resize:vertical;margin-bottom:.8rem;
+}
+.diary label{display:block;font-weight:600;color:var(--text);margin-bottom:.35rem;font-size:.94rem}
+
+.teacher-panel{
+  background:linear-gradient(160deg,#1a1430,#141a2e);
+  border:1px solid #3a2f5c;border-radius:var(--radius);padding:1.6rem;
+}
+.teacher-panel h3{color:#d6c7ff}
+
+footer{
+  border-top:1px solid var(--line);padding:2.5rem 0;margin-top:2rem;
+  background:rgba(11,16,32,.6);
+}
+.footer-inner{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;align-items:center}
+.footer-brand{font-weight:800}
+.footer-brand small{display:block;font-weight:400;color:var(--text-dim);font-size:.82rem}
+.footer-note{font-size:.85rem;color:var(--text-dim)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+
+/* Línea de tiempo */
+.timeline{position:relative;margin:1.5rem 0;padding-left:1.8rem;border-left:2px solid var(--line)}
+.timeline-item{position:relative;margin-bottom:1.2rem}
+.timeline-item::before{
+  content:"";position:absolute;left:-2.05rem;top:.35rem;width:14px;height:14px;
+  border-radius:50%;background:var(--accent);border:3px solid var(--bg);
+  box-shadow:0 0 0 2px var(--accent);
+}
+.timeline-item b{color:#fff;display:block}
+.timeline-item span{color:var(--text-dim);font-size:.92rem}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="container nav">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">B</div>
+      <div>
+        Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#actividades">Actividades</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- ================= PORTADA ================= -->
+<section class="hero" id="inicio">
+  <div class="container hero-inner">
+    <div>
+      <span class="eyebrow">Capítulo 2 · Bachillerato ecuatoriano</span>
+      <h1>Lenguajes de <span>Programación</span></h1>
+      <p class="tagline">
+        Para comunicarte con una persona que habla otro idioma necesitas un idioma común o un
+        traductor. Con las computadoras ocurre algo parecido: los lenguajes de programación son
+        el puente entre tus ideas y el procesador. En este taller descubrirás qué son, cómo han
+        evolucionado, cómo se clasifican y por qué la sintaxis y la semántica son tan importantes.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#objetivo">Comenzar el recorrido →</a>
+        <a class="btn btn-secondary" href="#laboratorio">Ir al laboratorio</a>
+      </div>
+      <p style="margin-top:1.4rem;font-size:.85rem;color:var(--text-dim)">
+        <strong>Bucle creativo</strong> · Aprender · Experimentar · Reflexionar · Crear
+      </p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="code-window">
+        <div class="dots"><span></span><span></span><span></span></div>
+<span class="cmt"># Hola, mundo en Python</span>
+<span class="fn">print</span>(<span class="str">"Hola, mundo"</span>)
+      </div>
+      <div style="margin-top:1rem;font-family:var(--mono);font-size:.85rem;color:#7ff0d0">
+        ▶ Hola, mundo
+      </div>
+      <div style="margin-top:.6rem;font-family:var(--mono);font-size:.78rem;color:#6b7fa8">
+        # Internamente: 10110000 01100001 ...
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OBJETIVO ================= -->
+<section class="section" id="objetivo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Objetivo de aprendizaje</span>
+      <h2>¿Qué lograrás al finalizar este taller?</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead">
+        Comprender qué son los lenguajes de programación, identificar sus características
+        —sintaxis, semántica, legibilidad, portabilidad, eficiencia, mantenibilidad y
+        abstracción—, reconocer su evolución histórica y su clasificación en lenguajes de bajo
+        y alto nivel, y diferenciar el lenguaje natural, el lenguaje de máquina y los lenguajes
+        utilizados para desarrollar programas informáticos, mediante el análisis de ejemplos,
+        la comparación de instrucciones y la experimentación con un laboratorio interactivo,
+        para valorar su importancia en el desarrollo de software y aplicar criterios de
+        corrección sintáctica y semántica en la construcción de soluciones informáticas
+        sencillas, con responsabilidad, rigor y autonomía.
+      </p>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:1.4rem">
+      <div class="card reveal">
+        <span class="tag">Qué</span>
+        <h4 style="margin-top:.7rem">Conceptos fundamentales</h4>
+        <p>Lenguaje de programación, sintaxis, semántica, bajo/alto nivel, lenguaje de máquina, ensamblador, compilación, interpretación, máquina virtual.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Cómo</span>
+        <h4 style="margin-top:.7rem">Análisis y comparación</h4>
+        <p>Comparando lenguajes, identificando errores sintácticos y semánticos, y observando cómo se traduce el código fuente.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Para qué</span>
+        <h4 style="margin-top:.7rem">Competencia para la vida</h4>
+        <p>Elegir el lenguaje adecuado, escribir instrucciones correctas y comprender el puente entre humanos y máquinas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPETENCIA ================= -->
+<section class="section" id="competencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Competencia a desarrollar</span>
+      <h2>Competencia digital y pensamiento computacional</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead">
+        <strong>Analiza y clasifica lenguajes de programación</strong> según su nivel de
+        abstracción, propósito y mecanismo de ejecución, identificando las reglas sintácticas
+        y semánticas que los rigen, y aplica estos criterios para seleccionar el lenguaje
+        adecuado y escribir instrucciones correctas en problemas contextualizados, con
+        responsabilidad ética, respeto por las convenciones y disposición para aprender de los
+        errores.
+      </p>
+      <div class="grid grid-2" style="margin-top:1rem">
+        <div>
+          <h4>Conocimientos conceptuales</h4>
+          <p style="margin-bottom:0">Lenguaje de programación, sintaxis, semántica, bajo y alto nivel, lenguaje de máquina, ensamblador, compilación, interpretación, máquina virtual, portabilidad, abstracción.</p>
+        </div>
+        <div>
+          <h4>Habilidades técnicas</h4>
+          <p style="margin-bottom:0">Clasificar lenguajes, identificar errores sintácticos y semánticos, comparar lenguajes, comprender el proceso de traducción y ejecución.</p>
+        </div>
+        <div>
+          <h4>Aplicación práctica</h4>
+          <p style="margin-bottom:0">Seleccionar el lenguaje adecuado para un proyecto, escribir instrucciones correctas y explicar por qué funcionan.</p>
+        </div>
+        <div>
+          <h4>Responsabilidad y ética digital</h4>
+          <p style="margin-bottom:0">Reconocer el valor del software libre y propietario, respetar las reglas de cada lenguaje y usar la tecnología para el bien común.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVACIÓN ================= -->
+<section class="section" id="activacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Activación de conocimientos previos</span>
+      <h2>El puente entre dos idiomas</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <p>
+          Imagina que deseas comunicarte con una persona que habla un idioma diferente al tuyo.
+          Para transmitir correctamente un mensaje, necesitas utilizar un idioma que ambos
+          comprendan o recurrir a un traductor.
+        </p>
+        <p>
+          Algo parecido sucede cuando queremos comunicarnos con una computadora. Las personas
+          utilizamos idiomas como el español, el inglés o el francés para expresar nuestras
+          ideas. Sin embargo, las computadoras procesan internamente información mediante
+          señales y representaciones binarias.
+        </p>
+        <p>
+          Para establecer una comunicación entre las personas y las computadoras se utilizan
+          los <strong>lenguajes de programación</strong>. Estos lenguajes permiten expresar
+          instrucciones, operaciones matemáticas, condiciones, procesos y estructuras de datos
+          que posteriormente pueden ser procesados por un sistema informático.
+        </p>
+      </div>
+      <div class="card reveal">
+        <h3>Pregunta detonante</h3>
+        <p>
+          Si una computadora solo entiende ceros y unos, ¿cómo logramos que ejecute una
+          instrucción escrita en Python como <code>print("Hola, mundo")</code>?
+        </p>
+        <div class="micro">
+          <strong>PIENSA UN MOMENTO</strong>
+          Escribe en tu cuaderno tres razones por las que sería muy difícil programar
+          directamente en binario. ¿Qué ventajas tendría usar un lenguaje como Python?
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          Un lenguaje de programación no es lo mismo que un lenguaje natural. El primero tiene
+          reglas formales (sintaxis y semántica) que la máquina puede procesar; el segundo es
+          flexible y puede ser ambiguo.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<section class="section" id="diagnostico">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Diagnóstico inicial</span>
+      <h2>¿Cuál es tu punto de partida?</h2>
+      <p class="lead">Responde con sinceridad. Este diagnóstico no tiene calificación punitiva: su único propósito es identificar qué sabes y qué necesitas reforzar.</p>
+    </div>
+
+    <div id="diagnosticoContainer"></div>
+    <div class="card" id="diagnosticoResult" style="display:none">
+      <h3>Interpretación de tu punto de partida</h3>
+      <p id="diagnosticoText"></p>
+      <button class="btn btn-secondary btn-small" id="resetDiagnostico">Volver a intentar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTENIDO ================= -->
+<section class="section" id="contenido">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Contenido y construcción del conocimiento</span>
+      <h2>Los conceptos fundamentales de los lenguajes de programación</h2>
+      <p class="lead">Recorre cada tema. Cada acordeón contiene definición técnica, explicación sencilla, ejemplos, analogías y errores frecuentes. Ábrelos y explóralos a tu ritmo.</p>
+    </div>
+
+    <!-- 2.3 -->
+    <details class="accordion reveal" open>
+      <summary>1. ¿Qué es un lenguaje de programación?</summary>
+      <div class="acc-body">
+        <p><strong>Definición técnica:</strong> un lenguaje de programación es un sistema formal de comunicación que permite expresar instrucciones, operaciones y estructuras lógicas que pueden ser procesadas por una computadora mediante los mecanismos de traducción o ejecución correspondientes.</p>
+        <p><strong>Explicación sencilla:</strong> cada lenguaje establece un conjunto de reglas que determina cómo deben escribirse las instrucciones y qué significado tienen. Estas reglas permiten que los programadores desarrollen programas de manera organizada y comprensible.</p>
+        <h4>Algunos lenguajes conocidos</h4>
+        <p>Python · Java · C · C++ · C# · JavaScript · PHP · Kotlin · Swift. Cada uno tiene características particulares y se utiliza en diferentes áreas del desarrollo de software.</p>
+        <h4>Ejemplo: programa en Python</h4>
+        <div class="code-window">
+<span class="kw">nombre</span> = <span class="str">"Carlos"</span>
+<span class="fn">print</span>(<span class="str">"Bienvenido"</span>, nombre)
+        </div>
+        <p><strong>¿Qué hace este programa?</strong></p>
+        <ol>
+          <li>Crea una variable llamada <code>nombre</code>.</li>
+          <li>Almacena el texto <code>Carlos</code>.</li>
+          <li>Utiliza la instrucción <code>print()</code> para mostrar un mensaje.</li>
+          <li>Presenta el resultado en pantalla: <code>Bienvenido Carlos</code>.</li>
+        </ol>
+        <p>El programador escribe las instrucciones utilizando las reglas de Python. Posteriormente, el entorno de ejecución procesa el código para realizar la tarea solicitada.</p>
+      </div>
+    </details>
+
+    <!-- 2.4 -->
+    <details class="accordion reveal">
+      <summary>2. ¿Por qué necesitamos lenguajes de programación?</summary>
+      <div class="acc-body">
+        <p><strong>Explicación sencilla:</strong> las computadoras procesan información mediante circuitos y componentes físicos. Para realizar operaciones necesitan recibir instrucciones expresadas en una forma que su arquitectura pueda procesar. El lenguaje de programación permite que los seres humanos expresen esas instrucciones mediante estructuras más comprensibles que las representaciones binarias.</p>
+        <h4>Principales razones para utilizarlos</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>1. Facilitan la comunicación con las computadoras</h4><p>Permiten expresar instrucciones mediante palabras, símbolos y estructuras organizadas.</p></div>
+          <div class="card"><h4>2. Permiten desarrollar aplicaciones</h4><p>Se utilizan para crear sistemas informáticos, páginas web, videojuegos y aplicaciones móviles.</p></div>
+          <div class="card"><h4>3. Automatizan procesos</h4><p>Hacen posible ejecutar operaciones repetitivas sin intervención manual constante.</p></div>
+          <div class="card"><h4>4. Permiten procesar información</h4><p>Facilitan la organización, transformación, almacenamiento y consulta de datos.</p></div>
+          <div class="card"><h4>5. Favorecen la reutilización del código</h4><p>Permiten crear funciones, módulos y componentes reutilizables.</p></div>
+          <div class="card"><h4>6. Facilitan el mantenimiento del software</h4><p>Un código bien organizado puede modificarse y actualizarse.</p></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 2.5 -->
+    <details class="accordion reveal">
+      <summary>3. Características de los lenguajes de programación</summary>
+      <div class="acc-body">
+        <p><strong>Explicación sencilla:</strong> los lenguajes presentan características que permiten escribir instrucciones de manera estructurada y establecer cómo deben procesarse.</p>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Característica</th><th>Definición</th><th>Ejemplo</th></tr>
+            <tr><td><strong>a) Sintaxis</strong></td><td>Conjunto de reglas que determina cómo deben escribirse las instrucciones.</td><td><code>print("Hola")</code> es válido; <code>print("Hola"</code> presenta error porque falta cerrar el paréntesis.</td></tr>
+            <tr><td><strong>b) Semántica</strong></td><td>Significado de las instrucciones y operaciones que representan.</td><td><code>resultado = 10 + 5</code> significa sumar 10 y 5 y almacenar el resultado.</td></tr>
+            <tr><td><strong>c) Legibilidad</strong></td><td>Facilidad con la que una persona puede leer y comprender el código fuente.</td><td><code>precio = 25; cantidad = 3; total = precio * cantidad</code>.</td></tr>
+            <tr><td><strong>d) Portabilidad</strong></td><td>Posibilidad de utilizar un programa en diferentes sistemas con pocas o ninguna modificación.</td><td>Python puede utilizarse en Windows, Linux y macOS.</td></tr>
+            <tr><td><strong>e) Eficiencia</strong></td><td>Recursos que necesita un programa para ejecutarse (tiempo, memoria).</td><td>Un algoritmo ordenado consume menos tiempo.</td></tr>
+            <tr><td><strong>f) Mantenibilidad</strong></td><td>Facilidad para modificar, corregir y ampliar un programa.</td><td>Un código comentado y modular es más fácil de mantener.</td></tr>
+            <tr><td><strong>g) Abstracción</strong></td><td>Capacidad de ocultar detalles internos complejos del hardware.</td><td><code>print("Hola")</code> sin controlar directamente los circuitos.</td></tr>
+          </table>
+        </div>
+        <div class="micro">
+          <strong>IDEA CLAVE</strong>
+          Una instrucción puede tener sintaxis correcta pero semántica equivocada. Por eso
+          programar exige revisar tanto la forma como el significado.
+        </div>
+      </div>
+    </details>
+
+    <!-- 2.6 -->
+    <details class="accordion reveal">
+      <summary>4. Evolución histórica de los lenguajes de programación</summary>
+      <div class="acc-body">
+        <p><strong>Explicación sencilla:</strong> los lenguajes han evolucionado desde instrucciones directamente relacionadas con el hardware hasta lenguajes de alto nivel que permiten desarrollar aplicaciones complejas mediante estructuras más comprensibles.</p>
+
+        <h4>Primera etapa: lenguaje de máquina</h4>
+        <p>Los primeros sistemas utilizaban instrucciones expresadas directamente en código binario (ceros y unos), estrechamente relacionadas con la arquitectura del procesador.</p>
+        <ul>
+          <li>Utilizaban representaciones binarias.</li>
+          <li>Eran difíciles de escribir y comprender.</li>
+          <li>Dependían del hardware.</li>
+          <li>Requerían conocimientos técnicos especializados.</li>
+        </ul>
+
+        <h4>Segunda etapa: lenguaje ensamblador</h4>
+        <p>Surgieron los lenguajes ensambladores, que permitieron representar las instrucciones de máquina mediante abreviaturas y símbolos conocidos como <strong>mnemónicos</strong>. Por ejemplo, <code>ADD</code> representa una operación de suma en determinadas arquitecturas. Para convertir el código ensamblador en instrucciones de máquina se utiliza un programa denominado <strong>ensamblador</strong>.</p>
+
+        <h4>Tercera etapa: lenguajes de alto nivel</h4>
+        <p>Aparecieron lenguajes con instrucciones más cercanas al lenguaje humano:</p>
+        <ul>
+          <li><strong>FORTRAN:</strong> aplicaciones científicas y matemáticas.</li>
+          <li><strong>COBOL:</strong> procesamiento de información empresarial.</li>
+          <li><strong>BASIC:</strong> facilitar el aprendizaje de programación.</li>
+          <li><strong>Pascal:</strong> enseñanza de programación estructurada.</li>
+        </ul>
+
+        <h4>Cuarta etapa: lenguajes modernos</h4>
+        <p>Con el crecimiento de Internet, los dispositivos móviles, las bases de datos y los sistemas empresariales se popularizaron: Python, Java, C++, JavaScript, C#, PHP, Kotlin, Swift.</p>
+
+        <h4>Línea de tiempo</h4>
+        <div class="timeline">
+          <div class="timeline-item"><b>Década de 1940</b><span>Lenguaje de máquina y primeras formas de programación electrónica.</span></div>
+          <div class="timeline-item"><b>Década de 1950</b><span>FORTRAN, COBOL y LISP.</span></div>
+          <div class="timeline-item"><b>Década de 1960</b><span>BASIC y otros lenguajes orientados a diferentes aplicaciones.</span></div>
+          <div class="timeline-item"><b>Década de 1970</b><span>C y Pascal.</span></div>
+          <div class="timeline-item"><b>Década de 1980</b><span>C++, Objective-C y otros lenguajes.</span></div>
+          <div class="timeline-item"><b>Década de 1990</b><span>Python, Java, JavaScript y PHP.</span></div>
+          <div class="timeline-item"><b>Década de 2000</b><span>C#, nuevas versiones de Java y expansión de los entornos web.</span></div>
+          <div class="timeline-item"><b>Década de 2010</b><span>Kotlin, Swift y crecimiento de herramientas para aplicaciones móviles y análisis de datos.</span></div>
+          <div class="timeline-item"><b>Década de 2020</b><span>Expansión de herramientas de inteligencia artificial, automatización, desarrollo multiplataforma y lenguajes modernos.</span></div>
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          La evolución histórica no significa que los lenguajes antiguos hayan desaparecido.
+          Muchos continúan utilizándose en sistemas científicos, industriales, financieros y
+          empresariales.
+        </div>
+      </div>
+    </details>
+
+    <!-- 2.7 -->
+    <details class="accordion reveal">
+      <summary>5. Clasificación de los lenguajes de programación</summary>
+      <div class="acc-body">
+        <p><strong>Explicación sencilla:</strong> los lenguajes pueden clasificarse según su nivel de abstracción, es decir, qué tan cercanas o alejadas están sus instrucciones del funcionamiento interno del hardware.</p>
+        <div class="grid grid-2">
+          <div class="card">
+            <h4>Lenguajes de bajo nivel</h4>
+            <p>Instrucciones muy cercanas a la arquitectura y el funcionamiento del procesador. Permiten un control más directo sobre determinados recursos del hardware. Se clasifican en:</p>
+            <ul>
+              <li>Lenguaje de máquina.</li>
+              <li>Lenguaje ensamblador.</li>
+            </ul>
+            <p><strong>Aplicaciones:</strong> controladores de dispositivos, sistemas embebidos, componentes de sistemas operativos, programación de microcontroladores.</p>
+          </div>
+          <div class="card">
+            <h4>Lenguajes de alto nivel</h4>
+            <p>Permiten expresar instrucciones mediante estructuras y palabras más cercanas a la forma en que las personas comprenden los problemas. No requieren controlar directamente las operaciones binarias del procesador.</p>
+            <p><strong>Ejemplos:</strong> Python, Java, C++, JavaScript, C#, PHP.</p>
+          </div>
+        </div>
+
+        <h4>Otras formas de clasificar los lenguajes</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Criterio</th><th>Categorías o ejemplos</th></tr>
+            <tr><td><strong>Según su propósito</strong></td><td>Generales y de dominio específico.</td></tr>
+            <tr><td><strong>Según su paradigma</strong></td><td>Procedimentales, funcionales, lógicos, orientados a objetos.</td></tr>
+            <tr><td><strong>Según su ejecución</strong></td><td>Compilados, interpretados y mediante máquinas virtuales o entornos híbridos.</td></tr>
+            <tr><td><strong>Según su ámbito</strong></td><td>Científicos, empresariales, web, móviles, sistemas y bases de datos.</td></tr>
+          </table>
+        </div>
+        <p>Las clasificaciones no son excluyentes. Un mismo lenguaje puede pertenecer simultáneamente a varias categorías. Por ejemplo, <strong>Python</strong> es de alto nivel, de propósito general y multiparadigma; su implementación habitual utiliza bytecode y una máquina virtual.</p>
+      </div>
+    </details>
+
+    <!-- 2.8 -->
+    <details class="accordion reveal">
+      <summary>6. Diferencias entre lenguaje natural, lenguaje de máquina y lenguaje de programación</summary>
+      <div class="acc-body">
+        <div class="grid grid-3">
+          <div class="card">
+            <h4>Lenguaje natural</h4>
+            <p>Sistema de comunicación que utilizan las personas para expresar ideas, sentimientos, necesidades e instrucciones. Ejemplos: español, inglés, francés, portugués.</p>
+            <p>Es flexible, pero puede contener ambigüedades que dificultan su interpretación automática.</p>
+          </div>
+          <div class="card">
+            <h4>Lenguaje de máquina</h4>
+            <p>Conjunto de instrucciones codificadas en una representación que el procesador puede ejecutar directamente. Generalmente se representa mediante secuencias de bits.</p>
+            <p>Ejemplo ilustrativo: <code>10110000 01100001</code>. Su interpretación depende de la arquitectura y del contexto.</p>
+          </div>
+          <div class="card">
+            <h4>Lenguaje de programación</h4>
+            <p>Sistema formal que permite expresar instrucciones utilizando reglas sintácticas y semánticas definidas.</p>
+            <div class="code-window" style="margin-top:.5rem">
+numero1 = <span class="num">10</span>
+numero2 = <span class="num">20</span>
+resultado = numero1 + numero2
+<span class="fn">print</span>(resultado)
+            </div>
+          </div>
+        </div>
+
+        <h4>Tabla comparativa</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Característica</th><th>Lenguaje natural</th><th>Lenguaje de máquina</th><th>Lenguaje de programación</th></tr>
+            <tr><td><strong>Utilización</strong></td><td>Comunicación humana.</td><td>Ejecución de instrucciones del procesador.</td><td>Desarrollo de programas.</td></tr>
+            <tr><td><strong>Representación</strong></td><td>Palabras y expresiones.</td><td>Bits y códigos de instrucción.</td><td>Palabras, símbolos y estructuras formales.</td></tr>
+            <tr><td><strong>Comprensión humana</strong></td><td>Generalmente sencilla.</td><td>Difícil.</td><td>Depende del lenguaje y del código.</td></tr>
+            <tr><td><strong>Reglas</strong></td><td>Flexibles y variables.</td><td>Definidas por la arquitectura.</td><td>Sintaxis y semántica formales.</td></tr>
+            <tr><td><strong>Ejemplo</strong></td><td>Español.</td><td>Código binario.</td><td>Python.</td></tr>
+          </table>
+        </div>
+
+        <h4>Ejemplo integrador</h4>
+        <p>Una persona quiere que una computadora sume dos números:</p>
+        <ul>
+          <li><strong>Lenguaje natural:</strong> «Suma diez más veinte».</li>
+          <li><strong>Lenguaje de programación:</strong> <code>resultado = 10 + 20</code>.</li>
+          <li><strong>Resultado de la operación:</strong> 30.</li>
+          <li>Internamente, el procesador realiza operaciones mediante instrucciones y representaciones binarias propias de su arquitectura.</li>
+        </ul>
+        <p>El código fuente no siempre se traduce directamente a instrucciones de máquina de manera inmediata. Pueden intervenir compiladores, intérpretes, máquinas virtuales y otras herramientas.</p>
+      </div>
+    </details>
+
+    <!-- 2.9 -->
+    <details class="accordion reveal">
+      <summary>7. Sintaxis, semántica y reglas de un lenguaje</summary>
+      <div class="acc-body">
+        <h4>2.9.1. Sintaxis</h4>
+        <p>Establece cómo deben organizarse las palabras, símbolos, expresiones e instrucciones. Es similar a las reglas gramaticales de un idioma.</p>
+        <p><strong>Correcto en Python:</strong></p>
+        <div class="code-window">
+<span class="kw">nombre</span> = <span class="str">"María"</span>
+<span class="fn">print</span>(nombre)
+        </div>
+        <p><strong>Incorrecto:</strong></p>
+        <div class="code-window">
+<span class="kw">nombre</span> = <span class="str">"María"</span>
+<span class="fn">print</span>(nombre
+        </div>
+        <p>El segundo ejemplo presenta un <strong>error sintáctico</strong> porque no se ha cerrado el paréntesis.</p>
+
+        <h4>2.9.2. Semántica</h4>
+        <p>Establece el significado de las instrucciones y expresiones. Por ejemplo, <code>edad = 15</code> asigna el valor numérico 15 a la variable <code>edad</code>; <code>resultado = 10 + 5</code> representa una suma.</p>
+        <p><strong>Ejemplo de error semántico o lógico:</strong></p>
+        <div class="code-window">
+base = <span class="num">10</span>
+altura = <span class="num">5</span>
+area = base + altura
+        </div>
+        <p>El programa puede ejecutarse sin error sintáctico, pero la operación no corresponde al cálculo del área de un rectángulo. La fórmula correcta es <code>area = base * altura</code>.</p>
+        <div class="micro danger">
+          <strong>OJO CON ESTO</strong>
+          Un programa puede estar escrito correctamente desde el punto de vista sintáctico y,
+          aun así, producir resultados equivocados.
+        </div>
+
+        <h4>2.9.3. Reglas de escritura en Python</h4>
+        <p><strong>a) Palabras reservadas:</strong> tienen significado especial en el lenguaje y no deben usarse como nombres de variables: <code>if</code>, <code>else</code>, <code>for</code>, <code>while</code>, <code>def</code>, <code>class</code>, <code>return</code>.</p>
+        <p><strong>b) Identificadores:</strong> nombres asignados a variables, funciones y otros elementos.</p>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Válidos</th><th>No válidos</th></tr>
+            <tr><td><code>nombre</code>, <code>edad</code>, <code>precio_producto</code>, <code>promedio_final</code></td><td><code>2nombre</code>, <code>precio-producto</code>, <code>class</code></td></tr>
+          </table>
+        </div>
+        <p><strong>c) Indentación:</strong> espacio al inicio de las instrucciones para indicar organización y pertenencia a bloques.</p>
+        <div class="code-window">
+edad = <span class="num">18</span>
+<span class="kw">if</span> edad &gt;= <span class="num">18</span>:
+    <span class="fn">print</span>(<span class="str">"Mayor de edad"</span>)
+        </div>
+        <p>En Python la indentación es especialmente importante porque permite delimitar bloques de instrucciones.</p>
+        <p><strong>d) Comentarios:</strong> textos que explican el funcionamiento del código. No se ejecutan como instrucciones.</p>
+        <div class="code-window">
+<span class="cmt"># Este programa calcula una suma</span>
+numero1 = <span class="num">10</span>
+numero2 = <span class="num">20</span>
+resultado = numero1 + numero2
+<span class="fn">print</span>(resultado)
+        </div>
+
+        <h4>2.9.4. Diferencias entre sintaxis y semántica</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Sintaxis</th><th>Semántica</th></tr>
+            <tr><td>Estudia la estructura de las instrucciones.</td><td>Estudia su significado.</td></tr>
+            <tr><td>Determina cómo escribir el código.</td><td>Determina qué representa el código.</td></tr>
+            <tr><td>Un error puede impedir que el programa se ejecute.</td><td>Un error puede producir un resultado incorrecto o un comportamiento no esperado.</td></tr>
+            <tr><td>Ejemplo: paréntesis sin cerrar.</td><td>Ejemplo: utilizar una suma cuando corresponde multiplicar.</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- 2.10 -->
+    <details class="accordion reveal">
+      <summary>8. Ejemplos de lenguajes utilizados actualmente</summary>
+      <div class="acc-body">
+        <div class="grid grid-2">
+          <div class="card"><h4>Python</h4><p>Lenguaje de alto nivel, de propósito general y multiparadigma. Se utiliza en educación, automatización, inteligencia artificial, análisis de datos y desarrollo de aplicaciones.</p></div>
+          <div class="card"><h4>Java</h4><p>Lenguaje de propósito general, orientado a objetos y basado habitualmente en la ejecución mediante la máquina virtual Java. Se utiliza en sistemas empresariales y aplicaciones de servidor.</p></div>
+          <div class="card"><h4>C</h4><p>Utilizado en sistemas operativos, sistemas embebidos y software que necesita interactuar estrechamente con el hardware.</p></div>
+          <div class="card"><h4>C++</h4><p>Lenguaje multiparadigma utilizado en videojuegos, aplicaciones de alto rendimiento, simulaciones y software de sistemas.</p></div>
+          <div class="card"><h4>JavaScript</h4><p>Ampliamente utilizado para desarrollar aplicaciones web interactivas y aplicaciones del lado del servidor.</p></div>
+          <div class="card"><h4>Otros</h4><p>C#, PHP, Kotlin, Swift y SQL, que se estudiarán con mayor profundidad en el capítulo 7.</p></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 2.11 -->
+    <details class="accordion reveal">
+      <summary>9. ¿Cómo se relacionan los lenguajes con las computadoras?</summary>
+      <div class="acc-body">
+        <p><strong>Explicación sencilla:</strong> los programadores escriben instrucciones mediante un lenguaje de programación, pero los procesadores ejecutan instrucciones propias de su arquitectura. Por esa razón se utilizan mecanismos que permitan procesar el código fuente.</p>
+        <div class="grid grid-3">
+          <div class="card"><h4>Compilación</h4><p>Transforma el código fuente o una representación intermedia en otra forma de código ejecutable.</p></div>
+          <div class="card"><h4>Interpretación</h4><p>Procesa y ejecuta instrucciones mediante un programa intérprete.</p></div>
+          <div class="card"><h4>Máquina virtual</h4><p>Proporciona un entorno de ejecución para instrucciones de una representación intermedia.</p></div>
+        </div>
+        <h4>Proceso general de ejecución</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Etapa</th><th>Qué ocurre</th></tr>
+            <tr><td><strong>Programador</strong></td><td>Escribe las instrucciones.</td></tr>
+            <tr><td><strong>Código fuente</strong></td><td>Instrucciones en un lenguaje de programación.</td></tr>
+            <tr><td><strong>Mecanismo de traducción o ejecución</strong></td><td>Compilador, intérprete o máquina virtual, según el lenguaje y su implementación.</td></tr>
+            <tr><td><strong>Ejecución del programa</strong></td><td>El sistema informático realiza las operaciones.</td></tr>
+          </table>
+        </div>
+        <p>Este proceso será estudiado detalladamente en el capítulo 5, dedicado a los compiladores e intérpretes.</p>
+      </div>
+    </details>
+
+    <!-- Glosario -->
+    <details class="accordion reveal">
+      <summary>Glosario de términos técnicos</summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Término</th><th>Definición</th></tr>
+            <tr><td><strong>Abstracción</strong></td><td>Capacidad de representar problemas sin considerar todos los detalles internos.</td></tr>
+            <tr><td><strong>Binario</strong></td><td>Sistema de numeración que utiliza los dígitos 0 y 1.</td></tr>
+            <tr><td><strong>Código fuente</strong></td><td>Instrucciones escritas mediante un lenguaje de programación.</td></tr>
+            <tr><td><strong>Compilación</strong></td><td>Proceso de traducción de un programa a otra representación ejecutable.</td></tr>
+            <tr><td><strong>Ensamblador</strong></td><td>Herramienta que traduce instrucciones de lenguaje ensamblador a código de máquina.</td></tr>
+            <tr><td><strong>Identificador</strong></td><td>Nombre asignado a una variable, función u otro elemento.</td></tr>
+            <tr><td><strong>Lenguaje de alto nivel</strong></td><td>Lenguaje con mayor abstracción respecto al hardware.</td></tr>
+            <tr><td><strong>Lenguaje de bajo nivel</strong></td><td>Lenguaje estrechamente relacionado con la arquitectura del procesador.</td></tr>
+            <tr><td><strong>Lenguaje de máquina</strong></td><td>Representación de instrucciones que puede ejecutar directamente el procesador.</td></tr>
+            <tr><td><strong>Mnemónico</strong></td><td>Abreviatura simbólica utilizada para representar una instrucción de máquina.</td></tr>
+            <tr><td><strong>Portabilidad</strong></td><td>Capacidad de utilizar software en diferentes plataformas.</td></tr>
+            <tr><td><strong>Semántica</strong></td><td>Significado de las instrucciones y expresiones de un lenguaje.</td></tr>
+            <tr><td><strong>Sintaxis</strong></td><td>Reglas que determinan cómo se escriben las instrucciones.</td></tr>
+            <tr><td><strong>Software</strong></td><td>Conjunto de programas y componentes lógicos de un sistema informático.</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<!-- ================= ACTIVIDADES ================= -->
+<section class="section" id="actividades">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Desarrollo de las actividades</span>
+      <h2>Actividades de aprendizaje mediante ERCA</h2>
+      <p class="lead">Las actividades se organizan en cuatro momentos: Experiencia, Reflexión, Conceptualización y Aplicación.</p>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <span class="tag">E — Experiencia</span>
+        <h3 style="margin-top:.7rem">Actividad 1. Reconociendo lenguajes</h3>
+        <p>Observa los programas que tienes instalados en tu computadora o teléfono inteligente. Identifica cuáles podrían haber sido desarrollados mediante lenguajes de programación y escribe tres ejemplos.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">R — Reflexión</span>
+        <h3 style="margin-top:.7rem">Actividad 2. Analizando la comunicación</h3>
+        <ul>
+          <li>¿Por qué una computadora no comprende directamente todas las instrucciones expresadas en español?</li>
+          <li>¿Por qué existen diferentes lenguajes de programación?</li>
+          <li>¿Qué ventajas tiene escribir instrucciones utilizando Python en lugar de representar directamente instrucciones binarias?</li>
+          <li>¿Por qué es importante respetar las reglas de escritura de un lenguaje?</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <span class="tag">C — Conceptualización</span>
+        <h3 style="margin-top:.7rem">Actividad 3. Organizador gráfico</h3>
+        <p>Elabora un mapa conceptual que contenga: definición de lenguaje de programación, características, clasificación, lenguaje de bajo nivel, lenguaje de alto nivel, sintaxis y semántica.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">A — Aplicación</span>
+        <h3 style="margin-top:.7rem">Actividad 4. Reconocimiento de instrucciones</h3>
+        <p>Analiza los siguientes ejemplos en Python e identifica qué función cumple cada instrucción.</p>
+        <div class="code-window">
+nombre = <span class="str">"Pedro"</span>
+edad = <span class="num">16</span>
+<span class="fn">print</span>(nombre)
+<span class="fn">print</span>(edad)
+        </div>
+        <p>Explica qué datos se almacenan, qué instrucciones se ejecutan y qué resultados aparecen en pantalla.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem" class="reveal">Actividades prácticas</h3>
+    <div class="grid grid-2" style="margin-top:1rem">
+      <div class="card reveal">
+        <span class="tag ok">Individual 1</span>
+        <h4 style="margin-top:.7rem">Investigación de lenguajes</h4>
+        <p>Investiga cinco lenguajes de programación diferentes. Para cada uno identifica: año de aparición, creador o equipo responsable, características principales, aplicaciones y ejemplos de programas desarrollados con ese lenguaje.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag ok">Individual 2</span>
+        <h4 style="margin-top:.7rem">Identificación de errores</h4>
+        <p>Analiza las siguientes instrucciones e identifica los errores sintácticos o lógicos:</p>
+        <ul style="margin-top:.5rem">
+          <li><strong>A:</strong> <code>print("Hola mundo"</code></li>
+          <li><strong>B:</strong> <code>base = 10; altura = 5; area = base + altura</code></li>
+          <li><strong>C:</strong> <code>edad = 16</code> / <code>if edad >= 18:</code> / <code>print("Mayor de edad")</code> (sin indentación)</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <span class="tag warn">Grupal 3</span>
+        <h4 style="margin-top:.7rem">Comparación de lenguajes</h4>
+        <p>En equipos de tres estudiantes, elaboren una tabla comparativa entre Python, Java, C++ y JavaScript. Incluyan características, aplicaciones, ventajas y ejemplos de proyectos.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag warn">Grupal 4</span>
+        <h4 style="margin-top:.7rem">Línea de tiempo</h4>
+        <p>Elaboren una línea de tiempo ilustrada que represente la evolución de los lenguajes de programación desde el lenguaje de máquina hasta los lenguajes modernos.</p>
+      </div>
+    </div>
+
+    <div class="micro warn reveal" style="margin-top:1.5rem">
+      <strong>RETO RÁPIDO</strong>
+      Toma el ejemplo B de la actividad 2 y corrige el error semántico. Escribe la fórmula
+      correcta y explica por qué la original estaba mal aunque no produjera error sintáctico.
+    </div>
+  </div>
+</section>
+
+<!-- ================= LABORATORIO ================= -->
+<section class="section" id="laboratorio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Laboratorio práctico</span>
+      <h2>Detector de errores sintácticos y semánticos</h2>
+      <p class="lead">Este laboratorio te permite experimentar con instrucciones sencillas en Python y observar la diferencia entre un error de sintaxis y un error de semántica. El simulador no ejecuta código arbitrario: analiza las instrucciones con reglas predefinidas.</p>
+    </div>
+
+    <div class="lab reveal">
+      <h3>Contextualización</h3>
+      <p>Un estudiante escribió varias instrucciones para calcular el área de un rectángulo. Tu tarea es revisar cada una, identificar si hay error y clasificarlo como sintáctico o semántico.</p>
+
+      <div class="lab-grid" style="margin-top:1rem">
+        <div>
+          <h4>Editor de instrucciones</h4>
+          <p style="font-size:.86rem">Escribe una instrucción por línea. El simulador reconoce asignaciones (<code>variable = expresión</code>), <code>print(...)</code> y estructuras <code>if ...:</code> con indentación.</p>
+          <textarea id="labCode" aria-label="Editor de instrucciones">base = 10
+altura = 5
+area = base + altura
+print(area)</textarea>
+          <div class="lab-controls">
+            <button class="btn btn-primary btn-small" id="labRun">▶ Analizar instrucciones</button>
+            <button class="btn btn-secondary btn-small" id="labReset">↺ Restablecer</button>
+          </div>
+        </div>
+        <div>
+          <h4>Panel de análisis</h4>
+          <div class="lab-output" id="labOutput" aria-live="polite">Presiona «Analizar instrucciones» para ver el resultado.</div>
+        </div>
+      </div>
+
+      <h4 style="margin-top:1.4rem">Ejemplos para probar</h4>
+      <div class="grid grid-3">
+        <div class="card"><h4>Error sintáctico</h4><div class="code-window" style="margin-top:.5rem">print("Hola"</div><p style="margin-top:.5rem;font-size:.86rem">Falta cerrar el paréntesis.</p></div>
+        <div class="card"><h4>Error semántico</h4><div class="code-window" style="margin-top:.5rem">base = 10
+altura = 5
+area = base + altura</div><p style="margin-top:.5rem;font-size:.86rem">La fórmula correcta es <code>base * altura</code>.</p></div>
+        <div class="card"><h4>Error de indentación</h4><div class="code-window" style="margin-top:.5rem">edad = 16
+if edad >= 18:
+print("Mayor")</div><p style="margin-top:.5rem;font-size:.86rem">En Python la indentación delimita bloques.</p></div>
+      </div>
+
+      <h4 style="margin-top:1.4rem">Simulador de las tres capas</h4>
+      <p>Observa cómo una misma intención se expresa en lenguaje natural, en lenguaje de programación y en el resultado. Cambia los valores y compara.</p>
+      <div class="triada">
+        <div class="capa">
+          <b>Lenguaje natural</b>
+          «Suma diez más veinte»
+        </div>
+        <div class="capa">
+          <b>Lenguaje de programación</b>
+          resultado = 10 + 20
+        </div>
+        <div class="capa">
+          <b>Resultado</b>
+          30
+        </div>
+      </div>
+      <p style="margin-top:.8rem;font-size:.86rem;color:var(--text-dim)">Internamente, el procesador realiza operaciones mediante instrucciones y representaciones binarias propias de su arquitectura. El código fuente no siempre se traduce directamente: pueden intervenir compiladores, intérpretes y máquinas virtuales.</p>
+
+      <div class="micro ok">
+        <strong>REFLEXIÓN FINAL</strong>
+        Un programa puede estar sintácticamente correcto y, aun así, producir resultados
+        equivocados. Revisar la forma y el significado es parte del pensamiento del
+        programador.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESAFÍO INTEGRADOR ================= -->
+<section class="section" id="desafio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Desafío integrador</span>
+      <h2>Proyecto: Guía comparativa de lenguajes para un emprendimiento local</h2>
+    </div>
+    <div class="card reveal">
+      <div class="grid grid-2">
+        <div>
+          <h4>Nombre</h4>
+          <p><strong>“Elige tu lenguaje”</strong> — guía para recomendar un lenguaje de programación a un emprendimiento familiar o comunitario.</p>
+          <h4>Problema</h4>
+          <p>Un emprendimiento familiar de tu comunidad quiere digitalizar sus ventas, pero no sabe qué lenguaje de programación le conviene. Necesita una guía clara que compare opciones y recomiende una.</p>
+          <h4>Objetivo</h4>
+          <p>Analizar las necesidades del emprendimiento, clasificar los lenguajes de programación según su nivel de abstracción, propósito y mecanismo de ejecución, y recomendar el más adecuado argumentando con criterios técnicos.</p>
+        </div>
+        <div>
+          <h4>Producto esperado</h4>
+          <ul>
+            <li>Tabla comparativa de al menos cuatro lenguajes.</li>
+            <li>Clasificación de cada lenguaje según nivel, propósito, paradigma y ejecución.</li>
+            <li>Identificación de ventajas y desventajas para el caso.</li>
+            <li>Recomendación argumentada.</li>
+            <li>Reflexión sobre sintaxis y semántica aplicadas al proyecto.</li>
+          </ul>
+          <h4>Requisitos técnicos</h4>
+          <ul>
+            <li>Usar los criterios del capítulo: nivel de abstracción, propósito, paradigma, ejecución y ámbito.</li>
+            <li>Incluir al menos un ejemplo de instrucción en cada lenguaje comparado.</li>
+            <li>Explicar un posible error sintáctico y uno semántico en el lenguaje recomendado.</li>
+          </ul>
+        </div>
+      </div>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Identifica las necesidades del emprendimiento: qué debe hacer el software, quién lo usará y en qué contexto.</li>
+        <li>Selecciona al menos cuatro lenguajes y clasifícalos según los criterios del capítulo.</li>
+        <li>Elabora una tabla comparativa con características, aplicaciones, ventajas y desventajas.</li>
+        <li>Recomienda un lenguaje y justifica tu elección con argumentos técnicos.</li>
+        <li>Escribe un ejemplo de instrucción y explica un posible error sintáctico y uno semántico.</li>
+      </ol>
+      <h4>Evidencias</h4>
+      <ul>
+        <li>Documento con la tabla comparativa y la recomendación.</li>
+        <li>Ejemplos de instrucciones comentados.</li>
+        <li>Reflexión metacognitiva final.</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Se valoran la comprensión conceptual, la clasificación correcta, la aplicación técnica, la resolución de problemas, la creatividad en la recomendación y la responsabilidad en la presentación. Consulta la rúbrica de la sección siguiente.</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul>
+        <li>¿Qué criterio fue el más importante para tu recomendación y por qué?</li>
+        <li>¿Qué error cometiste al clasificar y cómo lo corregiste?</li>
+        <li>¿Cómo aplicarías este conocimiento para resolver una necesidad de tu comunidad?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVALUACIÓN FINAL ================= -->
+<section class="section" id="evaluacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Evaluación lúdica final</span>
+      <h2>Pon a prueba tu comprensión</h2>
+      <p class="lead">Cinco preguntas, cuatro alternativas cada una, una sola respuesta correcta. Recibirás retroalimentación inmediata y no podrás avanzar sin responder.</p>
+    </div>
+    <div class="final-quiz reveal" id="finalQuiz"></div>
+  </div>
+</section>
+
+<!-- ================= RÚBRICA ================= -->
+<section class="section" id="rubrica">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Rúbrica de evaluación por competencias</span>
+      <h2>Criterios para orientar tu mejora</h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="rubric-table">
+        <tr>
+          <th>Criterio</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td>Comprensión conceptual (20 %)</td>
+          <td>Explica con precisión qué es un lenguaje de programación, distingue sintaxis y semántica y clasifica lenguajes sin errores.</td>
+          <td>Explica los conceptos con pequeñas imprecisiones.</td>
+          <td>Identifica algunos conceptos, pero los confunde.</td>
+          <td>No logra distinguir los conceptos básicos.</td>
+        </tr>
+        <tr>
+          <td>Aplicación técnica (30 %)</td>
+          <td>Identifica y corrige errores sintácticos y semánticos, y clasifica lenguajes con criterios correctos.</td>
+          <td>Identifica errores con detalles menores; clasificación correcta en la mayoría.</td>
+          <td>Identifica errores con dificultad; clasificación incompleta.</td>
+          <td>No logra identificar errores ni clasificar lenguajes.</td>
+        </tr>
+        <tr>
+          <td>Resolución de problemas (20 %)</td>
+          <td>Analiza el caso del emprendimiento, justifica la recomendación y explica por qué su solución funciona.</td>
+          <td>Resuelve el caso con apoyo ocasional; justifica parcialmente.</td>
+          <td>Resuelve parcialmente el caso; requiere guía constante.</td>
+          <td>No logra avanzar sin ayuda.</td>
+        </tr>
+        <tr>
+          <td>Creatividad e innovación (15 %)</td>
+          <td>Aporta mejoras propias, ejemplos contextualizados y conexiones con su entorno.</td>
+          <td>Incorpora alguna mejora o ejemplo pertinente.</td>
+          <td>Se limita a reproducir lo presentado.</td>
+          <td>No presenta propuestas propias.</td>
+        </tr>
+        <tr>
+          <td>Responsabilidad y presentación (15 %)</td>
+          <td>Entrega completa, ordenada, documentada y en los plazos; cuida la ortografía y la presentación.</td>
+          <td>Entrega completa con detalles menores de presentación.</td>
+          <td>Entrega incompleta o desordenada.</td>
+          <td>No entrega o entrega sin el mínimo requerido.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CIERRE ================= -->
+<section class="section" id="cierre">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Cierre pedagógico</span>
+      <h2>Lo que te llevas de este taller</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <h3>Síntesis conceptual</h3>
+        <ol>
+          <li>Un lenguaje de programación es un sistema formal que permite expresar instrucciones para desarrollar software.</li>
+          <li>Los lenguajes tienen reglas sintácticas y semánticas que deben respetarse.</li>
+          <li>Han evolucionado desde las instrucciones binarias hasta los lenguajes modernos de alto nivel.</li>
+          <li>Según su nivel de abstracción, se clasifican en lenguajes de bajo nivel y alto nivel.</li>
+          <li>El lenguaje de máquina utiliza instrucciones representadas mediante bits.</li>
+          <li>El lenguaje ensamblador utiliza abreviaturas y símbolos (mnemónicos) para representar instrucciones.</li>
+          <li>Los lenguajes de alto nivel facilitan la escritura y comprensión de programas.</li>
+          <li>Python, Java, C++, JavaScript y C# son ejemplos de lenguajes utilizados en el desarrollo de software.</li>
+          <li>La sintaxis establece cómo se escriben las instrucciones; la semántica determina su significado.</li>
+          <li>Los programas pueden utilizar compiladores, intérpretes y máquinas virtuales para procesar y ejecutar el código.</li>
+        </ol>
+      </div>
+      <div class="card reveal">
+        <h3>Habilidades desarrolladas</h3>
+        <ul>
+          <li>Clasificación de lenguajes según nivel, propósito, paradigma y ejecución.</li>
+          <li>Diferenciación entre lenguaje natural, de máquina y de programación.</li>
+          <li>Identificación de errores sintácticos y semánticos.</li>
+          <li>Comprensión del proceso de traducción y ejecución.</li>
+          <li>Comparación argumentada de lenguajes.</li>
+          <li>Reflexión metacognitiva y trabajo colaborativo.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:1.2rem">
+      <h3>Actividad de transferencia</h3>
+      <p>Elige una aplicación o programa que uses a diario en tu teléfono o computadora. Investiga en qué lenguaje pudo haber sido desarrollado, clasifícalo según los criterios del capítulo y explica por qué ese lenguaje es adecuado para ese tipo de aplicación. Comparte tu análisis con tu docente.</p>
+      <div class="micro ok">
+        <strong>MENSAJE INSPIRADOR</strong>
+        Los lenguajes de programación son el puente entre tus ideas y el procesador. Aprender
+        a elegir el lenguaje adecuado y a respetar sus reglas es tan importante como aprender
+        a escribir código. Sigue explorando, comparando y creando. Cada error sintáctico o
+        semántico es una oportunidad para comprender mejor cómo piensan las máquinas.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIARIO ================= -->
+<section class="section" id="diario">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Diario de aprendizaje</span>
+      <h2>Reflexiona sobre tu proceso</h2>
+      <p class="lead">Este espacio es voluntario y privado. No se almacena ningún dato personal; tus respuestas quedan solo en tu dispositivo.</p>
+    </div>
+    <div class="card diary reveal">
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d4">¿Qué puedo mejorar?</label>
+      <textarea id="d4" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d5" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <button class="btn btn-secondary btn-small" id="saveDiary">Guardar en mi dispositivo</button>
+      <span id="diaryStatus" style="font-size:.85rem;color:var(--ok);margin-left:.6rem"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL DOCENTE ================= -->
+<section class="section" id="docente">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Recursos de apoyo para el docente</span>
+      <h2>Panel docente</h2>
+    </div>
+    <div class="teacher-panel reveal">
+      <h3>Orientaciones metodológicas</h3>
+      <p><strong>Propósito:</strong> que el estudiante comprenda qué es un lenguaje de programación, distinga sintaxis y semántica, reconozca la evolución histórica y clasifique lenguajes según su nivel de abstracción, antes de profundizar en lenguajes específicos.</p>
+      <p><strong>Recomendaciones:</strong> acompaña la exploración con preguntas guía; promueve que cada estudiante explique con sus propias palabras la diferencia entre lenguaje natural, de máquina y de programación; utiliza el laboratorio para que experimenten con errores sintácticos y semánticos; conecta la línea de tiempo con contextos históricos y tecnológicos.</p>
+
+      <h3>Planificación sugerida</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Momento</th><th>Recursos</th><th>Tiempo estimado</th></tr>
+          <tr><td>Activación y diagnóstico</td><td>Portada, situación del traductor, diagnóstico inicial</td><td>1 hora</td></tr>
+          <tr><td>Contenido y construcción</td><td>Acordeones temáticos, microaprendizajes, línea de tiempo</td><td>2–3 horas</td></tr>
+          <tr><td>Actividades ERCA y prácticas</td><td>Actividades individuales y grupales</td><td>2 horas</td></tr>
+          <tr><td>Laboratorio</td><td>Detector de errores y simulador de tres capas</td><td>1 hora</td></tr>
+          <tr><td>Desafío integrador</td><td>Proyecto “Elige tu lenguaje”</td><td>2–3 horas</td></tr>
+          <tr><td>Evaluación y cierre</td><td>Cuestionario final, rúbrica, diario</td><td>1 hora</td></tr>
+        </table>
+      </div>
+
+      <h3>Evaluación</h3>
+      <p>Utiliza la rúbrica de competencias de esta página y el cuestionario final como evidencia de comprensión. Recuerda que la evaluación formativa (diagnóstico, microaprendizajes, laboratorio) orienta la mejora y no debe tener carácter punitivo.</p>
+
+      <h3>Adaptaciones</h3>
+      <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong> trabaja con el ejemplo del área del rectángulo paso a paso, ofrece plantillas de instrucciones y permite que primero describan oralmente la diferencia entre sintaxis y semántica antes de escribirla.</p>
+      <p><strong>Para contextos con conectividad limitada:</strong> imprime los acordeones y el laboratorio en versión papel; el detector de errores puede reemplazarse con una lista de verificación manual.</p>
+
+      <h3>Recomendaciones y extensiones</h3>
+      <p>Como continuación, propone la introducción a un lenguaje de programación (por ejemplo, Python) retomando los ejemplos de sintaxis y semántica. Conecta con Matemáticas (operaciones y fórmulas), Lengua y Literatura (gramática y significado), Ciencias Sociales (evolución histórica) y Emprendimiento (selección de tecnologías).</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      Bucle creativo
+      <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+    </div>
+    <div class="footer-note">
+      Diseñado por: Edwin Méndez J.
+      <br>Lenguajes de Programación · Bachillerato ecuatoriano
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   BUCLE CREATIVO — Lógica de interacción (Capítulo 2)
+   ============================================================ */
+
+/* ---------- Barra de progreso de lectura ---------- */
+(function(){
+  const bar = document.getElementById('progress-bar');
+  const update = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    bar.style.width = pct + '%';
+  };
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
+
+/* ---------- Menú móvil ---------- */
+(function(){
+  const toggle = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+    toggle.textContent = open ? '✕' : '☰';
+  });
+  links.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.textContent = '☰';
+    });
+  });
+})();
+
+/* ---------- Animación de aparición (reveal) ---------- */
+(function(){
+  const items = document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){
+    items.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, {threshold:.12});
+  items.forEach(el => obs.observe(el));
+})();
+
+/* ============================================================
+   DIAGNÓSTICO INICIAL
+   ============================================================ */
+(function(){
+  const preguntas = [
+    {
+      q: '¿Qué es un lenguaje de programación?',
+      opts: [
+        'Un sistema operativo que administra los recursos de una computadora.',
+        'Un sistema formal que permite expresar instrucciones para desarrollar programas informáticos.',
+        'Un dispositivo electrónico utilizado para procesar información.',
+        'Un conjunto de componentes físicos que forman una computadora.'
+      ],
+      correct: 1,
+      ok: '¡Correcto! Un lenguaje de programación es un sistema formal de comunicación con reglas sintácticas y semánticas.',
+      bad: 'Revisa el concepto: es un sistema formal que permite expresar instrucciones, no un sistema operativo ni hardware.'
+    },
+    {
+      q: '¿Cuál es una característica de los lenguajes de alto nivel?',
+      opts: [
+        'Utilizan exclusivamente instrucciones binarias.',
+        'Dependen directamente de los circuitos electrónicos.',
+        'Permiten expresar instrucciones mediante estructuras más comprensibles para las personas.',
+        'No necesitan ningún mecanismo para ejecutarse.'
+      ],
+      correct: 2,
+      ok: '¡Muy bien! Los lenguajes de alto nivel usan estructuras cercanas al pensamiento humano.',
+      bad: 'Los lenguajes de alto nivel permiten expresar instrucciones mediante estructuras más comprensibles.'
+    },
+    {
+      q: '¿Qué establece la sintaxis de un lenguaje de programación?',
+      opts: [
+        'Las reglas para escribir correctamente las instrucciones.',
+        'La velocidad del procesador.',
+        'La cantidad de memoria disponible.',
+        'El diseño físico de una computadora.'
+      ],
+      correct: 0,
+      ok: '¡Exacto! La sintaxis son las reglas de escritura de las instrucciones.',
+      bad: 'La sintaxis establece las reglas para escribir correctamente las instrucciones.'
+    },
+    {
+      q: '¿Cuál de los siguientes lenguajes es un ejemplo de lenguaje de alto nivel?',
+      opts: [
+        'Código binario.',
+        'Lenguaje de máquina.',
+        'Código de instrucción del procesador.',
+        'Python.'
+      ],
+      correct: 3,
+      ok: '¡Correcto! Python es un lenguaje de alto nivel, de propósito general y multiparadigma.',
+      bad: 'Python es un ejemplo de lenguaje de alto nivel.'
+    },
+    {
+      q: '¿Cuál es la principal diferencia entre sintaxis y semántica?',
+      opts: [
+        'La sintaxis determina el hardware y la semántica determina el software.',
+        'La sintaxis establece la estructura de las instrucciones y la semántica establece su significado.',
+        'La sintaxis se utiliza exclusivamente en lenguajes antiguos y la semántica en lenguajes modernos.',
+        'La sintaxis permite almacenar datos y la semántica permite imprimirlos.'
+      ],
+      correct: 1,
+      ok: '¡Muy bien! Sintaxis = estructura; semántica = significado.',
+      bad: 'La sintaxis establece la estructura de las instrucciones; la semántica, su significado.'
+    }
+  ];
+
+  const cont = document.getElementById('diagnosticoContainer');
+  const result = document.getElementById('diagnosticoResult');
+  const text = document.getElementById('diagnosticoText');
+  let respondidas = 0;
+  let aciertos = 0;
+
+  function render(){
+    cont.innerHTML = '';
+    respondidas = 0;
+    aciertos = 0;
+    result.style.display = 'none';
+
+    preguntas.forEach((p, i) => {
+      const box = document.createElement('div');
+      box.className = 'quiz-box';
+      const title = document.createElement('p');
+      title.className = 'q-title';
+      title.textContent = (i+1) + '. ' + p.q;
+      box.appendChild(title);
+
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      p.opts.forEach((o, j) => {
+        const label = document.createElement('label');
+        label.className = 'opt';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'diag' + i;
+        input.value = j;
+        const span = document.createElement('span');
+        span.textContent = o;
+        label.appendChild(input);
+        label.appendChild(span);
+        opts.appendChild(label);
+      });
+      box.appendChild(opts);
+
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+      box.appendChild(fb);
+
+      let answered = false;
+      opts.addEventListener('change', (e) => {
+        if(answered) return;
+        if(!e.target.matches('input[type=radio]')) return;
+        answered = true;
+        respondidas++;
+        const val = Number(e.target.value);
+        const isOk = val === p.correct;
+        if(isOk) aciertos++;
+        fb.className = 'feedback show ' + (isOk ? 'ok' : 'bad');
+        fb.textContent = isOk ? p.ok : p.bad;
+        opts.querySelectorAll('.opt').forEach((lab, k) => {
+          lab.querySelector('input').disabled = true;
+          if(k === p.correct) lab.classList.add('correct');
+          else if(k === val && !isOk) lab.classList.add('incorrect');
+        });
+        if(respondidas === preguntas.length) mostrarResultado();
+      });
+
+      cont.appendChild(box);
+    });
+  }
+
+  function mostrarResultado(){
+    result.style.display = 'block';
+    let msg = '';
+    if(aciertos <= 1){
+      msg = 'Tu punto de partida es inicial. No te preocupes: este taller está diseñado para que avances paso a paso. Comienza por el acordeón «¿Qué es un lenguaje de programación?» y revisa cada ejemplo con calma.';
+    } else if(aciertos <= 3){
+      msg = 'Tienes una base en proceso. Ya reconoces algunos conceptos. Te recomendamos profundizar en la diferencia entre sintaxis y semántica, y practicar con el laboratorio.';
+    } else {
+      msg = '¡Tu punto de partida es satisfactorio! Muestras una buena comprensión. Aprovecha para aplicar lo aprendido en el desafío integrador y profundizar en la clasificación de lenguajes.';
+    }
+    text.innerHTML = '<strong>' + aciertos + ' de ' + preguntas.length + ' respuestas correctas.</strong> ' + msg;
+  }
+
+  document.getElementById('resetDiagnostico').addEventListener('click', render);
+  render();
+})();
+
+/* ============================================================
+   LABORATORIO — Detector de errores sintácticos y semánticos
+   ============================================================ */
+(function(){
+  const codeArea = document.getElementById('labCode');
+  const output = document.getElementById('labOutput');
+  const btnRun = document.getElementById('labRun');
+  const btnReset = document.getElementById('labReset');
+  const CODIGO_INICIAL = codeArea.value;
+
+  // Palabras reservadas de Python (subconjunto didáctico)
+  const RESERVADAS = ['if','else','elif','for','while','def','class','return','import','from','True','False','None','and','or','not','in','is','pass','break','continue'];
+
+  function analizar(){
+    const lineas = codeArea.value.split('\n');
+    const hallazgos = [];
+    const vars = {};
+
+    lineas.forEach((raw, idx) => {
+      const n = idx + 1;
+      const linea = raw.replace(/\t/g, '    ');
+      const trim = linea.trim();
+      if(!trim || trim.startsWith('#')) return;
+
+      // 1) Detección de paréntesis desbalanceados (error sintáctico)
+      const abre = (trim.match(/\(/g) || []).length;
+      const cierra = (trim.match(/\)/g) || []).length;
+      if(abre !== cierra){
+        hallazgos.push({tipo:'sintáctico', linea:n, texto:trim,
+          msg:'Paréntesis desbalanceados. Falta cerrar o abrir un paréntesis.'});
+        return;
+      }
+
+      // 2) Detección de comillas desbalanceadas
+      const comillasDobles = (trim.match(/"/g) || []).length;
+      const comillasSimples = (trim.match(/'/g) || []).length;
+      if(comillasDobles % 2 !== 0 || comillasSimples % 2 !== 0){
+        hallazgos.push({tipo:'sintáctico', linea:n, texto:trim,
+          msg:'Comillas desbalanceadas. Verifica que las cadenas estén bien cerradas.'});
+        return;
+      }
+
+      // 3) Estructura if ...: debe terminar en dos puntos
+      if(/^\s*if\s+/.test(linea)){
+        if(!trim.endsWith(':')){
+          hallazgos.push({tipo:'sintáctico', linea:n, texto:trim,
+            msg:'La estructura if debe terminar con dos puntos (:).'});
+        }
+        // Verificar que la siguiente línea no vacía esté indentada
+        let j = idx + 1;
+        while(j < lineas.length && lineas[j].trim() === '') j++;
+        if(j < lineas.length && !/^\s+/.test(lineas[j])){
+          hallazgos.push({tipo:'sintáctico', linea:n, texto:trim,
+            msg:'Falta indentación en el bloque del if. En Python la indentación delimita bloques.'});
+        }
+        return;
+      }
+
+      // 4) print(...) — verificar que tenga argumento
+      if(/^print\s*\(/.test(trim)){
+        const m = trim.match(/^print\s*\((.*)\)$/);
+        if(m && m[1].trim() === ''){
+          hallazgos.push({tipo:'semántico', linea:n, texto:trim,
+            msg:'print() sin argumento: no mostrará ningún mensaje.'});
+        }
+        return;
+      }
+
+      // 5) Asignación simple: variable = expresión
+      const asig = trim.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/);
+      if(asig){
+        const nombre = asig[1];
+        const expr = asig[2].trim();
+
+        // Identificador inválido
+        if(RESERVADAS.includes(nombre)){
+          hallazgos.push({tipo:'sintáctico', linea:n, texto:trim,
+            msg:'«' + nombre + '» es una palabra reservada y no puede usarse como nombre de variable.'});
+          return;
+        }
+
+        // Detección de error semántico típico: suma en lugar de multiplicación para área
+        if(/^(area|área)$/i.test(nombre) && /\b(base|altura)\s*\+\s*(altura|base)\b/.test(expr)){
+          hallazgos.push({tipo:'semántico', linea:n, texto:trim,
+            msg:'La fórmula del área de un rectángulo es base * altura, no base + altura. Sintácticamente es correcta, pero semánticamente es incorrecta.'});
+        }
+
+        // Evaluar expresión numérica sencilla
+        try{
+          let e = expr;
+          Object.keys(vars).forEach(k => {
+            const re = new RegExp('\\b' + k + '\\b', 'g');
+            e = e.replace(re, vars[k]);
+          });
+          if(/^[\d\s\+\-\*\/\(\)\.]+$/.test(e)){
+            vars[nombre] = Function('"use strict";return (' + e + ')')();
+          } else if(/^["'].*["']$/.test(e)){
+            vars[nombre] = e.slice(1, -1);
+          }
+        } catch(err){ /* no se evalúa si no es expresión numérica sencilla */ }
+        return;
+      }
+
+      // 6) Instrucción no reconocida
+      hallazgos.push({tipo:'sintáctico', linea:n, texto:trim,
+        msg:'Instrucción no reconocida por el simulador. Revisa la sintaxis.'});
+    });
+
+    // Construir salida
+    if(hallazgos.length === 0){
+      let res = '✔ No se detectaron errores sintácticos ni semánticos en las instrucciones analizadas.\n\n';
+      res += 'Variables calculadas:\n';
+      const keys = Object.keys(vars);
+      if(keys.length === 0){ res += '  (ninguna)'; }
+      else { keys.forEach(k => { res += '  ' + k + ' = ' + vars[k] + '\n'; }); }
+      output.textContent = res;
+    } else {
+      let res = 'Se detectaron ' + hallazgos.length + ' observación(es):\n\n';
+      hallazgos.forEach(h => {
+        res += '[' + h.tipo.toUpperCase() + '] Línea ' + h.linea + ': ' + h.texto + '\n';
+        res += '  → ' + h.msg + '\n\n';
+      });
+      output.textContent = res;
+    }
+  }
+
+  btnRun.addEventListener('click', analizar);
+  btnReset.addEventListener('click', () => {
+    codeArea.value = CODIGO_INICIAL;
+    output.textContent = 'Presiona «Analizar instrucciones» para ver el resultado.';
+  });
+})();
+
+/* ============================================================
+   EVALUACIÓN LÚDICA FINAL — 5 preguntas
+   ============================================================ */
+(function(){
+  const preguntas = [
+    {
+      q: '¿Qué es un lenguaje de programación?',
+      opts: [
+        'Un sistema operativo que administra los recursos de una computadora.',
+        'Un sistema formal que permite expresar instrucciones para desarrollar programas informáticos.',
+        'Un dispositivo electrónico utilizado para procesar información.',
+        'Un conjunto de componentes físicos que forman una computadora.'
+      ],
+      correct: 1,
+      exp: 'Un lenguaje de programación es un sistema formal de comunicación que permite expresar instrucciones, operaciones y estructuras lógicas que pueden ser procesadas por una computadora.'
+    },
+    {
+      q: '¿Cuál es una característica de los lenguajes de alto nivel?',
+      opts: [
+        'Utilizan exclusivamente instrucciones binarias.',
+        'Dependen directamente de los circuitos electrónicos.',
+        'Permiten expresar instrucciones mediante estructuras más comprensibles para las personas.',
+        'No necesitan ningún mecanismo para ejecutarse.'
+      ],
+      correct: 2,
+      exp: 'Los lenguajes de alto nivel permiten expresar instrucciones mediante estructuras y palabras más cercanas a la forma en que las personas comprenden los problemas.'
+    },
+    {
+      q: '¿Qué establece la sintaxis de un lenguaje de programación?',
+      opts: [
+        'Las reglas para escribir correctamente las instrucciones.',
+        'La velocidad del procesador.',
+        'La cantidad de memoria disponible.',
+        'El diseño físico de una computadora.'
+      ],
+      correct: 0,
+      exp: 'La sintaxis establece cómo deben organizarse las palabras, símbolos, expresiones e instrucciones de un lenguaje de programación.'
+    },
+    {
+      q: '¿Cuál de los siguientes lenguajes es un ejemplo de lenguaje de alto nivel?',
+      opts: [
+        'Código binario.',
+        'Lenguaje de máquina.',
+        'Código de instrucción del procesador.',
+        'Python.'
+      ],
+      correct: 3,
+      exp: 'Python es un lenguaje de alto nivel, de propósito general y multiparadigma. El código binario y el lenguaje de máquina son de bajo nivel.'
+    },
+    {
+      q: '¿Cuál es la principal diferencia entre sintaxis y semántica?',
+      opts: [
+        'La sintaxis determina el hardware y la semántica determina el software.',
+        'La sintaxis establece la estructura de las instrucciones y la semántica establece su significado.',
+        'La sintaxis se utiliza exclusivamente en lenguajes antiguos y la semántica en lenguajes modernos.',
+        'La sintaxis permite almacenar datos y la semántica permite imprimirlos.'
+      ],
+      correct: 1,
+      exp: 'La sintaxis estudia la estructura de las instrucciones y determina cómo escribir el código; la semántica estudia su significado y determina qué representa el código.'
+    }
+  ];
+
+  const cont = document.getElementById('finalQuiz');
+  let actual = 0;
+  let puntaje = 0;
+  let respondido = false;
+
+  function renderPregunta(){
+    respondido = false;
+    const p = preguntas[actual];
+    const pct = (actual / preguntas.length) * 100;
+
+    cont.innerHTML = `
+      <div class="quiz-progress"><div style="width:${pct}%"></div></div>
+      <div class="quiz-meta">
+        <span>Pregunta ${actual+1} de ${preguntas.length}</span>
+        <span>Puntaje: ${puntaje}</span>
+      </div>
+      <h3 style="margin-bottom:1rem">${p.q}</h3>
+      <div id="optsContainer"></div>
+      <div class="feedback" id="finalFeedback"></div>
+      <div style="margin-top:1rem">
+        <button class="btn btn-primary btn-small" id="nextBtn" style="display:none">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('optsContainer');
+    const letters = ['A','B','C','D'];
+
+    p.opts.forEach((o, j) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerHTML = '<span class="letter">' + letters[j] + '</span><span>' + o + '</span>';
+      btn.addEventListener('click', () => seleccionar(j, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', siguiente);
+  }
+
+  function seleccionar(j, btn){
+    if(respondido) return;
+    respondido = true;
+    const p = preguntas[actual];
+    const botones = document.querySelectorAll('.quiz-option');
+    botones.forEach((b, k) => {
+      b.disabled = true;
+      if(k === p.correct) b.classList.add('correct');
+      else if(k === j && j !== p.correct) b.classList.add('incorrect');
+    });
+    const fb = document.getElementById('finalFeedback');
+    if(j === p.correct){
+      puntaje++;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<strong>¡Correcto!</strong> ' + p.exp;
+    } else {
+      fb.className = 'feedback show bad';
+      fb.innerHTML = '<strong>Respuesta incorrecta.</strong> ' + p.exp;
+    }
+    document.getElementById('nextBtn').style.display = 'inline-flex';
+  }
+
+  function siguiente(){
+    actual++;
+    if(actual < preguntas.length){
+      renderPregunta();
+    } else {
+      mostrarResultado();
+    }
+  }
+
+  function mostrarResultado(){
+    const pct = Math.round((puntaje / preguntas.length) * 100);
+    let msg = '';
+    if(pct === 100) msg = '¡Excelente! Dominas los conceptos fundamentales. Ahora te invitamos a aplicarlos en el desafío integrador.';
+    else if(pct >= 60) msg = '¡Muy bien! Tienes una comprensión sólida. Revisa las preguntas en las que fallaste y sigue practicando.';
+    else msg = 'Estás en proceso. No te desanimes: vuelve a los acordeones temáticos y al laboratorio, y prueba de nuevo. Cada intento te acerca más al dominio.';
+
+    cont.innerHTML = `
+      <div class="quiz-result">
+        <h3>Resultado final</h3>
+        <div class="score">${puntaje} / ${preguntas.length}</div>
+        <p style="font-size:1.05rem;color:var(--text)">${pct} % de aciertos</p>
+        <p class="lead" style="max-width:52ch;margin-inline:auto">${msg}</p>
+        <button class="btn btn-primary" id="restartQuiz">↺ Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      actual = 0; puntaje = 0; respondido = false;
+      renderPregunta();
+    });
+  }
+
+  renderPregunta();
+})();
+
+/* ============================================================
+   DIARIO DE APRENDIZAJE — guardado local
+   ============================================================ */
+(function(){
+  const ids = ['d1','d2','d3','d4','d5'];
+  const status = document.getElementById('diaryStatus');
+  const saveBtn = document.getElementById('saveDiary');
+
+  try{
+    ids.forEach(id => {
+      const val = localStorage.getItem('bc2_' + id);
+      if(val) document.getElementById(id).value = val;
+    });
+  } catch(e){ /* localStorage no disponible */ }
+
+  saveBtn.addEventListener('click', () => {
+    try{
+      ids.forEach(id => {
+        localStorage.setItem('bc2_' + id, document.getElementById(id).value);
+      });
+      status.textContent = '✓ Guardado en tu dispositivo.';
+      setTimeout(() => { status.textContent = ''; }, 3000);
+    } catch(e){
+      status.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+    }
+  });
+})();
+</script>
+</body>
+</html>

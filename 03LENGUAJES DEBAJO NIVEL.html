@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle creativo · Lenguajes de Bajo Nivel</title>
+<style>
+/* ============================================================
+   BUCLE CREATIVO — Sistema de diseño (Capítulo 3)
+   ============================================================ */
+:root{
+  --bg:            #0b1020;
+  --bg-soft:       #121a2e;
+  --surface:       #16213a;
+  --surface-2:     #1d2a47;
+  --line:          #2a3a5c;
+  --text:          #e8eefc;
+  --text-dim:      #a8b6d4;
+  --accent:        #ff7a45;
+  --accent-2:      #22d3a6;
+  --accent-3:      #ffb020;
+  --danger:        #ff5c7a;
+  --ok:            #22d3a6;
+  --radius:        16px;
+  --radius-sm:     10px;
+  --shadow:        0 10px 30px rgba(0,0,0,.35);
+  --font:          'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono:          'Consolas', 'SF Mono', 'Courier New', monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(255,122,69,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(34,211,166,.10), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent-3);outline-offset:3px;border-radius:6px}
+
+.container{width:min(1140px,92%);margin-inline:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{
+  position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;
+  padding:.7rem 1.2rem;z-index:1000;border-radius:0 0 10px 0;font-weight:700;
+}
+.skip-link:focus{left:0}
+.section{padding:clamp(3rem,7vw,5.5rem) 0;scroll-margin-top:80px}
+.section-head{margin-bottom:2rem}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent-2);font-weight:700;margin-bottom:.6rem;
+}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--accent-2);border-radius:2px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .6rem}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.02em}
+h3{font-size:clamp(1.2rem,2.2vw,1.5rem);color:#fff}
+h4{font-size:1.05rem;color:#ffb89a}
+p{margin:0 0 1rem;color:var(--text-dim)}
+p strong,li strong{color:var(--text)}
+.lead{font-size:1.08rem;color:var(--text-dim)}
+.grid{display:grid;gap:1.2rem}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{
+  background:linear-gradient(160deg,var(--surface),var(--bg-soft));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:1.4rem;
+  box-shadow:var(--shadow);
+}
+.card h3{margin-bottom:.4rem}
+.card p:last-child{margin-bottom:0}
+.tag{
+  display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:.28rem .65rem;border-radius:999px;
+  background:rgba(255,122,69,.15);color:#ffb89a;border:1px solid rgba(255,122,69,.3);
+}
+.tag.ok{background:rgba(34,211,166,.14);color:#7ff0d0;border-color:rgba(34,211,166,.3)}
+.tag.warn{background:rgba(255,176,32,.14);color:#ffd27a;border-color:rgba(255,176,32,.3)}
+.tag.danger{background:rgba(255,92,122,.14);color:#ff9db1;border-color:rgba(255,92,122,.3)}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;z-index:999;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .15s linear;
+}
+
+header.site-header{
+  position:sticky;top:0;z-index:900;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:800;letter-spacing:-.02em}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#04101f;font-weight:900;font-size:1.1rem;flex:none;
+}
+.brand small{display:block;font-weight:500;font-size:.72rem;color:var(--text-dim);letter-spacing:0}
+.nav-links{display:flex;gap:.2rem;align-items:center;flex-wrap:wrap}
+.nav-links a{
+  color:var(--text-dim);font-size:.88rem;padding:.45rem .7rem;border-radius:8px;
+  font-weight:600;
+}
+.nav-links a:hover{background:var(--surface-2);color:#fff;text-decoration:none}
+.nav-toggle{
+  display:none;background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:.5rem .7rem;font-size:1.2rem;cursor:pointer;
+}
+@media(max-width:900px){
+  .nav-toggle{display:block}
+  .nav-links{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    background:var(--bg-soft);border-bottom:1px solid var(--line);
+    flex-direction:column;align-items:stretch;padding:.6rem .8rem 1rem;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:.7rem .8rem;border-radius:8px}
+}
+
+.hero{
+  position:relative;overflow:hidden;
+  padding:clamp(4rem,10vw,7rem) 0 clamp(3rem,7vw,5rem);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    radial-gradient(700px 380px at 15% 20%, rgba(255,122,69,.28), transparent 60%),
+    radial-gradient(600px 340px at 85% 70%, rgba(34,211,166,.18), transparent 60%);
+}
+.hero-inner{display:grid;grid-template-columns:1.15fr .85fr;gap:2.5rem;align-items:center}
+@media(max-width:860px){.hero-inner{grid-template-columns:1fr}}
+.hero h1{
+  font-size:clamp(2.1rem,5.2vw,3.4rem);letter-spacing:-.03em;margin-bottom:1rem;
+}
+.hero h1 span{
+  background:linear-gradient(90deg,#ffb89a,var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero .tagline{
+  font-size:1.05rem;color:var(--text-dim);max-width:60ch;margin-bottom:1.6rem;
+}
+.hero-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;
+  border:none;border-radius:12px;padding:.85rem 1.4rem;
+  font-weight:700;font-size:.98rem;cursor:pointer;font-family:inherit;
+  transition:transform .12s ease, box-shadow .2s ease, background .2s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),#d95a2b);
+  color:#fff;box-shadow:0 8px 24px rgba(255,122,69,.35);
+}
+.btn-secondary{
+  background:var(--surface-2);color:var(--text);border:1px solid var(--line);
+}
+.btn-small{padding:.55rem .95rem;font-size:.86rem;border-radius:10px}
+.hero-visual{
+  position:relative;border-radius:24px;overflow:hidden;
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  background:linear-gradient(160deg,#16213a,#0d1426);
+  padding:1.2rem;
+}
+.bits-grid{
+  display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem;margin:1rem 0;
+}
+.bits-grid span{
+  aspect-ratio:1;display:grid;place-items:center;border-radius:8px;
+  background:#0a1020;border:1px solid var(--line);font-family:var(--mono);
+  font-weight:700;font-size:1rem;color:#ffb89a;
+}
+.bits-grid span.one{color:#7ff0d0;border-color:rgba(34,211,166,.4)}
+.code-window{
+  font-family:var(--mono);font-size:.82rem;line-height:1.7;
+  background:#0a1020;border:1px solid var(--line);border-radius:14px;padding:1rem;
+  color:#cfe0ff;overflow:auto;
+}
+.code-window .cmt{color:#6b7fa8}
+.code-window .kw{color:#ff9db1}
+.code-window .fn{color:#ffd27a}
+.code-window .str{color:#7ff0d0}
+.code-window .num{color:#9cc0ff}
+.dots{display:flex;gap:.35rem;margin-bottom:.7rem}
+.dots span{width:10px;height:10px;border-radius:50%;background:#2a3a5c}
+.dots span:nth-child(1){background:#ff5c7a}
+.dots span:nth-child(2){background:#ffb020}
+.dots span:nth-child(3){background:#22d3a6}
+
+.micro{
+  border-left:4px solid var(--accent);
+  background:rgba(255,122,69,.08);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:.9rem 1.1rem;margin:1rem 0;font-size:.94rem;
+}
+.micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#ffb89a;margin-bottom:.25rem}
+.micro.ok{border-left-color:var(--ok);background:rgba(34,211,166,.08)}
+.micro.ok strong{color:var(--ok)}
+.micro.warn{border-left-color:var(--accent-3);background:rgba(255,176,32,.08)}
+.micro.warn strong{color:var(--accent-3)}
+.micro.danger{border-left-color:var(--danger);background:rgba(255,92,122,.08)}
+.micro.danger strong{color:var(--danger)}
+
+details.accordion{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);margin-bottom:.8rem;overflow:hidden;
+}
+details.accordion summary{
+  cursor:pointer;padding:1rem 1.2rem;font-weight:700;font-size:1.02rem;
+  list-style:none;display:flex;align-items:center;gap:.7rem;
+}
+details.accordion summary::-webkit-details-marker{display:none}
+details.accordion summary::after{
+  content:"+";margin-left:auto;font-size:1.3rem;color:var(--accent);
+  font-weight:700;transition:transform .2s;
+}
+details.accordion[open] summary::after{content:"–"}
+details.accordion summary:hover{background:var(--surface-2)}
+.acc-body{padding:0 1.2rem 1.2rem;border-top:1px solid var(--line)}
+.acc-body > :first-child{margin-top:1rem}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:.75rem .9rem;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);color:#fff;font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+td{color:var(--text-dim)}
+td strong{color:var(--text)}
+
+.quiz-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem;margin-bottom:1rem}
+.q-title{font-weight:700;color:#fff;margin-bottom:.7rem}
+.options{display:grid;gap:.5rem;margin-bottom:.6rem}
+.opt{
+  display:flex;align-items:center;gap:.7rem;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:.65rem .85rem;cursor:pointer;
+  transition:border-color .15s, background .15s;font-size:.94rem;
+}
+.opt:hover{border-color:var(--accent)}
+.opt input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.opt.correct{border-color:var(--ok);background:rgba(34,211,166,.12)}
+.opt.incorrect{border-color:var(--danger);background:rgba(255,92,122,.12)}
+.feedback{font-size:.9rem;border-radius:10px;padding:.7rem .9rem;margin-top:.6rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(34,211,166,.12);border:1px solid rgba(34,211,166,.35);color:#9ff3dd}
+.feedback.bad{background:rgba(255,92,122,.12);border:1px solid rgba(255,92,122,.35);color:#ffb3c2}
+.feedback.info{background:rgba(255,122,69,.12);border:1px solid rgba(255,122,69,.35);color:#ffd0bd}
+
+.lab{
+  background:linear-gradient(160deg,#111a30,#0c1322);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem;box-shadow:var(--shadow);margin-bottom:1.4rem;
+}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media(max-width:820px){.lab-grid{grid-template-columns:1fr}}
+.lab textarea, .lab input[type=text], .lab input[type=number]{
+  width:100%;font-family:var(--mono);font-size:.9rem;
+  background:#0a1020;color:#cfe0ff;border:1px solid var(--line);
+  border-radius:12px;padding:.8rem;line-height:1.7;
+}
+.lab textarea{min-height:130px;resize:vertical}
+.lab textarea:focus, .lab input:focus{outline:3px solid var(--accent-3);outline-offset:2px}
+.lab label{display:block;font-size:.82rem;color:var(--text-dim);margin-bottom:.3rem;font-weight:600}
+.lab-output{
+  background:#0a1020;border:1px solid var(--line);border-radius:12px;
+  padding:1rem;font-family:var(--mono);font-size:.88rem;min-height:130px;
+  white-space:pre-wrap;color:#9ff3dd;overflow:auto;
+}
+.lab-controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+.lab-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.8rem}
+@media(max-width:600px){.lab-row{grid-template-columns:1fr}}
+.bits-display{
+  display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;margin-top:.8rem;
+}
+.bits-display span{
+  aspect-ratio:1;display:grid;place-items:center;border-radius:8px;
+  background:#0a1020;border:1px solid var(--line);font-family:var(--mono);
+  font-weight:800;font-size:1.05rem;color:#6b7fa8;
+}
+.bits-display span.one{color:#7ff0d0;border-color:rgba(34,211,166,.45);background:rgba(34,211,166,.08)}
+
+.final-quiz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem}
+.quiz-progress{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:1.2rem}
+.quiz-progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s ease}
+.quiz-meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--text-dim);margin-bottom:1rem}
+.quiz-option{
+  display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:.8rem .95rem;cursor:pointer;font-family:inherit;
+  font-size:.95rem;margin-bottom:.5rem;transition:border-color .15s, background .15s;
+}
+.quiz-option:hover:not(:disabled){border-color:var(--accent)}
+.quiz-option:disabled{cursor:not-allowed;opacity:.85}
+.quiz-option.correct{border-color:var(--ok);background:rgba(34,211,166,.14)}
+.quiz-option.incorrect{border-color:var(--danger);background:rgba(255,92,122,.14)}
+.quiz-option .letter{
+  width:26px;height:26px;border-radius:8px;background:var(--bg);
+  display:grid;place-items:center;font-weight:800;font-size:.82rem;flex:none;
+}
+.quiz-result{text-align:center;padding:1rem 0}
+.quiz-result .score{
+  font-size:3rem;font-weight:900;letter-spacing:-.03em;
+  background:linear-gradient(90deg,#ffb89a,var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+.rubric-table td:first-child{font-weight:700;color:var(--text);min-width:150px}
+
+.diary textarea{
+  width:100%;min-height:90px;background:#0a1020;color:#cfe0ff;
+  border:1px solid var(--line);border-radius:10px;padding:.8rem;font-family:inherit;
+  font-size:.94rem;resize:vertical;margin-bottom:.8rem;
+}
+.diary label{display:block;font-weight:600;color:var(--text);margin-bottom:.35rem;font-size:.94rem}
+
+.teacher-panel{
+  background:linear-gradient(160deg,#1a1430,#141a2e);
+  border:1px solid #3a2f5c;border-radius:var(--radius);padding:1.6rem;
+}
+.teacher-panel h3{color:#d6c7ff}
+
+footer{
+  border-top:1px solid var(--line);padding:2.5rem 0;margin-top:2rem;
+  background:rgba(11,16,32,.6);
+}
+.footer-inner{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;align-items:center}
+.footer-brand{font-weight:800}
+.footer-brand small{display:block;font-weight:400;color:var(--text-dim);font-size:.82rem}
+.footer-note{font-size:.85rem;color:var(--text-dim)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="container nav">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">B</div>
+      <div>
+        Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#actividades">Actividades</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- ================= PORTADA ================= -->
+<section class="hero" id="inicio">
+  <div class="container hero-inner">
+    <div>
+      <span class="eyebrow">Capítulo 3 · Bachillerato ecuatoriano</span>
+      <h1>Lenguajes de <span>Bajo Nivel</span></h1>
+      <p class="tagline">
+        Detrás de cada ventana, botón e imagen hay un procesador ejecutando instrucciones que
+        no se parecen a las palabras humanas: son códigos de máquina. En este taller
+        comprenderás qué son los lenguajes de bajo nivel, cómo funciona el lenguaje de
+        máquina, cómo el ensamblador se acerca al procesador y por qué estas herramientas
+        hacen posible que el software controle el hardware.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#objetivo">Comenzar el recorrido →</a>
+        <a class="btn btn-secondary" href="#laboratorio">Ir al laboratorio</a>
+      </div>
+      <p style="margin-top:1.4rem;font-size:.85rem;color:var(--text-dim)">
+        <strong>Bucle creativo</strong> · Aprender · Experimentar · Reflexionar · Crear
+      </p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div style="font-family:var(--mono);font-size:.82rem;color:#6b7fa8;margin-bottom:.3rem"># ASCII 'A'</div>
+      <div class="bits-grid">
+        <span>0</span><span>1</span><span>0</span><span>0</span>
+        <span>0</span><span>0</span><span>0</span><span class="one">1</span>
+      </div>
+      <div class="code-window">
+<span class="cmt">; Ensamblador (ilustrativo)</span>
+MOV R1, 10
+MOV R2, 20
+ADD R1, R2
+      </div>
+      <div style="margin-top:.8rem;font-family:var(--mono);font-size:.78rem;color:#ffb89a">
+        ▶ Ensamblador → código de máquina → procesador
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OBJETIVO ================= -->
+<section class="section" id="objetivo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Objetivo de aprendizaje</span>
+      <h2>¿Qué lograrás al finalizar este taller?</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead">
+        Comprender qué son los lenguajes de bajo nivel, identificar las características del
+        lenguaje de máquina y del lenguaje ensamblador, reconocer su relación con el hardware
+        —procesador, memoria, registros y dispositivos— y analizar sus ventajas, desventajas y
+        aplicaciones en el desarrollo de sistemas informáticos, mediante el estudio de la
+        representación binaria, los mnemónicos, el proceso de ensamblado y las arquitecturas
+        x86-64 y ARM, para valorar su importancia en la construcción de sistemas operativos,
+        controladores, microcontroladores y sistemas embebidos, actuando con rigor técnico,
+        curiosidad y responsabilidad.
+      </p>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:1.4rem">
+      <div class="card reveal">
+        <span class="tag">Qué</span>
+        <h4 style="margin-top:.7rem">Conceptos fundamentales</h4>
+        <p>Lenguaje de máquina, ensamblador, mnemónicos, registros, bit, byte, ensamblador, arquitectura del procesador.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Cómo</span>
+        <h4 style="margin-top:.7rem">Análisis y comparación</h4>
+        <p>Comparando máquina y ensamblador, interpretando secuencias binarias y analizando el proceso de ensamblado.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Para qué</span>
+        <h4 style="margin-top:.7rem">Competencia para la vida</h4>
+        <p>Comprender el puente software-hardware y reconocer cuándo se necesita control de bajo nivel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPETENCIA ================= -->
+<section class="section" id="competencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Competencia a desarrollar</span>
+      <h2>Competencia digital y pensamiento computacional</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead">
+        <strong>Analiza y compara los lenguajes de bajo nivel</strong> —lenguaje de máquina y
+        lenguaje ensamblador—, identificando su relación con la arquitectura del procesador,
+        sus ventajas y desventajas, y sus aplicaciones en sistemas operativos, controladores,
+        microcontroladores y sistemas embebidos, y aplica estos conocimientos para interpretar
+        representaciones binarias y comprender el proceso de traducción del código simbólico a
+        código de máquina, con responsabilidad ética, rigor técnico y disposición para aprender
+        de los errores.
+      </p>
+      <div class="grid grid-2" style="margin-top:1rem">
+        <div>
+          <h4>Conocimientos conceptuales</h4>
+          <p style="margin-bottom:0">Lenguaje de bajo nivel, lenguaje de máquina, lenguaje ensamblador, mnemónico, registro, bit, byte, ensamblador, arquitectura del procesador, microcontrolador.</p>
+        </div>
+        <div>
+          <h4>Habilidades técnicas</h4>
+          <p style="margin-bottom:0">Interpretar secuencias binarias, identificar mnemónicos, explicar el proceso de ensamblado, comparar arquitecturas y clasificar aplicaciones.</p>
+        </div>
+        <div>
+          <h4>Aplicación práctica</h4>
+          <p style="margin-bottom:0">Relacionar los lenguajes de bajo nivel con componentes del hardware y con situaciones reales de control de dispositivos.</p>
+        </div>
+        <div>
+          <h4>Responsabilidad y ética digital</h4>
+          <p style="margin-bottom:0">Reconocer el impacto de la programación de bajo nivel en la seguridad, la eficiencia y el control de dispositivos electrónicos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVACIÓN ================= -->
+<section class="section" id="activacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Activación de conocimientos previos</span>
+      <h2>El procesador no habla español</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <p>
+          Cuando utilizamos una computadora, normalmente interactuamos con programas que
+          presentan ventanas, botones, imágenes y mensajes comprensibles para las personas.
+          Sin embargo, detrás de estas aplicaciones existe un conjunto de instrucciones que
+          permite controlar el funcionamiento interno del equipo.
+        </p>
+        <p>
+          El <strong>procesador</strong>, también conocido como CPU, es uno de los componentes
+          fundamentales de una computadora. Su función principal es ejecutar instrucciones,
+          realizar operaciones y coordinar diferentes actividades del sistema.
+        </p>
+        <p>
+          Pero ¿cómo recibe instrucciones el procesador? ¿Comprende directamente palabras como
+          <code>print</code>, <code>if</code> o <code>while</code>? <strong>La respuesta es
+          no.</strong> El procesador ejecuta instrucciones definidas por su arquitectura,
+          representadas mediante códigos de máquina.
+        </p>
+        <p>
+          Para trabajar con estas instrucciones surgieron los <strong>lenguajes de bajo
+          nivel</strong>, que permiten expresar operaciones muy cercanas al funcionamiento del
+          hardware.
+        </p>
+      </div>
+      <div class="card reveal">
+        <h3>Pregunta detonante</h3>
+        <p>
+          Si el procesador solo entiende códigos de máquina, ¿cómo logramos que ejecute
+          instrucciones que los humanos podamos escribir y comprender?
+        </p>
+        <div class="micro">
+          <strong>PIENSA UN MOMENTO</strong>
+          Escribe en tu cuaderno tres razones por las que sería muy difícil programar
+          directamente con ceros y unos. ¿Qué ventaja tendría usar mnemónicos como
+          <code>ADD</code> o <code>MOV</code>?
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          Una secuencia binaria como <code>01000001</code> puede representar la letra «A» en
+          ASCII, pero no debe confundirse automáticamente con una instrucción del procesador.
+          Para interpretar correctamente una secuencia binaria es necesario conocer su contexto
+          y formato.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<section class="section" id="diagnostico">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Diagnóstico inicial</span>
+      <h2>¿Cuál es tu punto de partida?</h2>
+      <p class="lead">Responde con sinceridad. Este diagnóstico no tiene calificación punitiva: su único propósito es identificar qué sabes y qué necesitas reforzar.</p>
+    </div>
+
+    <div id="diagnosticoContainer"></div>
+    <div class="card" id="diagnosticoResult" style="display:none">
+      <h3>Interpretación de tu punto de partida</h3>
+      <p id="diagnosticoText"></p>
+      <button class="btn btn-secondary btn-small" id="resetDiagnostico">Volver a intentar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTENIDO ================= -->
+<section class="section" id="contenido">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Contenido y construcción del conocimiento</span>
+      <h2>Los conceptos fundamentales de los lenguajes de bajo nivel</h2>
+      <p class="lead">Recorre cada tema. Cada acordeón contiene definición técnica, explicación sencilla, ejemplos, analogías y errores frecuentes. Ábrelos y explóralos a tu ritmo.</p>
+    </div>
+
+    <!-- 3.3 -->
+    <details class="accordion reveal" open>
+      <summary>1. ¿Qué son los lenguajes de bajo nivel?</summary>
+      <div class="acc-body">
+        <p><strong>Definición técnica:</strong> los lenguajes de bajo nivel son lenguajes de programación cuyas instrucciones tienen una relación estrecha con la arquitectura del hardware y el funcionamiento del procesador.</p>
+        <p><strong>Explicación sencilla:</strong> se denominan de bajo nivel porque presentan un nivel de abstracción menor que los lenguajes de alto nivel. Esto significa que el programador debe considerar más detalles relacionados con el funcionamiento interno de la computadora.</p>
+        <h4>¿Con qué aspectos permiten trabajar?</h4>
+        <ul>
+          <li>Registros del procesador.</li>
+          <li>Direcciones de memoria.</li>
+          <li>Operaciones aritméticas básicas.</li>
+          <li>Transferencia de datos.</li>
+          <li>Instrucciones de control del procesador.</li>
+          <li>Acceso a determinados recursos del hardware.</li>
+        </ul>
+        <p>A diferencia de Python o Java, estos lenguajes requieren conocimientos más específicos sobre la arquitectura de la computadora.</p>
+        <h4>Principales tipos</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Lenguaje de máquina</h4><p>Utiliza códigos de instrucción representados mediante bits y es ejecutable directamente por el procesador correspondiente.</p></div>
+          <div class="card"><h4>Lenguaje ensamblador</h4><p>Utiliza abreviaturas y símbolos para representar instrucciones de máquina. Necesita un programa ensamblador para convertirlas en código de máquina.</p></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 3.4 -->
+    <details class="accordion reveal">
+      <summary>2. Características generales de los lenguajes de bajo nivel</summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Característica</th><th>Descripción</th></tr>
+            <tr><td><strong>a) Cercanía al hardware</strong></td><td>Sus instrucciones están relacionadas con las operaciones que puede realizar el procesador y con la organización de los componentes físicos.</td></tr>
+            <tr><td><strong>b) Dependencia de la arquitectura</strong></td><td>El código suele estar diseñado para una arquitectura específica de procesador. Por ejemplo, x86-64 y ARM utilizan conjuntos de instrucciones diferentes. Un programa ensamblador desarrollado para una arquitectura no necesariamente funciona directamente en otra.</td></tr>
+            <tr><td><strong>c) Mayor control de los recursos</strong></td><td>Permiten controlar registros, operaciones de memoria y determinadas instrucciones del procesador.</td></tr>
+            <tr><td><strong>d) Menor abstracción</strong></td><td>El programador debe comprender más detalles técnicos del funcionamiento de la computadora.</td></tr>
+            <tr><td><strong>e) Eficiencia en determinadas aplicaciones</strong></td><td>Pueden utilizarse para desarrollar componentes que requieren un control preciso de las operaciones y de los recursos del sistema.</td></tr>
+            <tr><td><strong>f) Mayor dificultad de aprendizaje</strong></td><td>Requieren conocimientos sobre arquitectura de computadores, representación binaria, memoria, registros y funcionamiento del procesador.</td></tr>
+            <tr><td><strong>g) Representación cercana a las instrucciones del procesador</strong></td><td>El lenguaje ensamblador representa simbólicamente las instrucciones que una arquitectura de procesador puede ejecutar.</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- 3.5 -->
+    <details class="accordion reveal">
+      <summary>3. Lenguaje de máquina</summary>
+      <div class="acc-body">
+        <p><strong>Definición técnica:</strong> el lenguaje de máquina es el conjunto de instrucciones codificadas en un formato que un procesador puede ejecutar directamente. Generalmente se representa mediante secuencias de bits, utilizando únicamente dos valores: 0 y 1.</p>
+        <p><strong>Explicación sencilla:</strong> es el nivel más bajo de representación de instrucciones ejecutables por el procesador.</p>
+
+        <h4>3.5.1. ¿Por qué las computadoras utilizan el sistema binario?</h4>
+        <p>Los componentes electrónicos trabajan mediante señales eléctricas que pueden interpretarse utilizando diferentes niveles de voltaje. En los sistemas digitales, estas señales se representan mediante dos estados lógicos: 0 y 1. Esta representación facilita el diseño de circuitos digitales y permite realizar operaciones lógicas y matemáticas.</p>
+
+        <h4>3.5.2. ¿Qué es un bit?</h4>
+        <p>Un bit es la unidad mínima de información utilizada en los sistemas digitales. La palabra proviene de la expresión inglesa <em>binary digit</em>, que significa dígito binario. Puede representar el estado binario 0 o el estado binario 1.</p>
+
+        <h4>3.5.3. ¿Qué es un byte?</h4>
+        <p>Un byte es una unidad de información formada generalmente por ocho bits. Ejemplo: <code>01000001</code>. En una codificación como ASCII, el valor binario <code>01000001</code> representa la letra mayúscula <strong>A</strong>.</p>
+        <div class="bits-display" aria-hidden="true">
+          <span>0</span><span>1</span><span>0</span><span>0</span>
+          <span>0</span><span>0</span><span>0</span><span class="one">1</span>
+        </div>
+        <p style="font-size:.86rem;margin-top:.4rem">8 bits = 1 byte.</p>
+
+        <h4>3.5.4. ¿Cómo representa información el lenguaje de máquina?</h4>
+        <ul>
+          <li>Los números pueden representarse mediante sistemas binarios.</li>
+          <li>Los caracteres pueden codificarse mediante estándares como ASCII o Unicode.</li>
+          <li>Las imágenes se representan mediante información sobre píxeles y colores.</li>
+          <li>El sonido se representa mediante muestras digitales.</li>
+          <li>Las instrucciones del procesador se codifican según su arquitectura.</li>
+        </ul>
+        <p>El lenguaje de máquina no está formado solamente por números binarios que representan operaciones matemáticas. También existen códigos específicos para controlar diferentes actividades del procesador.</p>
+
+        <h4>3.5.5. Características del lenguaje de máquina</h4>
+        <ol>
+          <li>Está formado por instrucciones codificadas en bits.</li>
+          <li>Es ejecutado directamente por el procesador correspondiente.</li>
+          <li>Depende de la arquitectura del hardware.</li>
+          <li>Es difícil de leer y escribir para las personas.</li>
+          <li>Permite controlar las operaciones del procesador.</li>
+          <li>No necesita traducirse desde un lenguaje de programación de nivel superior para que la CPU ejecute sus instrucciones.</li>
+        </ol>
+
+        <h4>3.5.6. Ventajas y desventajas</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Ventajas</th><th>Desventajas</th></tr>
+            <tr><td>Es ejecutable directamente por el procesador compatible.</td><td>Es difícil de comprender para las personas.</td></tr>
+            <tr><td>Permite utilizar las instrucciones de la arquitectura.</td><td>Es complicado de escribir y mantener manualmente.</td></tr>
+            <tr><td>No requiere un compilador de alto nivel para ejecutar esas instrucciones.</td><td>Depende de la arquitectura del procesador.</td></tr>
+            <tr><td>Permite desarrollar software muy cercano al hardware.</td><td>Los errores pueden ser difíciles de localizar.</td></tr>
+          </table>
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          Una secuencia binaria como <code>01000001</code> puede representar el carácter A bajo
+          ASCII, pero no debe confundirse automáticamente con una instrucción del procesador.
+          Los mismos bits pueden representar datos, caracteres, números o instrucciones,
+          dependiendo de cómo se utilicen.
+        </div>
+      </div>
+    </details>
+
+    <!-- 3.6 -->
+    <details class="accordion reveal">
+      <summary>4. Lenguaje ensamblador (Assembly)</summary>
+      <div class="acc-body">
+        <p><strong>Definición técnica:</strong> el lenguaje ensamblador, conocido también como Assembly, es un lenguaje de bajo nivel que utiliza abreviaturas, símbolos y nombres especiales para representar instrucciones de una arquitectura de procesador.</p>
+        <p><strong>Explicación sencilla:</strong> surgió para facilitar la escritura y comprensión de programas que, de otra manera, tendrían que expresarse mediante códigos binarios.</p>
+
+        <h4>3.6.1. ¿Por qué surgió?</h4>
+        <p>Escribir programas utilizando exclusivamente secuencias de ceros y unos resulta complicado. Para facilitar el trabajo se desarrolló una forma simbólica de representar las instrucciones del procesador. En lugar de escribir directamente una secuencia binaria, el programador puede utilizar una instrucción como <code>ADD</code>. Esto facilita la lectura, la escritura, la identificación de operaciones, el mantenimiento y la comprensión de las operaciones del procesador.</p>
+
+        <h4>3.6.2. ¿Qué es un mnemónico?</h4>
+        <p>Un mnemónico es una abreviatura o símbolo que representa una instrucción de máquina.</p>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Mnemónico</th><th>Significado general</th></tr>
+            <tr><td><code>MOV</code></td><td>Transferir datos.</td></tr>
+            <tr><td><code>ADD</code></td><td>Sumar.</td></tr>
+            <tr><td><code>SUB</code></td><td>Restar.</td></tr>
+            <tr><td><code>MUL</code></td><td>Multiplicar, cuando está disponible como instrucción.</td></tr>
+            <tr><td><code>DIV</code></td><td>Dividir, cuando está disponible como instrucción.</td></tr>
+            <tr><td><code>CMP</code></td><td>Comparar.</td></tr>
+            <tr><td><code>JMP</code></td><td>Saltar a otra posición del programa.</td></tr>
+          </table>
+        </div>
+        <p>Estos nombres son representativos de familias de instrucciones; su sintaxis y disponibilidad varían según la arquitectura.</p>
+
+        <h4>3.6.3. ¿Qué son los registros del procesador?</h4>
+        <p>Los registros son pequeñas unidades de almacenamiento de alta velocidad que se encuentran dentro del procesador. Se utilizan para guardar temporalmente datos, direcciones y resultados necesarios durante la ejecución de instrucciones.</p>
+        <ul>
+          <li>Almacenar operandos.</li>
+          <li>Conservar resultados de operaciones.</li>
+          <li>Mantener direcciones de memoria.</li>
+          <li>Controlar determinadas actividades del procesador.</li>
+        </ul>
+        <p>En arquitectura x86-64, por ejemplo, existen registros como <code>RAX</code>, <code>RBX</code> y <code>RCX</code>. En arquitecturas ARM se utilizan registros con nombres y convenciones diferentes.</p>
+
+        <h4>3.6.4. ¿Qué es un ensamblador?</h4>
+        <p>Un ensamblador es un programa que traduce las instrucciones escritas en lenguaje ensamblador a código de máquina u objetos binarios relacionados con la arquitectura correspondiente.</p>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Etapa</th><th>Qué ocurre</th></tr>
+            <tr><td><strong>Código ensamblador</strong></td><td>Instrucciones expresadas mediante mnemónicos.</td></tr>
+            <tr><td><strong>Ensamblador</strong></td><td>Traduce las instrucciones simbólicas.</td></tr>
+            <tr><td><strong>Código de máquina</strong></td><td>Representación binaria de instrucciones.</td></tr>
+            <tr><td><strong>Procesador</strong></td><td>Ejecuta las instrucciones compatibles.</td></tr>
+          </table>
+        </div>
+        <p>El proceso puede incluir también un enlazador, que combina módulos y resuelve referencias para generar un programa ejecutable.</p>
+
+        <h4>3.6.5. Características del lenguaje ensamblador</h4>
+        <ul>
+          <li>Utiliza instrucciones simbólicas.</li>
+          <li>Está relacionado directamente con una arquitectura.</li>
+          <li>Permite trabajar con registros del procesador.</li>
+          <li>Facilita el control de operaciones de bajo nivel.</li>
+          <li>Necesita un ensamblador para traducir sus instrucciones.</li>
+          <li>Es más comprensible que el lenguaje de máquina, aunque sigue siendo técnico.</li>
+          <li>Requiere conocimientos sobre el hardware.</li>
+        </ul>
+
+        <h4>3.6.6. Ventajas y desventajas</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Ventajas</th><th>Desventajas</th></tr>
+            <tr><td>Es más legible que el lenguaje de máquina.</td><td>Su aprendizaje requiere conocimientos técnicos.</td></tr>
+            <tr><td>Permite controlar instrucciones del procesador.</td><td>Depende de la arquitectura utilizada.</td></tr>
+            <tr><td>Puede ser útil para optimizar componentes específicos.</td><td>Su desarrollo puede ser laborioso.</td></tr>
+            <tr><td>Facilita determinadas tareas de programación de sistemas.</td><td>El mantenimiento puede resultar complejo.</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- 3.7 -->
+    <details class="accordion reveal">
+      <summary>5. Diferencias entre lenguaje de máquina y lenguaje ensamblador</summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Característica</th><th>Lenguaje de máquina</th><th>Lenguaje ensamblador</th></tr>
+            <tr><td><strong>Representación</strong></td><td>Códigos binarios.</td><td>Mnemónicos y símbolos.</td></tr>
+            <tr><td><strong>Comprensión humana</strong></td><td>Muy difícil.</td><td>Relativamente más sencilla.</td></tr>
+            <tr><td><strong>Ejecución</strong></td><td>Directamente por el procesador compatible.</td><td>Necesita ensamblarse.</td></tr>
+            <tr><td><strong>Dependencia del hardware</strong></td><td>Alta.</td><td>Alta.</td></tr>
+            <tr><td><strong>Escritura</strong></td><td>Mediante códigos binarios.</td><td>Mediante instrucciones simbólicas.</td></tr>
+            <tr><td><strong>Herramienta de traducción</strong></td><td>No necesita ensamblador para su ejecución.</td><td>Utiliza un ensamblador.</td></tr>
+            <tr><td><strong>Mantenimiento</strong></td><td>Muy complicado manualmente.</td><td>Más sencillo que el código de máquina.</td></tr>
+          </table>
+        </div>
+        <h4>Ejemplo comparativo</h4>
+        <p>En lenguaje ensamblador podríamos encontrar una instrucción ilustrativa como:</p>
+        <div class="code-window">
+ADD R1, R2
+        </div>
+        <p>Esta instrucción representa una operación de suma entre valores almacenados en registros, aunque el significado exacto y la sintaxis dependen de la arquitectura. En lenguaje de máquina, esa instrucción se representa mediante un código binario específico definido por el conjunto de instrucciones del procesador.</p>
+        <div class="micro">
+          <strong>IDEA CLAVE</strong>
+          El lenguaje ensamblador facilita la escritura de instrucciones de bajo nivel, mientras
+          que el lenguaje de máquina constituye la representación que ejecuta directamente el
+          procesador.
+        </div>
+      </div>
+    </details>
+
+    <!-- 3.8 -->
+    <details class="accordion reveal">
+      <summary>6. Relación entre los lenguajes de bajo nivel y el hardware</summary>
+      <div class="acc-body">
+        <p><strong>Explicación sencilla:</strong> los lenguajes de bajo nivel tienen una relación estrecha con los componentes físicos de una computadora.</p>
+
+        <h4>3.8.1. Procesador (CPU)</h4>
+        <p>La CPU (Central Processing Unit) es la unidad central de procesamiento. Es responsable de ejecutar instrucciones, realizar operaciones y coordinar diferentes actividades del sistema. Entre sus componentes funcionales:</p>
+        <ul>
+          <li><strong>Unidad de control:</strong> coordina la ejecución de instrucciones.</li>
+          <li><strong>Unidad aritmético-lógica (ALU):</strong> realiza operaciones aritméticas y lógicas.</li>
+          <li><strong>Registros:</strong> almacenan temporalmente datos y resultados.</li>
+          <li><strong>Unidades de ejecución:</strong> realizan diferentes operaciones según la arquitectura.</li>
+        </ul>
+
+        <h4>3.8.2. Memoria RAM</h4>
+        <p>Espacio de almacenamiento temporal utilizado por los programas mientras se encuentran en ejecución. Permite conservar información que el procesador necesita consultar o modificar.</p>
+
+        <h4>3.8.3. Dispositivos de entrada y salida</h4>
+        <p>Componentes que permiten recibir información del exterior y presentar resultados: teclado, ratón, monitor, impresora, sensores, dispositivos de almacenamiento.</p>
+
+        <h4>3.8.4. Relación de los lenguajes de bajo nivel con estos componentes</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Componente</th><th>Aplicación de la programación de bajo nivel</th></tr>
+            <tr><td><strong>CPU</strong></td><td>Control de operaciones y utilización de instrucciones del procesador.</td></tr>
+            <tr><td><strong>Memoria</strong></td><td>Gestión de direcciones y acceso a datos.</td></tr>
+            <tr><td><strong>Dispositivos</strong></td><td>Desarrollo de controladores específicos.</td></tr>
+            <tr><td><strong>Microcontroladores</strong></td><td>Control de sistemas electrónicos.</td></tr>
+            <tr><td><strong>Sistemas operativos</strong></td><td>Desarrollo de componentes cercanos al hardware.</td></tr>
+          </table>
+        </div>
+        <p>No todo el software de estos sistemas se desarrolla en ensamblador. También se utilizan lenguajes como C, C++ y otros, combinados con herramientas y bibliotecas especializadas.</p>
+      </div>
+    </details>
+
+    <!-- 3.9 y 3.10 -->
+    <details class="accordion reveal">
+      <summary>7. Aplicaciones y microcontroladores</summary>
+      <div class="acc-body">
+        <h4>3.9. Aplicaciones de los lenguajes de bajo nivel</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>1. Sistemas operativos</h4><p>Componentes que necesitan interactuar directamente con el procesador y otros recursos del equipo.</p></div>
+          <div class="card"><h4>2. Sistemas embebidos</h4><p>Software para dispositivos electrónicos con funciones específicas.</p></div>
+          <div class="card"><h4>3. Automatización industrial</h4><p>Componentes de control de máquinas, equipos y dispositivos electrónicos.</p></div>
+          <div class="card"><h4>4. Controladores de dispositivos</h4><p>Software que permite al sistema operativo comunicarse con determinados dispositivos.</p></div>
+          <div class="card"><h4>5. Arquitectura de computadores</h4><p>Estudio de las instrucciones, registros y funcionamiento interno de los procesadores.</p></div>
+        </div>
+
+        <h4>3.10. ¿Qué son los microcontroladores?</h4>
+        <p>Un microcontrolador es un circuito integrado que contiene un procesador, memoria y periféricos de entrada y salida, diseñados para controlar funciones específicas dentro de un dispositivo electrónico. A diferencia de una computadora de propósito general, suele estar destinado a realizar tareas concretas.</p>
+        <ul>
+          <li>Sistemas de iluminación automática.</li>
+          <li>Control de temperatura.</li>
+          <li>Alarmas electrónicas.</li>
+          <li>Electrodomésticos inteligentes.</li>
+          <li>Sistemas de riego automatizado.</li>
+          <li>Dispositivos de medición.</li>
+        </ul>
+        <p>Algunos microcontroladores pueden programarse utilizando lenguajes como C y C++. También existen entornos que facilitan su programación mediante lenguajes de alto nivel.</p>
+        <div class="micro ok">
+          <strong>EN LA VIDA REAL</strong>
+          Un sistema de riego automatizado en una finca ecuatoriana puede estar controlado por un
+          microcontrolador que recibe datos de sensores de humedad y activa una bomba. Detrás de
+          ese comportamiento hay instrucciones de bajo nivel ejecutadas por el procesador.
+        </div>
+      </div>
+    </details>
+
+    <!-- 3.11 y 3.12 -->
+    <details class="accordion reveal">
+      <summary>8. Arquitectura del procesador y comparación bajo/alto nivel</summary>
+      <div class="acc-body">
+        <h4>3.11. ¿Qué es la arquitectura del procesador?</h4>
+        <p>Es el conjunto de características y especificaciones que determinan cómo funciona un procesador y cómo ejecuta sus instrucciones. Entre sus elementos:</p>
+        <ul>
+          <li>Conjunto de instrucciones.</li>
+          <li>Registros disponibles.</li>
+          <li>Tipos de datos.</li>
+          <li>Modos de direccionamiento.</li>
+          <li>Organización de memoria.</li>
+          <li>Mecanismos de ejecución.</li>
+        </ul>
+        <div class="grid grid-2">
+          <div class="card"><h4>x86 y x86-64</h4><p>Arquitecturas utilizadas en numerosos computadores personales y servidores.</p></div>
+          <div class="card"><h4>ARM</h4><p>Arquitectura utilizada ampliamente en teléfonos inteligentes, dispositivos móviles, sistemas embebidos y otros equipos.</p></div>
+        </div>
+        <p>Las instrucciones ensambladoras, los registros y las convenciones de programación pueden cambiar entre arquitecturas. Por eso, conocer la arquitectura del procesador es importante cuando se trabaja con lenguajes de bajo nivel.</p>
+
+        <h4>3.12. Comparación entre lenguajes de bajo nivel y alto nivel</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Característica</th><th>Bajo nivel</th><th>Alto nivel</th></tr>
+            <tr><td><strong>Abstracción</strong></td><td>Menor.</td><td>Mayor.</td></tr>
+            <tr><td><strong>Relación con el hardware</strong></td><td>Muy cercana.</td><td>Más independiente del hardware.</td></tr>
+            <tr><td><strong>Facilidad de aprendizaje</strong></td><td>Generalmente más difícil.</td><td>Generalmente más sencilla.</td></tr>
+            <tr><td><strong>Lectura del código</strong></td><td>Más técnica.</td><td>Más comprensible.</td></tr>
+            <tr><td><strong>Control del hardware</strong></td><td>Más directo.</td><td>Generalmente más indirecto.</td></tr>
+            <tr><td><strong>Portabilidad</strong></td><td>Depende considerablemente de la arquitectura.</td><td>Suele ser mayor, según el entorno.</td></tr>
+            <tr><td><strong>Ejemplos</strong></td><td>Máquina y ensamblador.</td><td>Python, Java y JavaScript.</td></tr>
+            <tr><td><strong>Aplicaciones</strong></td><td>Sistemas y control de hardware.</td><td>Aplicaciones web, móviles, empresariales y educativas.</td></tr>
+          </table>
+        </div>
+        <div class="micro">
+          <strong>PIENSA UN MOMENTO</strong>
+          No existe un lenguaje que sea mejor para todos los proyectos. La elección depende de
+          las necesidades, los recursos disponibles y el nivel de control requerido.
+        </div>
+      </div>
+    </details>
+
+    <!-- Glosario -->
+    <details class="accordion reveal">
+      <summary>Glosario de términos técnicos</summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Término</th><th>Definición</th></tr>
+            <tr><td><strong>ALU</strong></td><td>Unidad aritmético-lógica que realiza operaciones matemáticas y lógicas.</td></tr>
+            <tr><td><strong>Arquitectura</strong></td><td>Organización y características fundamentales de un procesador.</td></tr>
+            <tr><td><strong>Assembly</strong></td><td>Nombre utilizado para referirse al lenguaje ensamblador.</td></tr>
+            <tr><td><strong>Bit</strong></td><td>Unidad mínima de información digital.</td></tr>
+            <tr><td><strong>Byte</strong></td><td>Unidad de información formada generalmente por ocho bits.</td></tr>
+            <tr><td><strong>Código binario</strong></td><td>Representación de información mediante ceros y unos.</td></tr>
+            <tr><td><strong>CPU</strong></td><td>Unidad central de procesamiento de una computadora.</td></tr>
+            <tr><td><strong>Ensamblador</strong></td><td>Programa que traduce código ensamblador a código de máquina u objeto.</td></tr>
+            <tr><td><strong>Hardware</strong></td><td>Componentes físicos de un sistema informático.</td></tr>
+            <tr><td><strong>Lenguaje de máquina</strong></td><td>Conjunto de instrucciones ejecutables directamente por un procesador compatible.</td></tr>
+            <tr><td><strong>Lenguaje de bajo nivel</strong></td><td>Lenguaje de programación cercano a la arquitectura del hardware.</td></tr>
+            <tr><td><strong>Microcontrolador</strong></td><td>Circuito integrado que incorpora procesamiento, memoria y periféricos para controlar dispositivos.</td></tr>
+            <tr><td><strong>Mnemónico</strong></td><td>Abreviatura simbólica que representa una instrucción.</td></tr>
+            <tr><td><strong>Registro</strong></td><td>Espacio de almacenamiento interno del procesador.</td></tr>
+            <tr><td><strong>RAM</strong></td><td>Memoria utilizada temporalmente durante la ejecución de programas.</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<!-- ================= ACTIVIDADES ================= -->
+<section class="section" id="actividades">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Desarrollo de las actividades</span>
+      <h2>Actividades de aprendizaje mediante ERCA</h2>
+      <p class="lead">Las actividades se organizan en cuatro momentos: Experiencia, Reflexión, Conceptualización y Aplicación.</p>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <span class="tag">E — Experiencia</span>
+        <h3 style="margin-top:.7rem">Actividad 1. Explorando el hardware</h3>
+        <p>Observa una computadora y reconoce los siguientes componentes: procesador, memoria RAM, placa base, dispositivos de entrada y dispositivos de salida. Escribe una descripción breve de la función de cada uno.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">R — Reflexión</span>
+        <h3 style="margin-top:.7rem">Actividad 2. Analizando los lenguajes de bajo nivel</h3>
+        <ul>
+          <li>¿Por qué las computadoras utilizan representaciones binarias?</li>
+          <li>¿Por qué resulta complicado escribir programas utilizando únicamente ceros y unos?</li>
+          <li>¿Qué ventajas ofrece el lenguaje ensamblador frente al lenguaje de máquina?</li>
+          <li>¿Por qué los lenguajes de bajo nivel dependen de la arquitectura del procesador?</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <span class="tag">C — Conceptualización</span>
+        <h3 style="margin-top:.7rem">Actividad 3. Mapa conceptual</h3>
+        <p>Elabora un mapa conceptual sobre los lenguajes de bajo nivel que incluya: definición, lenguaje de máquina, lenguaje ensamblador, mnemónicos, registros, ensamblador y relación con el hardware.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">A — Aplicación</span>
+        <h3 style="margin-top:.7rem">Actividad 4. Identificación de aplicaciones</h3>
+        <p>Investiga tres dispositivos electrónicos que utilicen microcontroladores y explica qué funciones realiza el software que controla su funcionamiento.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem" class="reveal">Actividades prácticas</h3>
+    <div class="grid grid-2" style="margin-top:1rem">
+      <div class="card reveal">
+        <span class="tag ok">Individual 1</span>
+        <h4 style="margin-top:.7rem">Representación binaria</h4>
+        <ol>
+          <li>Explica qué es un bit.</li>
+          <li>Explica qué es un byte.</li>
+          <li>Representa la secuencia de ocho bits 01000001.</li>
+          <li>Consulta qué carácter representa esta secuencia en ASCII.</li>
+          <li>Explica por qué no toda secuencia binaria representa una instrucción del procesador.</li>
+        </ol>
+      </div>
+      <div class="card reveal">
+        <span class="tag ok">Individual 2</span>
+        <h4 style="margin-top:.7rem">Comparación de lenguajes</h4>
+        <p>Elabora una tabla comparativa entre lenguaje de máquina y lenguaje ensamblador utilizando al menos seis características.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag warn">Grupal 3</span>
+        <h4 style="margin-top:.7rem">Investigación de arquitecturas</h4>
+        <p>En equipos de tres estudiantes, investiguen las arquitecturas x86-64 y ARM. Elaboren una presentación que explique: características generales, dispositivos en los que se utilizan, diferencias principales e importancia del conjunto de instrucciones.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag warn">Grupal 4</span>
+        <h4 style="margin-top:.7rem">Exposición tecnológica</h4>
+        <p>Seleccionen un dispositivo que utilice un microcontrolador. Expliquen su funcionamiento, los datos que recibe, las operaciones que realiza y los resultados que produce.</p>
+      </div>
+    </div>
+
+    <div class="micro warn reveal" style="margin-top:1.5rem">
+      <strong>RETO RÁPIDO</strong>
+      Toma la instrucción <code>ADD R1, R2</code> y explica en tus propias palabras por qué
+      necesita un ensamblador para convertirse en código de máquina. ¿Qué ocurriría si
+      intentaras ejecutarla directamente en un procesador de otra arquitectura?
+    </div>
+  </div>
+</section>
+
+<!-- ================= LABORATORIO ================= -->
+<section class="section" id="laboratorio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Laboratorio práctico</span>
+      <h2>Bit, byte y ASCII · Simulador de ensamblado</h2>
+      <p class="lead">Dos laboratorios para experimentar con la representación binaria y con el proceso de traducción del lenguaje ensamblador al código de máquina. Ninguno ejecuta código arbitrario: trabajan con reglas y tablas predefinidas.</p>
+    </div>
+
+    <!-- LAB 1: bit / byte / ASCII -->
+    <div class="lab reveal">
+      <h3>Laboratorio 1 · Conversor bit / byte / ASCII</h3>
+      <p><strong>Contextualización:</strong> un byte está formado generalmente por ocho bits. En ASCII, el byte <code>01000001</code> representa la letra mayúscula A. Experimenta con otros caracteres.</p>
+      <p><strong>Objetivo:</strong> comprender la relación entre carácter, código ASCII y representación binaria de 8 bits.</p>
+
+      <div class="lab-grid" style="margin-top:1rem">
+        <div>
+          <label for="charInput">Escribe un carácter (por ejemplo: A, z, 7, !)</label>
+          <input id="charInput" type="text" maxlength="1" value="A">
+          <div class="lab-controls">
+            <button class="btn btn-primary btn-small" id="charToBits">Carácter → bits</button>
+          </div>
+          <label for="bitsInput" style="margin-top:1rem">O escribe 8 bits (por ejemplo: 01000001)</label>
+          <input id="bitsInput" type="text" maxlength="8" value="01000001" pattern="[01]{8}">
+          <div class="lab-controls">
+            <button class="btn btn-secondary btn-small" id="bitsToChar">Bits → carácter</button>
+          </div>
+        </div>
+        <div>
+          <h4>Representación</h4>
+          <div class="bits-display" id="bitsDisplay" aria-live="polite">
+            <span>0</span><span>1</span><span>0</span><span>0</span>
+            <span>0</span><span>0</span><span>0</span><span class="one">1</span>
+          </div>
+          <div class="lab-output" id="lab1Output" style="margin-top:.8rem;min-height:80px">Escribe un carácter o una secuencia de 8 bits y presiona un botón.</div>
+        </div>
+      </div>
+
+      <div class="micro warn" style="margin-top:1rem">
+        <strong>OJO CON ESTO</strong>
+        Una secuencia binaria como <code>01000001</code> puede representar la letra A en ASCII,
+        pero no debe confundirse automáticamente con una instrucción del procesador. Los mismos
+        bits pueden representar datos, caracteres, números o instrucciones según su contexto y
+        formato.
+      </div>
+
+      <h4 style="margin-top:1.2rem">Preguntas de análisis</h4>
+      <ul>
+        <li>¿Qué secuencia binaria corresponde a la letra «A»? ¿Y a la letra «a»? ¿En qué se diferencian?</li>
+        <li>¿Por qué el mismo byte puede representar un carácter o un número?</li>
+        <li>¿Qué ocurre si ingresas una secuencia de 8 bits que no corresponde a un carácter imprimible?</li>
+      </ul>
+    </div>
+
+    <!-- LAB 2: ensamblador -->
+    <div class="lab reveal">
+      <h3>Laboratorio 2 · Simulador de ensamblado</h3>
+      <p><strong>Contextualización:</strong> el lenguaje ensamblador utiliza mnemónicos para representar instrucciones de máquina. Un ensamblador traduce esas instrucciones simbólicas a código de máquina.</p>
+      <p><strong>Objetivo:</strong> observar cómo una instrucción simbólica se convierte en una representación binaria ilustrativa, y comprender que la traducción depende de la arquitectura.</p>
+
+      <div class="lab-grid" style="margin-top:1rem">
+        <div>
+          <label for="asmInput">Escribe una instrucción ensambladora ilustrativa</label>
+          <textarea id="asmInput" aria-label="Instrucción ensambladora">MOV R1, 10
+MOV R2, 20
+ADD R1, R2</textarea>
+          <div class="lab-controls">
+            <button class="btn btn-primary btn-small" id="asmRun">▶ Ensamblar</button>
+            <button class="btn btn-secondary btn-small" id="asmReset">↺ Restablecer</button>
+          </div>
+        </div>
+        <div>
+          <h4>Salida del ensamblador</h4>
+          <div class="lab-output" id="asmOutput" aria-live="polite">Presiona «Ensamblar» para ver la traducción ilustrativa.</div>
+        </div>
+      </div>
+
+      <div class="micro" style="margin-top:1rem">
+        <strong>IDEA CLAVE</strong>
+        Los códigos binarios que verás son <em>ilustrativos</em> y didácticos: en una arquitectura
+        real, cada instrucción tiene un código específico definido por su conjunto de
+        instrucciones. Lo importante es comprender el proceso: mnemónico → ensamblador →
+        código de máquina → procesador.
+      </div>
+
+      <h4 style="margin-top:1.2rem">Preguntas de análisis</h4>
+      <ul>
+        <li>¿Qué diferencia hay entre <code>MOV</code> y <code>ADD</code> según la tabla de mnemónicos?</li>
+        <li>¿Por qué el mismo programa ensamblador podría no funcionar en otra arquitectura?</li>
+        <li>¿Qué papel cumplen los registros <code>R1</code> y <code>R2</code> en la instrucción <code>ADD R1, R2</code>?</li>
+      </ul>
+
+      <div class="micro ok">
+        <strong>REFLEXIÓN FINAL</strong>
+        El lenguaje ensamblador facilita la escritura de instrucciones de bajo nivel, mientras
+        que el lenguaje de máquina constituye la representación que ejecuta directamente el
+        procesador. Comprender este puente te ayuda a entender cómo el software controla el
+        hardware.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESAFÍO INTEGRADOR ================= -->
+<section class="section" id="desafio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Desafío integrador</span>
+      <h2>Proyecto: Ficha técnica de un dispositivo con microcontrolador</h2>
+    </div>
+    <div class="card reveal">
+      <div class="grid grid-2">
+        <div>
+          <h4>Nombre</h4>
+          <p><strong>“Detrás del dispositivo”</strong> — ficha técnica que explica cómo un microcontrolador controla un dispositivo electrónico de tu entorno.</p>
+          <h4>Problema</h4>
+          <p>En tu casa, colegio o comunidad existen dispositivos electrónicos que realizan tareas automáticas (alarmas, sistemas de riego, electrodomésticos inteligentes). La mayoría de las personas no sabe qué ocurre internamente ni qué relación tiene eso con los lenguajes de bajo nivel.</p>
+          <h4>Objetivo</h4>
+          <p>Analizar un dispositivo con microcontrolador, identificar los datos que recibe, las operaciones que realiza y los resultados que produce, y explicar cómo los lenguajes de bajo nivel permiten que el software controle el hardware.</p>
+        </div>
+        <div>
+          <h4>Producto esperado</h4>
+          <ul>
+            <li>Ficha técnica del dispositivo elegido.</li>
+            <li>Diagrama entrada–proceso–salida.</li>
+            <li>Explicación de la relación con el hardware (CPU, memoria, E/S).</li>
+            <li>Comparación entre lenguaje de máquina y ensamblador aplicada al dispositivo.</li>
+            <li>Reflexión sobre ventajas y desventajas de usar lenguajes de bajo nivel en ese caso.</li>
+          </ul>
+          <h4>Requisitos técnicos</h4>
+          <ul>
+            <li>Identificar el microcontrolador o el tipo de procesador del dispositivo.</li>
+            <li>Describir al menos tres operaciones que realiza el software.</li>
+            <li>Explicar por qué se necesita control de bajo nivel en ese dispositivo.</li>
+            <li>Mencionar al menos un mnemónico o instrucción representativa.</li>
+          </ul>
+        </div>
+      </div>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Elige un dispositivo electrónico de tu entorno que utilice un microcontrolador.</li>
+        <li>Investiga sus características generales y el tipo de procesador o microcontrolador que incorpora.</li>
+        <li>Identifica los datos que recibe (entradas), las operaciones que realiza (proceso) y los resultados que produce (salidas).</li>
+        <li>Explica cómo los lenguajes de bajo nivel permiten que el software controle el hardware.</li>
+        <li>Compara lenguaje de máquina y lenguaje ensamblador en el contexto del dispositivo.</li>
+        <li>Argumenta ventajas y desventajas de usar lenguajes de bajo nivel en ese caso.</li>
+      </ol>
+      <h4>Evidencias</h4>
+      <ul>
+        <li>Ficha técnica completa.</li>
+        <li>Diagrama entrada–proceso–salida.</li>
+        <li>Reflexión metacognitiva final.</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Se valoran la comprensión conceptual, la identificación del hardware, la comparación entre máquina y ensamblador, la investigación y la responsabilidad en la presentación. Consulta la rúbrica de la sección siguiente.</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul>
+        <li>¿Qué fue lo más difícil de investigar y cómo lo resolviste?</li>
+        <li>¿Qué error cometiste al identificar el hardware y cómo lo corregiste?</li>
+        <li>¿Cómo aplicarías este conocimiento para resolver una necesidad de tu comunidad?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVALUACIÓN FINAL ================= -->
+<section class="section" id="evaluacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Evaluación lúdica final</span>
+      <h2>Pon a prueba tu comprensión</h2>
+      <p class="lead">Cinco preguntas, cuatro alternativas cada una, una sola respuesta correcta. Recibirás retroalimentación inmediata y no podrás avanzar sin responder.</p>
+    </div>
+    <div class="final-quiz reveal" id="finalQuiz"></div>
+  </div>
+</section>
+
+<!-- ================= RÚBRICA ================= -->
+<section class="section" id="rubrica">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Rúbrica de evaluación por competencias</span>
+      <h2>Criterios para orientar tu mejora</h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="rubric-table">
+        <tr>
+          <th>Criterio</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td>Comprensión conceptual (20 %)</td>
+          <td>Explica correctamente los lenguajes de bajo nivel, distingue máquina y ensamblador y los relaciona con el hardware.</td>
+          <td>Explica los conceptos con pequeñas imprecisiones.</td>
+          <td>Confunde conceptos o los describe superficialmente.</td>
+          <td>No logra distinguir los conceptos básicos.</td>
+        </tr>
+        <tr>
+          <td>Aplicación técnica (30 %)</td>
+          <td>Interpreta secuencias binarias, identifica mnemónicos y explica el proceso de ensamblado con precisión.</td>
+          <td>Realiza las actividades con detalles menores.</td>
+          <td>Presenta dificultades para interpretar o explicar.</td>
+          <td>No logra interpretar secuencias binarias ni mnemónicos.</td>
+        </tr>
+        <tr>
+          <td>Identificación del hardware (20 %)</td>
+          <td>Reconoce los componentes y sus funciones, y los relaciona con los lenguajes de bajo nivel.</td>
+          <td>Reconoce la mayoría de los componentes.</td>
+          <td>Presenta dificultades para identificar componentes.</td>
+          <td>No identifica los componentes básicos.</td>
+        </tr>
+        <tr>
+          <td>Investigación y creatividad (15 %)</td>
+          <td>Presenta información completa, fundamentada y contextualizada con su entorno.</td>
+          <td>Presenta información suficiente y pertinente.</td>
+          <td>Información incompleta o poco contextualizada.</td>
+          <td>No presenta investigación.</td>
+        </tr>
+        <tr>
+          <td>Responsabilidad y presentación (15 %)</td>
+          <td>Entrega completa, ordenada, documentada y en los plazos.</td>
+          <td>Entrega completa con detalles menores de presentación.</td>
+          <td>Entrega incompleta o desordenada.</td>
+          <td>No entrega o entrega sin el mínimo requerido.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CIERRE ================= -->
+<section class="section" id="cierre">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Cierre pedagógico</span>
+      <h2>Lo que te llevas de este taller</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <h3>Síntesis conceptual</h3>
+        <ol>
+          <li>Los lenguajes de bajo nivel presentan poca abstracción respecto al hardware.</li>
+          <li>El lenguaje de máquina utiliza instrucciones representadas mediante códigos binarios.</li>
+          <li>El procesador ejecuta directamente las instrucciones de máquina compatibles con su arquitectura.</li>
+          <li>El lenguaje ensamblador representa simbólicamente las instrucciones mediante mnemónicos.</li>
+          <li>El ensamblador traduce el código simbólico a instrucciones de máquina.</li>
+          <li>Los registros son unidades de almacenamiento internas del procesador.</li>
+          <li>La arquitectura del procesador determina el conjunto de instrucciones y otras características de funcionamiento.</li>
+          <li>Los lenguajes de bajo nivel se utilizan en sistemas operativos, controladores, microcontroladores y sistemas embebidos.</li>
+          <li>Su principal ventaja es el control detallado de determinadas operaciones del hardware.</li>
+          <li>Su principal dificultad es que requieren conocimientos técnicos y dependen de la arquitectura utilizada.</li>
+        </ol>
+      </div>
+      <div class="card reveal">
+        <h3>Habilidades desarrolladas</h3>
+        <ul>
+          <li>Interpretación de secuencias binarias y codificación ASCII.</li>
+          <li>Identificación de mnemónicos y comprensión del proceso de ensamblado.</li>
+          <li>Comparación entre lenguaje de máquina y lenguaje ensamblador.</li>
+          <li>Relación entre lenguajes de bajo nivel y componentes del hardware.</li>
+          <li>Análisis de arquitecturas x86-64 y ARM.</li>
+          <li>Investigación y reflexión metacognitiva.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:1.2rem">
+      <h3>Actividad de transferencia</h3>
+      <p>Elige un dispositivo electrónico de tu casa o comunidad que utilice un microcontrolador (por ejemplo, un sistema de riego automatizado, una alarma o un electrodoméstico inteligente). Explica qué datos recibe, qué operaciones realiza y qué resultados produce. Luego argumenta por qué su software podría necesitar lenguajes de bajo nivel. Comparte tu análisis con tu docente.</p>
+      <div class="micro ok">
+        <strong>MENSAJE INSPIRADOR</strong>
+        Los lenguajes de bajo nivel nos recuerdan que detrás de cada aplicación informática existe
+        una estructura de instrucciones, operaciones y componentes electrónicos que hacen posible
+        su funcionamiento. Comprenderlos te permite mirar la tecnología con otros ojos: ya no
+        como una caja negra, sino como un sistema que puedes entender, analizar y mejorar. Sigue
+        investigando, experimentando y creando.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIARIO ================= -->
+<section class="section" id="diario">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Diario de aprendizaje</span>
+      <h2>Reflexiona sobre tu proceso</h2>
+      <p class="lead">Este espacio es voluntario y privado. No se almacena ningún dato personal; tus respuestas quedan solo en tu dispositivo.</p>
+    </div>
+    <div class="card diary reveal">
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d4">¿Qué puedo mejorar?</label>
+      <textarea id="d4" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d5" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <button class="btn btn-secondary btn-small" id="saveDiary">Guardar en mi dispositivo</button>
+      <span id="diaryStatus" style="font-size:.85rem;color:var(--ok);margin-left:.6rem"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL DOCENTE ================= -->
+<section class="section" id="docente">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Recursos de apoyo para el docente</span>
+      <h2>Panel docente</h2>
+    </div>
+    <div class="teacher-panel reveal">
+      <h3>Orientaciones metodológicas</h3>
+      <p><strong>Propósito:</strong> que el estudiante comprenda qué son los lenguajes de bajo nivel, distinga lenguaje de máquina y lenguaje ensamblador, y reconozca su relación con el hardware y sus aplicaciones en sistemas embebidos y microcontroladores.</p>
+      <p><strong>Recomendaciones:</strong> acompaña la exploración con preguntas guía; promueve que cada estudiante explique con sus propias palabras la diferencia entre bit, byte y carácter; utiliza los laboratorios para experimentar con ASCII y con el proceso de ensamblado; conecta los conceptos con dispositivos electrónicos del entorno ecuatoriano.</p>
+
+      <h3>Planificación sugerida</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Momento</th><th>Recursos</th><th>Tiempo estimado</th></tr>
+          <tr><td>Activación y diagnóstico</td><td>Portada, situación del procesador, diagnóstico inicial</td><td>1 hora</td></tr>
+          <tr><td>Contenido y construcción</td><td>Acordeones temáticos, microaprendizajes, tablas comparativas</td><td>2–3 horas</td></tr>
+          <tr><td>Actividades ERCA y prácticas</td><td>Actividades individuales y grupales</td><td>2 horas</td></tr>
+          <tr><td>Laboratorios</td><td>Conversor bit/byte/ASCII y simulador de ensamblado</td><td>1–2 horas</td></tr>
+          <tr><td>Desafío integrador</td><td>Proyecto “Detrás del dispositivo”</td><td>2–3 horas</td></tr>
+          <tr><td>Evaluación y cierre</td><td>Cuestionario final, rúbrica, diario</td><td>1 hora</td></tr>
+        </table>
+      </div>
+
+      <h3>Evaluación</h3>
+      <p>Utiliza la rúbrica de competencias de esta página y el cuestionario final como evidencia de comprensión. Recuerda que la evaluación formativa (diagnóstico, microaprendizajes, laboratorios) orienta la mejora y no debe tener carácter punitivo.</p>
+
+      <h3>Adaptaciones</h3>
+      <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong> trabaja con la secuencia <code>01000001</code> paso a paso, ofrece plantillas de comparación y permite que primero describan oralmente la diferencia entre máquina y ensamblador antes de escribirla.</p>
+      <p><strong>Para contextos con conectividad limitada:</strong> imprime los acordeones y los laboratorios en versión papel; los conversores pueden reemplazarse con una tabla ASCII impresa y el simulador de ensamblado con una tabla de mnemónicos.</p>
+
+      <h3>Recomendaciones y extensiones</h3>
+      <p>Como continuación, propone la introducción a los lenguajes de alto nivel y la comparación con los de bajo nivel. Conecta con Matemáticas (sistemas binarios y conversiones), Ciencias Naturales (señales eléctricas y estados lógicos), Ciencias Sociales (evolución tecnológica) y Emprendimiento (automatización de procesos locales).</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      Bucle creativo
+      <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+    </div>
+    <div class="footer-note">
+      Diseñado por: Edwin Méndez J.
+      <br>Lenguajes de Bajo Nivel · Bachillerato ecuatoriano
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   BUCLE CREATIVO — Lógica de interacción (Capítulo 3)
+   ============================================================ */
+
+/* ---------- Barra de progreso de lectura ---------- */
+(function(){
+  const bar = document.getElementById('progress-bar');
+  const update = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    bar.style.width = pct + '%';
+  };
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
+
+/* ---------- Menú móvil ---------- */
+(function(){
+  const toggle = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+    toggle.textContent = open ? '✕' : '☰';
+  });
+  links.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.textContent = '☰';
+    });
+  });
+})();
+
+/* ---------- Animación de aparición (reveal) ---------- */
+(function(){
+  const items = document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){
+    items.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, {threshold:.12});
+  items.forEach(el => obs.observe(el));
+})();
+
+/* ============================================================
+   DIAGNÓSTICO INICIAL
+   ============================================================ */
+(function(){
+  const preguntas = [
+    {
+      q: '¿Qué caracteriza principalmente a los lenguajes de bajo nivel?',
+      opts: [
+        'Utilizan exclusivamente palabras del idioma inglés.',
+        'Están relacionados estrechamente con la arquitectura del hardware.',
+        'Se utilizan únicamente para crear páginas web.',
+        'No necesitan instrucciones para funcionar.'
+      ],
+      correct: 1,
+      ok: '¡Correcto! Los lenguajes de bajo nivel tienen una relación estrecha con la arquitectura del hardware y el procesador.',
+      bad: 'Los lenguajes de bajo nivel se caracterizan por su cercanía a la arquitectura del hardware.'
+    },
+    {
+      q: '¿Qué tipo de representación utiliza el lenguaje de máquina?',
+      opts: [
+        'Palabras y oraciones.',
+        'Diagramas de flujo.',
+        'Secuencias de bits.',
+        'Instrucciones escritas exclusivamente en español.'
+      ],
+      correct: 2,
+      ok: '¡Muy bien! El lenguaje de máquina se representa mediante secuencias de bits (ceros y unos).',
+      bad: 'El lenguaje de máquina utiliza secuencias de bits.'
+    },
+    {
+      q: '¿Cuál es la función de un ensamblador?',
+      opts: [
+        'Traducir instrucciones simbólicas a código de máquina u objeto.',
+        'Administrar las cuentas de usuario del sistema operativo.',
+        'Diseñar interfaces gráficas para aplicaciones.',
+        'Crear automáticamente bases de datos.'
+      ],
+      correct: 0,
+      ok: '¡Exacto! El ensamblador traduce instrucciones simbólicas (mnemónicos) a código de máquina.',
+      bad: 'El ensamblador traduce instrucciones simbólicas a código de máquina u objeto.'
+    },
+    {
+      q: '¿Qué son los mnemónicos?',
+      opts: [
+        'Componentes físicos del procesador.',
+        'Unidades de almacenamiento de información.',
+        'Programas que administran la memoria RAM.',
+        'Abreviaturas que representan instrucciones del procesador.'
+      ],
+      correct: 3,
+      ok: '¡Correcto! Los mnemónicos son abreviaturas o símbolos que representan instrucciones de máquina.',
+      bad: 'Los mnemónicos son abreviaturas que representan instrucciones del procesador.'
+    },
+    {
+      q: '¿En cuál de las siguientes áreas pueden utilizarse lenguajes de bajo nivel?',
+      opts: [
+        'Elaboración exclusiva de documentos de texto.',
+        'Desarrollo de controladores y sistemas embebidos.',
+        'Diseño de presentaciones sin programación.',
+        'Edición de fotografías mediante herramientas manuales.'
+      ],
+      correct: 1,
+      ok: '¡Muy bien! Los lenguajes de bajo nivel se usan en controladores, sistemas embebidos, sistemas operativos y microcontroladores.',
+      bad: 'Los lenguajes de bajo nivel se utilizan en el desarrollo de controladores y sistemas embebidos.'
+    }
+  ];
+
+  const cont = document.getElementById('diagnosticoContainer');
+  const result = document.getElementById('diagnosticoResult');
+  const text = document.getElementById('diagnosticoText');
+  let respondidas = 0;
+  let aciertos = 0;
+
+  function render(){
+    cont.innerHTML = '';
+    respondidas = 0;
+    aciertos = 0;
+    result.style.display = 'none';
+
+    preguntas.forEach((p, i) => {
+      const box = document.createElement('div');
+      box.className = 'quiz-box';
+      const title = document.createElement('p');
+      title.className = 'q-title';
+      title.textContent = (i+1) + '. ' + p.q;
+      box.appendChild(title);
+
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      p.opts.forEach((o, j) => {
+        const label = document.createElement('label');
+        label.className = 'opt';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'diag' + i;
+        input.value = j;
+        const span = document.createElement('span');
+        span.textContent = o;
+        label.appendChild(input);
+        label.appendChild(span);
+        opts.appendChild(label);
+      });
+      box.appendChild(opts);
+
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+      box.appendChild(fb);
+
+      let answered = false;
+      opts.addEventListener('change', (e) => {
+        if(answered) return;
+        if(!e.target.matches('input[type=radio]')) return;
+        answered = true;
+        respondidas++;
+        const val = Number(e.target.value);
+        const isOk = val === p.correct;
+        if(isOk) aciertos++;
+        fb.className = 'feedback show ' + (isOk ? 'ok' : 'bad');
+        fb.textContent = isOk ? p.ok : p.bad;
+        opts.querySelectorAll('.opt').forEach((lab, k) => {
+          lab.querySelector('input').disabled = true;
+          if(k === p.correct) lab.classList.add('correct');
+          else if(k === val && !isOk) lab.classList.add('incorrect');
+        });
+        if(respondidas === preguntas.length) mostrarResultado();
+      });
+
+      cont.appendChild(box);
+    });
+  }
+
+  function mostrarResultado(){
+    result.style.display = 'block';
+    let msg = '';
+    if(aciertos <= 1){
+      msg = 'Tu punto de partida es inicial. No te preocupes: este taller está diseñado para que avances paso a paso. Comienza por el acordeón «¿Qué son los lenguajes de bajo nivel?» y revisa cada ejemplo con calma.';
+    } else if(aciertos <= 3){
+      msg = 'Tienes una base en proceso. Ya reconoces algunos conceptos. Te recomendamos profundizar en la diferencia entre lenguaje de máquina y ensamblador, y practicar con los laboratorios.';
+    } else {
+      msg = '¡Tu punto de partida es satisfactorio! Muestras una buena comprensión. Aprovecha para aplicar lo aprendido en el desafío integrador y profundizar en las arquitecturas del procesador.';
+    }
+    text.innerHTML = '<strong>' + aciertos + ' de ' + preguntas.length + ' respuestas correctas.</strong> ' + msg;
+  }
+
+  document.getElementById('resetDiagnostico').addEventListener('click', render);
+  render();
+})();
+
+/* ============================================================
+   LABORATORIO 1 — Conversor bit / byte / ASCII
+   ============================================================ */
+(function(){
+  const charInput = document.getElementById('charInput');
+  const bitsInput = document.getElementById('bitsInput');
+  const bitsDisplay = document.getElementById('bitsDisplay');
+  const output = document.getElementById('lab1Output');
+
+  function pintarBits(bits){
+    bitsDisplay.innerHTML = '';
+    for(let i = 0; i < 8; i++){
+      const b = bits[i] || '0';
+      const span = document.createElement('span');
+      span.textContent = b;
+      if(b === '1') span.classList.add('one');
+      bitsDisplay.appendChild(span);
+    }
+  }
+
+  function charToBits(){
+    const c = charInput.value.charAt(0);
+    if(!c){
+      output.textContent = 'Escribe un carácter primero.';
+      return;
+    }
+    const code = c.charCodeAt(0);
+    const bits = code.toString(2).padStart(8, '0');
+    pintarBits(bits);
+    output.textContent = 'Carácter: "' + c + '"\n' +
+      'Código ASCII (decimal): ' + code + '\n' +
+      'Representación binaria (8 bits): ' + bits + '\n\n' +
+      'Recuerda: este byte puede interpretarse como carácter o como número según el contexto. ' +
+      'No es automáticamente una instrucción del procesador.';
+  }
+
+  function bitsToChar(){
+    const b = bitsInput.value.trim();
+    if(!/^[01]{8}$/.test(b)){
+      output.textContent = 'Ingresa exactamente 8 bits (solo 0 y 1). Ejemplo: 01000001';
+      return;
+    }
+    pintarBits(b);
+    const code = parseInt(b, 2);
+    let c = String.fromCharCode(code);
+    if(code < 32 || code > 126) c = '(no imprimible)';
+    output.textContent = 'Bits ingresados: ' + b + '\n' +
+      'Valor decimal: ' + code + '\n' +
+      'Carácter ASCII: ' + c + '\n\n' +
+      'Un byte = 8 bits. El significado depende de la codificación (ASCII, Unicode, etc.) y del contexto.';
+  }
+
+  document.getElementById('charToBits').addEventListener('click', charToBits);
+  document.getElementById('bitsToChar').addEventListener('click', bitsToChar);
+  charInput.addEventListener('keydown', e => { if(e.key === 'Enter') charToBits(); });
+  bitsInput.addEventListener('keydown', e => { if(e.key === 'Enter') bitsToChar(); });
+})();
+
+/* ============================================================
+   LABORATORIO 2 — Simulador de ensamblado (ilustrativo)
+   ============================================================ */
+(function(){
+  const asmInput = document.getElementById('asmInput');
+  const asmOutput = document.getElementById('asmOutput');
+  const btnRun = document.getElementById('asmRun');
+  const btnReset = document.getElementById('asmReset');
+  const CODIGO_INICIAL = asmInput.value;
+
+  // Tabla ilustrativa de códigos de máquina (didáctica, no representa una arquitectura real)
+  const CODIGOS = {
+    'MOV': '10110000',
+    'ADD': '00000001',
+    'SUB': '00000010',
+    'MUL': '00000011',
+    'DIV': '00000100',
+    'CMP': '00111000',
+    'JMP': '11101001'
+  };
+
+  function ensamblar(){
+    const lineas = asmInput.value.split('\n');
+    const salida = [];
+    let errores = 0;
+
+    salida.push('── Código ensamblador ──');
+    lineas.forEach(l => { if(l.trim()) salida.push('  ' + l.trim()); });
+    salida.push('');
+    salida.push('── Proceso de ensamblado ──');
+
+    lineas.forEach((raw, idx) => {
+      const linea = raw.trim();
+      if(!linea || linea.startsWith(';') || linea.startsWith('#')) return;
+      const partes = linea.split(/\s+/);
+      const mnemonico = partes[0].toUpperCase();
+      const operandos = partes.slice(1).join(' ');
+
+      if(CODIGOS[mnemonico]){
+        const codigo = CODIGOS[mnemonico];
+        salida.push('  [Línea ' + (idx+1) + '] ' + mnemonico + ' ' + operandos);
+        salida.push('    → mnemónico reconocido: ' + mnemonico);
+        salida.push('    → código de máquina ilustrativo: ' + codigo);
+        salida.push('    → operandos: ' + (operandos || '(ninguno)'));
+      } else {
+        errores++;
+        salida.push('  [Línea ' + (idx+1) + '] ⚠ Instrucción no reconocida: ' + linea);
+        salida.push('    → mnemónicos disponibles en este simulador: ' + Object.keys(CODIGOS).join(', '));
+      }
+    });
+
+    salida.push('');
+    if(errores === 0){
+      salida.push('✔ Ensamblado completo. El código de máquina ilustrativo estaría listo para el procesador compatible.');
+    } else {
+      salida.push('⚠ Se encontraron ' + errores + ' instrucción(es) no reconocida(s).');
+    }
+    salida.push('');
+    salida.push('Nota didáctica: los códigos binarios mostrados son ilustrativos. En una arquitectura real,');
+    salida.push('cada instrucción tiene un código específico definido por su conjunto de instrucciones.');
+    salida.push('El mismo programa ensamblador podría no funcionar en otra arquitectura (por ejemplo, x86-64 vs ARM).');
+
+    asmOutput.textContent = salida.join('\n');
+  }
+
+  btnRun.addEventListener('click', ensamblar);
+  btnReset.addEventListener('click', () => {
+    asmInput.value = CODIGO_INICIAL;
+    asmOutput.textContent = 'Presiona «Ensamblar» para ver la traducción ilustrativa.';
+  });
+})();
+
+/* ============================================================
+   EVALUACIÓN LÚDICA FINAL — 5 preguntas
+   ============================================================ */
+(function(){
+  const preguntas = [
+    {
+      q: '¿Qué caracteriza principalmente a los lenguajes de bajo nivel?',
+      opts: [
+        'Utilizan exclusivamente palabras del idioma inglés.',
+        'Están relacionados estrechamente con la arquitectura del hardware.',
+        'Se utilizan únicamente para crear páginas web.',
+        'No necesitan instrucciones para funcionar.'
+      ],
+      correct: 1,
+      exp: 'Los lenguajes de bajo nivel son lenguajes de programación cuyas instrucciones tienen una relación estrecha con la arquitectura del hardware y el funcionamiento del procesador.'
+    },
+    {
+      q: '¿Qué tipo de representación utiliza el lenguaje de máquina?',
+      opts: [
+        'Palabras y oraciones.',
+        'Diagramas de flujo.',
+        'Secuencias de bits.',
+        'Instrucciones escritas exclusivamente en español.'
+      ],
+      correct: 2,
+      exp: 'El lenguaje de máquina es el conjunto de instrucciones codificadas en un formato que un procesador puede ejecutar directamente. Generalmente se representa mediante secuencias de bits (0 y 1).'
+    },
+    {
+      q: '¿Cuál es la función de un ensamblador?',
+      opts: [
+        'Traducir instrucciones simbólicas a código de máquina u objeto.',
+        'Administrar las cuentas de usuario del sistema operativo.',
+        'Diseñar interfaces gráficas para aplicaciones.',
+        'Crear automáticamente bases de datos.'
+      ],
+      correct: 0,
+      exp: 'Un ensamblador es un programa que traduce las instrucciones escritas en lenguaje ensamblador a código de máquina u objetos binarios relacionados con la arquitectura correspondiente.'
+    },
+    {
+      q: '¿Qué son los mnemónicos?',
+      opts: [
+        'Componentes físicos del procesador.',
+        'Unidades de almacenamiento de información.',
+        'Programas que administran la memoria RAM.',
+        'Abreviaturas que representan instrucciones del procesador.'
+      ],
+      correct: 3,
+      exp: 'Un mnemónico es una abreviatura o símbolo que representa una instrucción de máquina. Ejemplos: MOV (transferir datos), ADD (sumar), SUB (restar).'
+    },
+    {
+      q: '¿En cuál de las siguientes áreas pueden utilizarse lenguajes de bajo nivel?',
+      opts: [
+        'Elaboración exclusiva de documentos de texto.',
+        'Desarrollo de controladores y sistemas embebidos.',
+        'Diseño de presentaciones sin programación.',
+        'Edición de fotografías mediante herramientas manuales.'
+      ],
+      correct: 1,
+      exp: 'Los lenguajes de bajo nivel se utilizan en sistemas operativos, sistemas embebidos, automatización industrial, controladores de dispositivos y arquitectura de computadores.'
+    }
+  ];
+
+  const cont = document.getElementById('finalQuiz');
+  let actual = 0;
+  let puntaje = 0;
+  let respondido = false;
+
+  function renderPregunta(){
+    respondido = false;
+    const p = preguntas[actual];
+    const pct = (actual / preguntas.length) * 100;
+
+    cont.innerHTML = `
+      <div class="quiz-progress"><div style="width:${pct}%"></div></div>
+      <div class="quiz-meta">
+        <span>Pregunta ${actual+1} de ${preguntas.length}</span>
+        <span>Puntaje: ${puntaje}</span>
+      </div>
+      <h3 style="margin-bottom:1rem">${p.q}</h3>
+      <div id="optsContainer"></div>
+      <div class="feedback" id="finalFeedback"></div>
+      <div style="margin-top:1rem">
+        <button class="btn btn-primary btn-small" id="nextBtn" style="display:none">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('optsContainer');
+    const letters = ['A','B','C','D'];
+
+    p.opts.forEach((o, j) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerHTML = '<span class="letter">' + letters[j] + '</span><span>' + o + '</span>';
+      btn.addEventListener('click', () => seleccionar(j, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', siguiente);
+  }
+
+  function seleccionar(j, btn){
+    if(respondido) return;
+    respondido = true;
+    const p = preguntas[actual];
+    const botones = document.querySelectorAll('.quiz-option');
+    botones.forEach((b, k) => {
+      b.disabled = true;
+      if(k === p.correct) b.classList.add('correct');
+      else if(k === j && j !== p.correct) b.classList.add('incorrect');
+    });
+    const fb = document.getElementById('finalFeedback');
+    if(j === p.correct){
+      puntaje++;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<strong>¡Correcto!</strong> ' + p.exp;
+    } else {
+      fb.className = 'feedback show bad';
+      fb.innerHTML = '<strong>Respuesta incorrecta.</strong> ' + p.exp;
+    }
+    document.getElementById('nextBtn').style.display = 'inline-flex';
+  }
+
+  function siguiente(){
+    actual++;
+    if(actual < preguntas.length){
+      renderPregunta();
+    } else {
+      mostrarResultado();
+    }
+  }
+
+  function mostrarResultado(){
+    const pct = Math.round((puntaje / preguntas.length) * 100);
+    let msg = '';
+    if(pct === 100) msg = '¡Excelente! Dominas los conceptos fundamentales. Ahora te invitamos a aplicarlos en el desafío integrador.';
+    else if(pct >= 60) msg = '¡Muy bien! Tienes una comprensión sólida. Revisa las preguntas en las que fallaste y sigue practicando.';
+    else msg = 'Estás en proceso. No te desanimes: vuelve a los acordeones temáticos y a los laboratorios, y prueba de nuevo. Cada intento te acerca más al dominio.';
+
+    cont.innerHTML = `
+      <div class="quiz-result">
+        <h3>Resultado final</h3>
+        <div class="score">${puntaje} / ${preguntas.length}</div>
+        <p style="font-size:1.05rem;color:var(--text)">${pct} % de aciertos</p>
+        <p class="lead" style="max-width:52ch;margin-inline:auto">${msg}</p>
+        <button class="btn btn-primary" id="restartQuiz">↺ Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      actual = 0; puntaje = 0; respondido = false;
+      renderPregunta();
+    });
+  }
+
+  renderPregunta();
+})();
+
+/* ============================================================
+   DIARIO DE APRENDIZAJE — guardado local
+   ============================================================ */
+(function(){
+  const ids = ['d1','d2','d3','d4','d5'];
+  const status = document.getElementById('diaryStatus');
+  const saveBtn = document.getElementById('saveDiary');
+
+  try{
+    ids.forEach(id => {
+      const val = localStorage.getItem('bc3_' + id);
+      if(val) document.getElementById(id).value = val;
+    });
+  } catch(e){ /* localStorage no disponible */ }
+
+  saveBtn.addEventListener('click', () => {
+    try{
+      ids.forEach(id => {
+        localStorage.setItem('bc3_' + id, document.getElementById(id).value);
+      });
+      status.textContent = '✓ Guardado en tu dispositivo.';
+      setTimeout(() => { status.textContent = ''; }, 3000);
+    } catch(e){
+      status.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+    }
+  });
+})();
+</script>
+</body>
+</html>
