@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bucle creativo · Programación y lenguajes</title>
+  <style>
+    /* ===== VARIABLES Y RESET ===== */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #dbeafe;
+      --accent: #7c3aed;
+      --accent-light: #ede9fe;
+      --success: #059669;
+      --success-light: #d1fae5;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+      --radius: 1rem;
+      --radius-sm: 0.5rem;
+      --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      --mono: 'SF Mono', 'Consolas', 'Monaco', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ===== UTILIDADES ===== */
+    .container { width: min(1100px, 92%); margin-inline: auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    .text-center { text-align: center; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .mt-4 { margin-top: 2rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .mb-3 { margin-bottom: 1.5rem; }
+    .mb-4 { margin-bottom: 2rem; }
+
+    /* ===== HEADER ===== */
+    .site-header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #fff;
+      padding: 2rem 0 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .site-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 30%, rgba(37,99,235,0.25), transparent 60%),
+                  radial-gradient(circle at 80% 70%, rgba(124,58,237,0.2), transparent 60%);
+      pointer-events: none;
+    }
+    .header-content { position: relative; z-index: 1; }
+    .brand {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .tagline {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      margin-top: 0.5rem;
+      font-style: italic;
+    }
+    .topic-badge {
+      display: inline-block;
+      margin-top: 1rem;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      backdrop-filter: blur(8px);
+    }
+
+    /* ===== NAVEGACIÓN ===== */
+    .nav-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      color: var(--text);
+      width: 100%;
+      text-align: left;
+    }
+    .nav-menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      list-style: none;
+      padding: 0.5rem 0;
+    }
+    .nav-menu a {
+      display: block;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-menu a:hover, .nav-menu a:focus-visible {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      outline: none;
+    }
+    @media (max-width: 768px) {
+      .nav-toggle { display: block; }
+      .nav-menu {
+        display: none;
+        flex-direction: column;
+        padding: 0 0 0.75rem;
+      }
+      .nav-menu.open { display: flex; }
+    }
+
+    /* ===== SECCIONES ===== */
+    section {
+      padding: 3rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-of-type { border-bottom: none; }
+    .section-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    h2 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 1.5rem 0 0.75rem;
+      color: var(--text);
+    }
+    h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+    p { margin-bottom: 1rem; color: var(--text-muted); }
+    p strong { color: var(--text); }
+
+    /* ===== HERO / PORTADA ===== */
+    .hero {
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 50%, #fdf2f8 100%);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      margin: 2rem 0;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero::after {
+      content: '⌨️';
+      position: absolute;
+      right: -10px;
+      bottom: -20px;
+      font-size: 10rem;
+      opacity: 0.08;
+      pointer-events: none;
+      transform: rotate(-15deg);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 650px; }
+    .hero h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin-bottom: 0.75rem; }
+    .hero p { font-size: 1.05rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+    }
+    .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 6px 20px rgba(37,99,235,0.45); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+    }
+    .btn-accent:hover { background: #6d28d9; }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { background: #047857; }
+
+    /* ===== TARJETAS ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    /* ===== MICROAPRENDIZAJES ===== */
+    .micro {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-light);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 1.25rem 0;
+      font-size: 0.95rem;
+    }
+    .micro strong { display: block; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.25rem; }
+    .micro.idea { border-color: var(--primary); background: var(--primary-light); }
+    .micro.idea strong { color: var(--primary-dark); }
+    .micro.vida { border-color: var(--success); background: var(--success-light); }
+    .micro.vida strong { color: var(--success); }
+    .micro.ojo { border-color: var(--warning); background: var(--warning-light); }
+    .micro.ojo strong { color: var(--warning); }
+    .micro.piensa { border-color: var(--accent); background: var(--accent-light); }
+    .micro.piensa strong { color: var(--accent); }
+    .micro.conexion { border-color: #0891b2; background: #cffafe; }
+    .micro.conexion strong { color: #0e7490; }
+    .micro.mentalidad { border-color: #be185d; background: #fce7f3; }
+    .micro.mentalidad strong { color: #9d174d; }
+    .micro.reto { border-color: #ea580c; background: #ffedd5; }
+    .micro.reto strong { color: #c2410c; }
+
+    /* ===== TABLAS ===== */
+    .table-wrap { overflow-x: auto; margin: 1.5rem 0; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+
+    /* ===== CÓDIGO ===== */
+    code, pre {
+      font-family: var(--mono);
+      font-size: 0.9em;
+    }
+    code {
+      background: var(--surface-alt);
+      padding: 0.15em 0.4em;
+      border-radius: 0.3em;
+      color: #be185d;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1.25rem;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      line-height: 1.55;
+      margin: 1rem 0;
+      border: 1px solid #1e293b;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+
+    /* ===== ACORDEONES ===== */
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+    summary {
+      padding: 0.9rem 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.15s;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: '▸';
+      font-size: 0.9rem;
+      color: var(--primary);
+      transition: transform 0.2s;
+    }
+    details[open] summary::before { transform: rotate(90deg); }
+    summary:hover { background: var(--surface-alt); }
+    details > div { padding: 0 1.1rem 1.1rem; }
+
+    /* ===== DIAGNÓSTICO / QUIZ ===== */
+    .quiz-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .quiz-progress {
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.3s;
+    }
+    .quiz-question { font-weight: 700; font-size: 1.1rem; margin-bottom: 1rem; }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-size: 0.98rem;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      color: var(--text);
+    }
+    .quiz-option:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+    .quiz-option:disabled { cursor: default; opacity: 0.85; }
+    .quiz-option.correct { border-color: var(--success); background: var(--success-light); }
+    .quiz-option.incorrect { border-color: var(--danger); background: var(--danger-light); }
+    .quiz-feedback {
+      margin-top: 1rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--success-light); border-left: 4px solid var(--success); }
+    .quiz-feedback.fail { background: var(--danger-light); border-left: 4px solid var(--danger); }
+    .quiz-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; gap: 0.75rem; flex-wrap: wrap; }
+    .quiz-score { font-weight: 700; color: var(--primary-dark); }
+
+    /* ===== LABORATORIO ===== */
+    .lab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      margin: 1.5rem 0;
+    }
+    .lab-header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #fff;
+      padding: 1rem 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .lab-body { padding: 1.25rem; }
+    .lab-editor {
+      width: 100%;
+      min-height: 180px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      padding: 1rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #0f172a;
+      color: #e2e8f0;
+      resize: vertical;
+      line-height: 1.5;
+      tab-size: 2;
+    }
+    .lab-editor:focus { outline: none; border-color: var(--primary); }
+    .lab-output {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      min-height: 60px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      margin-top: 0.75rem;
+    }
+    .lab-controls { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+
+    /* ===== RÚBRICA ===== */
+    .rubric-table th { background: var(--primary); color: #fff; }
+    .rubric-table td:first-child { font-weight: 600; }
+    .level-excelente { color: var(--success); font-weight: 700; }
+    .level-satisfactorio { color: var(--primary); font-weight: 700; }
+    .level-proceso { color: var(--warning); font-weight: 700; }
+    .level-inicial { color: var(--danger); font-weight: 700; }
+
+    /* ===== FOOTER ===== */
+    .site-footer {
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 2rem 0;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .site-footer strong { color: #e2e8f0; }
+
+    /* ===== ACCESIBILIDAD ===== */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ===== ANIMACIONES ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeInUp 0.5s ease-out both; }
+
+    /* ===== DIARIO ===== */
+    .diary textarea {
+      width: 100%;
+      min-height: 80px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .diary textarea:focus { outline: none; border-color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="site-header">
+  <div class="container header-content">
+    <div class="brand">Bucle creativo</div>
+    <p class="tagline">Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+    <span class="topic-badge">📘 Tema: Resumen Programación y lenguajes de programación</span>
+  </div>
+</header>
+
+<!-- ===== NAVEGACIÓN ===== -->
+<nav class="nav-sticky" aria-label="Navegación principal">
+  <div class="container">
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" id="navToggle">☰ Menú</button>
+    <ul class="nav-menu" id="nav-menu">
+      <li><a href="#portada">Portada</a></li>
+      <li><a href="#objetivo">Objetivo</a></li>
+      <li><a href="#competencia">Competencia</a></li>
+      <li><a href="#activacion">Activación</a></li>
+      <li><a href="#diagnostico">Diagnóstico</a></li>
+      <li><a href="#contenido">Contenido</a></li>
+      <li><a href="#laboratorio">Laboratorio</a></li>
+      <li><a href="#desafio">Desafío</a></li>
+      <li><a href="#evaluacion">Evaluación</a></li>
+      <li><a href="#rubrica">Rúbrica</a></li>
+      <li><a href="#cierre">Cierre</a></li>
+      <li><a href="#docente">Docente</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===== 1. PORTADA ===== -->
+<section id="portada">
+  <div class="container">
+    <div class="hero animate-in">
+      <div class="hero-content">
+        <span class="section-label">Misión 01 · Descubre</span>
+        <h2>¿Cómo le hablas a una computadora?</h2>
+        <p>Imagina que quieres pedirle a un amigo que prepare un sándwich. No le dices "hazme un sándwich"; le explicas cada paso: toma el pan, unta la mantequilla, coloca el queso, cierra, corta. La programación es exactamente eso: <strong>convertir problemas en instrucciones ordenadas</strong> que una máquina pueda seguir.</p>
+        <p>En este taller descubrirás qué son los algoritmos, cómo se clasifican los lenguajes, cómo se traducen las instrucciones y cómo elegir la herramienta correcta para cada proyecto. Aprenderás, experimentarás, reflexionarás y crearás.</p>
+        <a href="#objetivo" class="btn btn-primary mt-2">🚀 Comenzar el recorrido</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 2. OBJETIVO ===== -->
+<section id="objetivo">
+  <div class="container">
+    <span class="section-label">Misión 02 · Explora</span>
+    <h2>Objetivo de aprendizaje</h2>
+    <div class="card">
+      <p><strong>Comprender y aplicar los fundamentos de la programación y los lenguajes de programación</strong> mediante el análisis de problemas, el diseño de algoritmos, la identificación de características de lenguajes de bajo y alto nivel, la comprensión de los mecanismos de traducción y ejecución, y la comparación crítica de tecnologías, para seleccionar la herramienta más adecuada según las necesidades de un proyecto, desarrollando pensamiento lógico, computacional y una actitud responsable, autónoma y colaborativa frente al uso de la tecnología.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3. COMPETENCIA ===== -->
+<section id="competencia">
+  <div class="container">
+    <span class="section-label">Misión 02 · Explora</span>
+    <h2>Competencia a desarrollar</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">🧠</span>
+        <h4>Conocimientos conceptuales</h4>
+        <p>Identifica los conceptos de algoritmo, lenguaje de programación, compilador, intérprete y paradigma, y los relaciona con el proceso de desarrollo de software.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🛠️</span>
+        <h4>Habilidades técnicas</h4>
+        <p>Diseña algoritmos sencillos, interpreta código de bajo y alto nivel, y compara lenguajes mediante criterios técnicos ponderados.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌍</span>
+        <h4>Aplicación práctica</h4>
+        <p>Selecciona un lenguaje para un proyecto real, justifica su elección con una matriz de decisión y comunica sus resultados con claridad.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">⚖️</span>
+        <h4>Responsabilidad y ética digital</h4>
+        <p>Reconoce el impacto de sus decisiones tecnológicas y utiliza la inteligencia artificial como apoyo, manteniendo su autonomía y pensamiento crítico.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4. ACTIVACIÓN DE CONOCIMIENTOS PREVIOS ===== -->
+<section id="activacion">
+  <div class="container">
+    <span class="section-label">Misión 03 · Experimenta</span>
+    <h2>Activación de conocimientos previos</h2>
+    <div class="card">
+      <h3>La historia de Mateo y la tienda de su barrio</h3>
+      <p>Mateo vive en Quito y ayuda a su tía en una tienda de abarrotes. Cada día, su tía anota en un cuaderno los productos que se venden y los que faltan. Mateo le dice: <em>"Tía, si escribimos un programa, podríamos saber automáticamente qué comprar y cuánto dinero ganamos"</em>.</p>
+      <p>Su tía le responde: <em>"Pero yo no sé de computadoras, ¿cómo le explico a la máquina lo que quiero?"</em>. Mateo se queda pensando: para decirle a una computadora lo que debe hacer, primero necesita entender <strong>qué pasos</strong> debe seguir, <strong>en qué orden</strong>, y <strong>qué lenguaje</strong> usar.</p>
+      <div class="micro piensa">
+        <strong>PIENSA UN MOMENTO</strong>
+        ¿Qué pasos seguirías tú para enseñarle a una computadora a calcular el total de una venta? ¿Crees que todas las computadoras entienden el mismo lenguaje?
+      </div>
+      <h4>Pregunta detonante</h4>
+      <p>🔎 <strong>¿Por qué existen tantos lenguajes de programación y cómo sabes cuál elegir para resolver un problema como el de Mateo?</strong></p>
+      <p class="mt-2">Escribe tu respuesta inicial en tu diario de aprendizaje (al final de la página). No te preocupes si no estás seguro: al final del taller volverás a leerla y compararás lo que aprendiste.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 5. DIAGNÓSTICO INICIAL ===== -->
+<section id="diagnostico">
+  <div class="container">
+    <span class="section-label">Misión 03 · Experimenta</span>
+    <h2>Diagnóstico inicial</h2>
+    <p>Responde estas 4 preguntas para identificar tu punto de partida. No hay calificación: solo queremos saber qué conoces ya.</p>
+    <div class="quiz-box" id="diagnosticoQuiz">
+      <div class="quiz-progress"><div class="quiz-progress-fill" id="diagProgress" style="width: 0%"></div></div>
+      <div id="diagContent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 6. CONTENIDO Y CONSTRUCCIÓN DEL CONOCIMIENTO ===== -->
+<section id="contenido">
+  <div class="container">
+    <span class="section-label">Misión 04 · Resuelve</span>
+    <h2>Contenido y construcción del conocimiento</h2>
+    <p>Recorreremos los ocho capítulos de la unidad, descomponiendo cada concepto en explicaciones progresivas, ejemplos y aplicaciones reales.</p>
+
+    <!-- CAPÍTULO 1 -->
+    <details open>
+      <summary>1. Introducción a la programación: problemas, algoritmos y programas</summary>
+      <div>
+        <h4>Definición técnica</h4>
+        <p>La <strong>programación</strong> es la actividad de diseñar y construir instrucciones que permiten a una computadora resolver problemas o realizar tareas específicas. Un <strong>algoritmo</strong> es una secuencia finita, ordenada y precisa de pasos para resolver un problema.</p>
+        <h4>Explicación sencilla</h4>
+        <p>Programar es como escribir una receta de cocina: primero entiendes qué quieres cocinar (problema), luego escribes los pasos en orden (algoritmo), después los traduces a un idioma que la cocina entienda (codificación), pruebas si sabe bien (pruebas) y ajustas (depuración).</p>
+        <h4>Etapas de resolución de problemas</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Etapa</th><th>¿Qué se hace?</th></tr></thead>
+            <tbody>
+              <tr><td>Análisis del problema</td><td>Identificar qué se necesita resolver y qué datos hay disponibles.</td></tr>
+              <tr><td>Diseño del algoritmo</td><td>Establecer los pasos ordenados para obtener la solución.</td></tr>
+              <tr><td>Codificación</td><td>Traducir el algoritmo a un lenguaje de programación.</td></tr>
+              <tr><td>Pruebas y depuración</td><td>Comprobar el funcionamiento e identificar errores.</td></tr>
+              <tr><td>Documentación y mantenimiento</td><td>Explicar, corregir y mejorar el programa.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>Representación de algoritmos</h4>
+        <p>Los algoritmos pueden representarse mediante <strong>lenguaje natural</strong> (como una receta), <strong>pseudocódigo</strong> (un lenguaje intermedio entre humano y máquina) y <strong>diagramas de flujo</strong> (representación gráfica con símbolos).</p>
+        <pre><code>// Pseudocódigo: calcular el total de una venta
+Inicio
+  Leer precio_unitario
+  Leer cantidad
+  total = precio_unitario * cantidad
+  Escribir total
+Fin</code></pre>
+        <div class="micro idea">
+          <strong>IDEA CLAVE</strong>
+          Antes de programar es importante pensar, analizar y diseñar una solución lógica. El código es solo la última etapa.
+        </div>
+        <div class="micro ojo">
+          <strong>OJO CON ESTO</strong>
+          Un error frecuente es empezar a escribir código sin haber entendido el problema. Eso lleva a soluciones incompletas o incorrectas.
+        </div>
+        <div class="micro vida">
+          <strong>EN LA VIDA REAL</strong>
+          Cuando organizas una excursión al Cotopaxi, primero defines el destino, luego el presupuesto, después la ruta y finalmente compras los pasajes. Eso es un algoritmo.
+        </div>
+      </div>
+    </details>
+
+    <!-- CAPÍTULO 2 -->
+    <details>
+      <summary>2. Lenguajes de programación: conceptos, características y clasificación</summary>
+      <div>
+        <h4>Definición técnica</h4>
+        <p>Un <strong>lenguaje de programación</strong> es un sistema formal de símbolos, palabras reservadas y reglas sintácticas que permite escribir instrucciones para que una computadora realice operaciones.</p>
+        <h4>Características principales</h4>
+        <ul style="margin-left:1.25rem; color:var(--text-muted);">
+          <li>Sintaxis definida</li>
+          <li>Reglas semánticas</li>
+          <li>Instrucciones y estructuras de control</li>
+          <li>Tipos de datos</li>
+          <li>Operadores</li>
+          <li>Mecanismos de entrada y salida</li>
+          <li>Posibilidad de desarrollar diferentes aplicaciones</li>
+        </ul>
+        <h4>Clasificación según nivel de abstracción</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Criterio</th><th>Descripción</th></tr></thead>
+            <tbody>
+              <tr><td>Lenguajes de bajo nivel</td><td>Más relacionados con la arquitectura del computador.</td></tr>
+              <tr><td>Lenguajes de alto nivel</td><td>Instrucciones más cercanas a la forma de razonamiento humano.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="micro idea">
+          <strong>IDEA CLAVE</strong>
+          Los lenguajes de programación son herramientas para expresar soluciones mediante instrucciones comprensibles para los sistemas informáticos.
+        </div>
+        <div class="micro conexion">
+          <strong>CONEXIÓN DIGITAL</strong>
+          Así como el español y el kichwa son idiomas distintos para comunicar ideas, los lenguajes de programación son "idiomas" distintos para comunicarnos con las máquinas.
+        </div>
+      </div>
+    </details>
+
+    <!-- CAPÍTULO 3 -->
+    <details>
+      <summary>3. Lenguajes de bajo nivel: lenguaje máquina y ensamblador</summary>
+      <div>
+        <h4>Definición técnica</h4>
+        <p>Los <strong>lenguajes de bajo nivel</strong> mantienen una relación cercana con el funcionamiento interno del hardware y ofrecen control directo sobre recursos del procesador y la memoria.</p>
+        <h4>Lenguaje máquina</h4>
+        <p>Es el lenguaje que ejecuta directamente el procesador. Sus instrucciones son patrones de bits (ceros y unos).</p>
+        <pre><code>10110000 01100001</code></pre>
+        <h4>Lenguaje ensamblador</h4>
+        <p>Utiliza instrucciones simbólicas llamadas <strong>mnemónicos</strong> para representar operaciones de máquina.</p>
+        <pre><code>MOV AX, 10
+ADD AX, 5</code></pre>
+        <h4>Aplicaciones</h4>
+        <ul style="margin-left:1.25rem; color:var(--text-muted);">
+          <li>Sistemas operativos</li>
+          <li>Controladores de dispositivos</li>
+          <li>Microcontroladores</li>
+          <li>Sistemas embebidos</li>
+          <li>Electrónica y arquitectura de computadores</li>
+        </ul>
+        <div class="micro idea">
+          <strong>IDEA CLAVE</strong>
+          Los lenguajes de bajo nivel permiten comprender mejor la relación entre el software y el hardware.
+        </div>
+        <div class="micro mentalidad">
+          <strong>MENTALIDAD DE PROGRAMADOR</strong>
+          Trabajar con bajo nivel exige paciencia y precisión. Cada bit cuenta. Esa disciplina fortalece tu capacidad de atención al detalle.
+        </div>
+      </div>
+    </details>
+
+    <!-- CAPÍTULO 4 -->
+    <details>
+      <summary>4. Lenguajes de alto nivel: abstracción, legibilidad y aplicaciones</summary>
+      <div>
+        <h4>Definición técnica</h4>
+        <p>Los <strong>lenguajes de alto nivel</strong> permiten desarrollar programas con instrucciones cercanas al lenguaje humano. Su característica principal es la <strong>abstracción</strong>: ocultan detalles internos del hardware.</p>
+        <h4>Características</h4>
+        <ul style="margin-left:1.25rem; color:var(--text-muted);">
+          <li>Sintaxis más comprensible</li>
+          <li>Mayor facilidad de aprendizaje</li>
+          <li>Abstracción de detalles del hardware</li>
+          <li>Disponibilidad de bibliotecas</li>
+          <li>Facilidad para organizar programas</li>
+          <li>Portabilidad, dependiendo del lenguaje y su entorno</li>
+        </ul>
+        <h4>Ejemplos</h4>
+        <p>Python, Java, C++, C#, JavaScript, PHP, Kotlin, Swift.</p>
+        <h4>Aplicaciones</h4>
+        <p>Aplicaciones de escritorio, sistemas empresariales, páginas web, aplicaciones móviles, videojuegos, sistemas científicos, inteligencia artificial.</p>
+        <pre><code># Python: calcular el total de una venta
+precio = 2.50
+cantidad = 4
+total = precio * cantidad
+print("Total:", total)</code></pre>
+        <div class="micro idea">
+          <strong>IDEA CLAVE</strong>
+          Los lenguajes de alto nivel facilitan la creación de programas complejos mediante instrucciones más legibles y estructuras de mayor abstracción.
+        </div>
+        <div class="micro vida">
+          <strong>EN LA VIDA REAL</strong>
+          Cuando usas una aplicación del banco en tu celular, alguien escribió código en un lenguaje de alto nivel para que puedas transferir dinero con pocos toques.
+        </div>
+      </div>
+    </details>
+
+    <!-- CAPÍTULO 5 -->
+    <details>
+      <summary>5. Compiladores e intérpretes: traducción y ejecución de programas</summary>
+      <div>
+        <h4>Definición técnica</h4>
+        <p>Los computadores ejecutan instrucciones según su arquitectura. Los programas escritos en lenguajes de programación necesitan ser procesados antes o durante su ejecución.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Herramienta</th><th>¿Qué hace?</th><th>Ejemplos de lenguajes</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Compilador</strong></td><td>Traduce el código fuente a otra representación (código máquina, objeto o intermedio). Puede generar ejecutables.</td><td>C, C++</td></tr>
+              <tr><td><strong>Intérprete</strong></td><td>Procesa y ejecuta instrucciones durante la ejecución, mediante un entorno específico.</td><td>Diferentes entornos de ejecución</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>Mecanismos combinados</h4>
+        <ul style="margin-left:1.25rem; color:var(--text-muted);">
+          <li><strong>Java:</strong> compilación a bytecode y ejecución mediante la JVM.</li>
+          <li><strong>Python (CPython):</strong> transforma el código fuente en bytecode que ejecuta una máquina virtual.</li>
+          <li><strong>JavaScript:</strong> motores que combinan interpretación y compilación JIT.</li>
+        </ul>
+        <div class="micro idea">
+          <strong>IDEA CLAVE</strong>
+          Compiladores e intérpretes permiten procesar las instrucciones escritas por los programadores para que puedan ejecutarse en un entorno informático.
+        </div>
+        <div class="micro piensa">
+          <strong>PIENSA UN MOMENTO</strong>
+          ¿Qué ventaja tiene un intérprete frente a un compilador? ¿Y qué desventaja? Piensa en la velocidad y en la facilidad de probar cambios.
+        </div>
+      </div>
+    </details>
+
+    <!-- CAPÍTULO 6 -->
+    <details>
+      <summary>6. Tipos y paradigmas de programación</summary>
+      <div>
+        <h4>Definición técnica</h4>
+        <p>Un <strong>paradigma de programación</strong> es un enfoque o modelo que orienta la forma de organizar y construir un programa.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Paradigma o enfoque</th><th>Característica principal</th></tr></thead>
+            <tbody>
+              <tr><td>Secuencial</td><td>Ejecuta instrucciones en un orden determinado.</td></tr>
+              <tr><td>Estructurado</td><td>Organiza el programa mediante secuencias, decisiones y repeticiones.</td></tr>
+              <tr><td>Modular</td><td>Divide el programa en módulos independientes y organizados.</td></tr>
+              <tr><td>Procedimental</td><td>Organiza las operaciones mediante procedimientos y funciones.</td></tr>
+              <tr><td>Orientado a objetos</td><td>Organiza el software mediante clases y objetos.</td></tr>
+              <tr><td>Funcional</td><td>Utiliza funciones como elemento central de la solución.</td></tr>
+              <tr><td>Lógico</td><td>Representa problemas mediante hechos, reglas y relaciones.</td></tr>
+              <tr><td>Orientado a eventos</td><td>Ejecuta acciones como respuesta a eventos.</td></tr>
+              <tr><td>Concurrente</td><td>Permite gestionar varias tareas que progresan durante periodos coincidentes.</td></tr>
+              <tr><td>Paralelo</td><td>Ejecuta operaciones simultáneamente mediante diferentes recursos de procesamiento.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>También existen los <strong>lenguajes visuales</strong>, que permiten construir programas mediante bloques gráficos y representaciones visuales.</p>
+        <p><strong>Python</strong> es un lenguaje multiparadigma porque permite combinar diferentes enfoques.</p>
+        <div class="micro idea">
+          <strong>IDEA CLAVE</strong>
+          Los paradigmas proporcionan diferentes formas de organizar el pensamiento y construir soluciones informáticas.
+        </div>
+        <div class="micro conexion">
+          <strong>CONEXIÓN DIGITAL</strong>
+          Scratch es un ejemplo de lenguaje visual: arrastras bloques para crear programas, como si armaras un rompecabezas.
+        </div>
+      </div>
+    </details>
+
+    <!-- CAPÍTULO 7 -->
+    <details>
+      <summary>7. Lenguajes y aplicaciones: los diez lenguajes más utilizados</summary>
+      <div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lenguaje</th><th>Características y aplicaciones principales</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Python</strong></td><td>Propósito general: educación, automatización, ciencia de datos e inteligencia artificial.</td></tr>
+              <tr><td><strong>Java</strong></td><td>Aplicaciones empresariales, servidores y desarrollo multiplataforma.</td></tr>
+              <tr><td><strong>C</strong></td><td>Sistemas operativos, controladores y sistemas embebidos.</td></tr>
+              <tr><td><strong>C++</strong></td><td>Alto rendimiento: videojuegos, simulaciones y aplicaciones complejas.</td></tr>
+              <tr><td><strong>C#</strong></td><td>Integrado con .NET: aplicaciones empresariales, web y videojuegos.</td></tr>
+              <tr><td><strong>JavaScript</strong></td><td>Fundamental para aplicaciones web interactivas.</td></tr>
+              <tr><td><strong>PHP</strong></td><td>Aplicaciones web del lado del servidor.</td></tr>
+              <tr><td><strong>Kotlin</strong></td><td>Aplicaciones Android y proyectos multiplataforma.</td></tr>
+              <tr><td><strong>Swift</strong></td><td>Aplicaciones del ecosistema Apple.</td></tr>
+              <tr><td><strong>SQL</strong></td><td>Lenguaje declarativo especializado en consultar y administrar bases de datos relacionales.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Un mismo proyecto puede utilizar varios lenguajes. Por ejemplo, una aplicación educativa puede usar <strong>JavaScript</strong> para la interfaz, <strong>Python</strong> para procesar información y <strong>SQL</strong> para almacenar los datos.</p>
+        <div class="micro idea">
+          <strong>IDEA CLAVE</strong>
+          Cada lenguaje tiene fortalezas y campos de aplicación particulares. Su selección depende de las necesidades del proyecto.
+        </div>
+        <div class="micro vida">
+          <strong>EN LA VIDA REAL</strong>
+          Si quisieras crear una app para vender artesanías de Otavalo, podrías usar Kotlin para Android, JavaScript para la web y SQL para guardar los pedidos.
+        </div>
+      </div>
+    </details>
+
+    <!-- CAPÍTULO 8 -->
+    <details>
+      <summary>8. Comparación y selección: criterios para elegir tecnologías apropiadas</summary>
+      <div>
+        <h4>Criterios de selección</h4>
+        <ol style="margin-left:1.25rem; color:var(--text-muted);">
+          <li>Facilidad de aprendizaje</li>
+          <li>Legibilidad del código</li>
+          <li>Rendimiento</li>
+          <li>Portabilidad</li>
+          <li>Seguridad</li>
+          <li>Mantenimiento</li>
+          <li>Comunidad y documentación</li>
+          <li>Disponibilidad de bibliotecas y frameworks</li>
+          <li>Compatibilidad con las plataformas</li>
+          <li>Recursos disponibles para el desarrollo</li>
+        </ol>
+        <h4>Matriz de decisión</h4>
+        <p>Permite comparar lenguajes mediante criterios y puntuaciones ponderadas. Por ejemplo, para una aplicación educativa de escritorio se pueden evaluar Python, Java y C#, considerando facilidad de aprendizaje, herramientas gráficas, conexión con bases de datos y mantenimiento.</p>
+        <div class="micro idea">
+          <strong>IDEA CLAVE</strong>
+          La mejor elección tecnológica es aquella que responde adecuadamente a los requisitos del proyecto y permite construir una solución funcional, segura y sostenible.
+        </div>
+        <div class="micro ojo">
+          <strong>OJO CON ESTO</strong>
+          No existe "el mejor lenguaje". Decir "Python es mejor que Java" sin contexto es como decir "la sierra es mejor que el martillo": depende de lo que quieras construir.
+        </div>
+      </div>
+    </details>
+
+    <!-- CAPÍTULO 9 -->
+    <details>
+      <summary>9. Integración: proceso general de desarrollo de software</summary>
+      <div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Paso</th><th>Acción</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Identificación del problema: comprender la necesidad.</td></tr>
+              <tr><td>2</td><td>Diseño del algoritmo: organizar los pasos.</td></tr>
+              <tr><td>3</td><td>Selección del lenguaje: elegir las herramientas apropiadas.</td></tr>
+              <tr><td>4</td><td>Codificación: escribir las instrucciones.</td></tr>
+              <tr><td>5</td><td>Traducción y ejecución: procesar las instrucciones.</td></tr>
+              <tr><td>6</td><td>Pruebas y depuración: verificar y corregir.</td></tr>
+              <tr><td>7</td><td>Solución informática: obtener un programa que responda a las necesidades.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="micro mentalidad">
+          <strong>MENTALIDAD DE PROGRAMADOR</strong>
+          Cada error es una oportunidad para entender mejor el problema. La depuración no es un castigo: es una conversación con tu código.
+        </div>
+      </div>
+    </details>
+
+    <!-- CAPÍTULO 10 -->
+    <details>
+      <summary>10. Competencias desarrolladas y reflexión final</summary>
+      <div>
+        <h4>Al finalizar esta unidad, estarás en capacidad de:</h4>
+        <ul style="margin-left:1.25rem; color:var(--text-muted);">
+          <li>Comprender los fundamentos de la programación.</li>
+          <li>Reconocer la importancia de los algoritmos.</li>
+          <li>Identificar las características de los lenguajes de programación.</li>
+          <li>Diferenciar lenguajes de bajo y alto nivel.</li>
+          <li>Comprender los mecanismos básicos de traducción y ejecución.</li>
+          <li>Reconocer diferentes paradigmas de programación.</li>
+          <li>Identificar lenguajes y sus campos de aplicación.</li>
+          <li>Comparar herramientas tecnológicas.</li>
+          <li>Seleccionar lenguajes según las necesidades de un proyecto.</li>
+          <li>Utilizar el pensamiento lógico y computacional para analizar problemas.</li>
+        </ul>
+        <h4>Reflexión final</h4>
+        <p>La programación es mucho más que escribir instrucciones. Es una disciplina que desarrolla la capacidad de analizar problemas, organizar ideas, construir algoritmos y proponer soluciones. Aprender un lenguaje no significa únicamente memorizar su sintaxis: es necesario comprender la lógica detrás de cada instrucción, identificar errores, experimentar y desarrollar soluciones propias.</p>
+        <p>La inteligencia artificial puede ser una herramienta complementaria para investigar, generar ejemplos y reforzar el aprendizaje, pero debe utilizarse como apoyo, manteniendo el razonamiento, la creatividad y la autonomía.</p>
+        <p><strong>La competencia más importante de un programador no es conocer un único lenguaje, sino desarrollar la capacidad de aprender, analizar y utilizar la tecnología para resolver problemas.</strong></p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<!-- ===== 7. LABORATORIO PRÁCTICO ===== -->
+<section id="laboratorio">
+  <div class="container">
+    <span class="section-label">Misión 05 · Construye</span>
+    <h2>Laboratorio práctico: simula un compilador y un intérprete</h2>
+    <p>En este laboratorio experimentarás cómo se traducen las instrucciones y cómo se ejecutan. Modifica el código y observa los resultados.</p>
+
+    <div class="lab">
+      <div class="lab-header">🧪 Laboratorio 1 · Tu primer algoritmo en pseudocódigo</div>
+      <div class="lab-body">
+        <p><strong>Propósito:</strong> Observa cómo un algoritmo escrito en pseudocódigo se convierte en instrucciones ejecutables.</p>
+        <p><strong>Instrucciones:</strong> Cambia los valores de <code>precio</code> y <code>cantidad</code>. Luego pulsa "Ejecutar".</p>
+        <label for="labCode" class="sr-only">Código del algoritmo</label>
+        <textarea id="labCode" class="lab-editor" spellcheck="false">precio = 2.50
+cantidad = 4
+total = precio * cantidad
+mostrar("El total es: " + total)</textarea>
+        <div class="lab-controls">
+          <button class="btn btn-primary" id="runLab">▶ Ejecutar</button>
+          <button class="btn btn-secondary" id="resetLab">↺ Reiniciar</button>
+        </div>
+        <div class="lab-output" id="labOutput" aria-live="polite">La salida aparecerá aquí...</div>
+        <p class="mt-2" style="font-size:0.9rem;"><strong>Preguntas de análisis:</strong> ¿Qué pasa si cambias el orden de las instrucciones? ¿Qué ocurre si escribes <code>total = precio + cantidad</code> en lugar de multiplicar?</p>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="lab-header">🧪 Laboratorio 2 · Simulador de matriz de decisión</div>
+      <div class="lab-body">
+        <p><strong>Propósito:</strong> Compara tres lenguajes según criterios ponderados y descubre cuál conviene para un proyecto educativo de escritorio.</p>
+        <p><strong>Instrucciones:</strong> Ajusta los pesos (0 a 5) y observa cómo cambia la puntuación final.</p>
+        <div style="display:grid; gap:0.75rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin:1rem 0;">
+          <label>Facilidad de aprendizaje <input type="range" id="wLearn" min="0" max="5" value="4" style="width:100%"> <span id="wLearnVal">4</span></label>
+          <label>Rendimiento <input type="range" id="wPerf" min="0" max="5" value="3" style="width:100%"> <span id="wPerfVal">3</span></label>
+          <label>Mantenimiento <input type="range" id="wMaint" min="0" max="5" value="4" style="width:100%"> <span id="wMaintVal">4</span></label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lenguaje</th><th>Aprendizaje</th><th>Rendimiento</th><th>Mantenimiento</th><th>Puntuación</th></tr></thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:0.9rem;"><strong>Análisis:</strong> ¿Qué lenguaje gana con los pesos actuales? ¿Qué pasa si le das más importancia al rendimiento? ¿Coincide con tu intuición inicial?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 8. DESAFÍO INTEGRADOR ===== -->
+<section id="desafio">
+  <div class="container">
+    <span class="section-label">Misión 06 · Demuestra</span>
+    <h2>Desafío integrador: "La tienda de Mateo"</h2>
+    <div class="card">
+      <h3>Problema</h3>
+      <p>Mateo quiere ayudar a su tía a digitalizar el control de ventas de su tienda. Necesita una solución informática que registre ventas y calcule totales. Antes de escribir una sola línea de código, debe tomar decisiones técnicas fundamentadas.</p>
+
+      <h3>Objetivo</h3>
+      <p>Diseñar una propuesta técnica que incluya el algoritmo, la selección del lenguaje y la justificación de la elección, aplicando los conocimientos de la unidad.</p>
+
+      <h3>Producto esperado</h3>
+      <p>Un documento (puede ser en formato digital o escrito) que contenga:</p>
+      <ol style="margin-left:1.25rem; color:var(--text-muted);">
+        <li>Análisis del problema (datos de entrada, procesos, resultados esperados).</li>
+        <li>Algoritmo en pseudocódigo o diagrama de flujo.</li>
+        <li>Matriz de decisión con al menos 3 lenguajes evaluados y 5 criterios ponderados.</li>
+        <li>Justificación de la selección del lenguaje (mínimo 150 palabras).</li>
+        <li>Reflexión sobre el uso responsable de la IA en el proceso.</li>
+      </ol>
+
+      <h3>Requisitos técnicos</h3>
+      <ul style="margin-left:1.25rem; color:var(--text-muted);">
+        <li>El algoritmo debe incluir al menos una secuencia, una decisión y una repetición.</li>
+        <li>La matriz debe mostrar puntuaciones y pesos claramente.</li>
+        <li>La justificación debe citar al menos dos criterios de selección del capítulo 8.</li>
+      </ul>
+
+      <h3>Criterios de evaluación</h3>
+      <p>Se evaluará con la rúbrica que aparece más adelante. Presta especial atención a la claridad del algoritmo, la coherencia de la matriz y la solidez de la justificación.</p>
+
+      <h3>Preguntas de reflexión</h3>
+      <ul style="margin-left:1.25rem; color:var(--text-muted);">
+        <li>¿Qué fue lo más difícil de tu proceso de diseño?</li>
+        <li>¿Cambiarías tu elección de lenguaje si el proyecto creciera? ¿Por qué?</li>
+        <li>¿Cómo usaste la IA y qué verificaste por tu cuenta?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 9. EVALUACIÓN LÚDICA FINAL ===== -->
+<section id="evaluacion">
+  <div class="container">
+    <span class="section-label">Misión 06 · Demuestra</span>
+    <h2>Evaluación lúdica final</h2>
+    <p>Demuestra lo que aprendiste con este desafío de 5 preguntas. Cada respuesta correcta suma 20 puntos. ¡Tú puedes!</p>
+    <div class="quiz-box" id="finalQuiz">
+      <div class="quiz-progress"><div class="quiz-progress-fill" id="finalProgress" style="width: 0%"></div></div>
+      <div id="finalContent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 10. RÚBRICA ===== -->
+<section id="rubrica">
+  <div class="container">
+    <span class="section-label">Misión 06 · Demuestra</span>
+    <h2>Rúbrica de evaluación por competencias</h2>
+    <div class="table-wrap">
+      <table class="rubric-table">
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            <th>Excelente (4)</th>
+            <th>Satisfactorio (3)</th>
+            <th>En proceso (2)</th>
+            <th>Inicial (1)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Comprensión conceptual (20%)</td>
+            <td class="level-excelente">Explica con precisión los conceptos de algoritmo, lenguaje, compilador e intérprete y los relaciona entre sí.</td>
+            <td class="level-satisfactorio">Explica los conceptos principales con algunos vacíos menores.</td>
+            <td class="level-proceso">Identifica los conceptos pero no los relaciona correctamente.</td>
+            <td class="level-inicial">Confunde los conceptos básicos.</td>
+          </tr>
+          <tr>
+            <td>Aplicación técnica (30%)</td>
+            <td class="level-excelente">El algoritmo es completo, ordenado, usa secuencia, decisión y repetición; la matriz está bien construida.</td>
+            <td class="level-satisfactorio">El algoritmo y la matriz son correctos pero con detalles por mejorar.</td>
+            <td class="level-proceso">El algoritmo o la matriz presentan errores que afectan la solución.</td>
+            <td class="level-inicial">No presenta algoritmo ni matriz funcional.</td>
+          </tr>
+          <tr>
+            <td>Resolución de problemas (20%)</td>
+            <td class="level-excelente">Justifica la elección del lenguaje con criterios sólidos y considera alternativas.</td>
+            <td class="level-satisfactorio">Justifica la elección con criterios adecuados pero poco profundos.</td>
+            <td class="level-proceso">La justificación es superficial o no se relaciona con la matriz.</td>
+            <td class="level-inicial">No justifica la elección.</td>
+          </tr>
+          <tr>
+            <td>Creatividad e innovación (15%)</td>
+            <td class="level-excelente">Propone mejoras originales al proyecto o al algoritmo.</td>
+            <td class="level-satisfactorio">Incorpora alguna idea propia al desarrollo.</td>
+            <td class="level-proceso">Se limita a lo mínimo solicitado.</td>
+            <td class="level-inicial">No aporta elementos propios.</td>
+          </tr>
+          <tr>
+            <td>Responsabilidad y presentación (15%)</td>
+            <td class="level-excelente">Entrega puntual, ordenada, con reflexión honesta sobre el uso de la IA.</td>
+            <td class="level-satisfactorio">Entrega completa y ordenada, con reflexión básica.</td>
+            <td class="level-proceso">Entrega incompleta o poco ordenada.</td>
+            <td class="level-inicial">No entrega o entrega sin reflexión.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 11. CIERRE PEDAGÓGICO ===== -->
+<section id="cierre">
+  <div class="container">
+    <span class="section-label">Cierre</span>
+    <h2>¿Qué te llevas de este viaje?</h2>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">💡</span>
+        <h4>Síntesis conceptual</h4>
+        <p>Un algoritmo es una receta. Un lenguaje es el idioma. Un compilador o intérprete es el traductor. Un paradigma es el estilo de cocina. Y elegir bien depende del plato que quieras preparar.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🔧</span>
+        <h4>Habilidades desarrolladas</h4>
+        <p>Analizar problemas, diseñar algoritmos, comparar tecnologías con criterios ponderados, justificar decisiones técnicas y reflexionar sobre tu propio aprendizaje.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🚀</span>
+        <h4>Aplicación práctica</h4>
+        <p>Puedes aplicar esto a cualquier proyecto: desde una app para tu barrio hasta un sistema para tu colegio. La clave está en pensar antes de codificar.</p>
+      </div>
+    </div>
+    <div class="micro mentalidad mt-3">
+      <strong>MENTALIDAD DE PROGRAMADOR</strong>
+      No se trata de memorizar sintaxis, sino de aprender a aprender. La tecnología cambia; tu capacidad de analizar y resolver problemas permanece.
+    </div>
+
+    <!-- DIARIO DE APRENDIZAJE -->
+    <div class="card diary mt-3">
+      <h3>📓 Diario de aprendizaje (opcional)</h3>
+      <p>Escribe tus reflexiones. No se guardan en ningún servidor; solo viven en tu pantalla.</p>
+      <label for="diary1">¿Qué aprendí?</label>
+      <textarea id="diary1" placeholder="Escribe aquí..."></textarea>
+      <label for="diary2" class="mt-2">¿Qué fue lo más difícil y cómo lo superé?</label>
+      <textarea id="diary2" placeholder="Escribe aquí..."></textarea>
+      <label for="diary3" class="mt-2">¿Cómo aplicaría esto a un problema de mi comunidad?</label>
+      <textarea id="diary3" placeholder="Escribe aquí..."></textarea>
+    </div>
+
+    <p class="text-center mt-4" style="font-size:1.1rem;"><strong>Bucle creativo. Aprender. Experimentar. Reflexionar. Crear.</strong></p>
+  </div>
+</section>
+
+<!-- ===== 12. PANEL DOCENTE ===== -->
+<section id="docente">
+  <div class="container">
+    <span class="section-label">Para el docente</span>
+    <h2>Panel de apoyo docente</h2>
+    <details>
+      <summary>🧑‍🏫 Orientaciones metodológicas</summary>
+      <div>
+        <p><strong>Propósito:</strong> Desarrollar el pensamiento computacional a partir del análisis de problemas, el diseño de algoritmos y la selección fundamentada de tecnologías.</p>
+        <p><strong>Recomendaciones:</strong> Promueva el diálogo sobre la historia de Mateo. Use el laboratorio como espacio de exploración sin miedo al error. Destaque que la matriz de decisión es una herramienta para pensar, no una fórmula mágica.</p>
+        <p><strong>Estrategias de acompañamiento:</strong> Circule entre los grupos, formule preguntas abiertas ("¿por qué eligieron ese lenguaje?", "¿qué pasaría si...?"). Valore el proceso tanto como el producto.</p>
+      </div>
+    </details>
+    <details>
+      <summary>🗓️ Planificación</summary>
+      <div>
+        <p><strong>Secuencia sugerida (4 sesiones):</strong></p>
+        <ol>
+          <li>Sesión 1: Activación, diagnóstico y capítulos 1-3.</li>
+          <li>Sesión 2: Capítulos 4-6 y laboratorio 1.</li>
+          <li>Sesión 3: Capítulos 7-9, laboratorio 2 y desafío integrador.</li>
+          <li>Sesión 4: Evaluación final, rúbrica y cierre.</li>
+        </ol>
+        <p><strong>Recursos:</strong> Proyector, computadoras o celulares con internet, cuaderno de apuntes.</p>
+      </div>
+    </details>
+    <details>
+      <summary>📊 Evaluación</summary>
+      <div>
+        <p><strong>Evidencias:</strong> participación en el laboratorio, documento del desafío integrador, resultados de la evaluación final y reflexiones del diario.</p>
+        <p><strong>Indicadores:</strong> Aplica los criterios de la rúbrica. La evaluación final es formativa y lúdica; no debe usarse como única fuente de calificación.</p>
+      </div>
+    </details>
+    <details>
+      <summary>♿ Adaptaciones</summary>
+      <div>
+        <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong> Ofrezca el algoritmo ya iniciado para que completen los pasos faltantes. Permita trabajar en parejas. Use los acordeones como guía de lectura.</p>
+        <p><strong>Para contextos con conectividad limitada:</strong> La página es autocontenida y no requiere internet después de cargarse. Puede guardarse y abrirse sin conexión. El laboratorio 2 funciona sin red.</p>
+      </div>
+    </details>
+    <details>
+      <summary>🔗 Extensiones y conexiones futuras</summary>
+      <div>
+        <p>Esta unidad prepara el terreno para el estudio práctico de Python (entorno, variables, tipos de datos, estructuras de control). Se recomienda continuar con ejercicios de pseudocódigo y luego transcribirlos a Python.</p>
+        <p><strong>Conexiones interdisciplinarias:</strong> Matemáticas (álgebra en algoritmos), Lengua (redacción de instrucciones claras), Ciencias Sociales (impacto de la tecnología en la comunidad).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="site-footer">
+  <div class="container">
+    <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+    <p>Diseñado por: Edwin Méndez J.</p>
+  </div>
+</footer>
+
+<script>
+/* ===== NAVEGACIÓN MÓVIL ===== */
+const navToggle = document.getElementById('navToggle');
+const navMenu = document.getElementById('nav-menu');
+navToggle.addEventListener('click', () => {
+  const open = navMenu.classList.toggle('open');
+  navToggle.setAttribute('aria-expanded', open);
+});
+navMenu.addEventListener('click', (e) => {
+  if (e.target.tagName === 'A' && window.innerWidth <= 768) {
+    navMenu.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }
+});
+
+/* ===== DIAGNÓSTICO INICIAL ===== */
+const diagQuestions = [
+  {
+    q: "¿Qué es un algoritmo?",
+    options: [
+      "Un lenguaje de programación de alto nivel.",
+      "Una secuencia ordenada de pasos para resolver un problema.",
+      "Un programa que traduce código.",
+      "Un tipo de computadora."
+    ],
+    correct: 1,
+    feedbackOk: "¡Exacto! Un algoritmo es una secuencia finita, ordenada y precisa de pasos.",
+    feedbackFail: "Un algoritmo es una secuencia ordenada de pasos. El lenguaje es otra cosa."
+  },
+  {
+    q: "¿Cuál de estos es un lenguaje de bajo nivel?",
+    options: [
+      "Python",
+      "JavaScript",
+      "Lenguaje ensamblador",
+      "SQL"
+    ],
+    correct: 2,
+    feedbackOk: "Correcto. El ensamblador usa mnemónicos cercanos a la máquina.",
+    feedbackFail: "El ensamblador es de bajo nivel. Python, JavaScript y SQL son de alto nivel o declarativos."
+  },
+  {
+    q: "¿Qué hace un compilador?",
+    options: [
+      "Ejecuta las instrucciones línea por línea.",
+      "Traduce el código fuente a otra representación, como código máquina o intermedio.",
+      "Diseña algoritmos automáticamente.",
+      "Administra bases de datos."
+    ],
+    correct: 1,
+    feedbackOk: "Así es. El compilador traduce el código a otra representación.",
+    feedbackFail: "El compilador traduce el código; no lo ejecuta línea por línea (eso lo hace un intérprete)."
+  },
+  {
+    q: "¿Qué paradigma organiza el software mediante clases y objetos?",
+    options: [
+      "Estructurado",
+      "Funcional",
+      "Orientado a objetos",
+      "Lógico"
+    ],
+    correct: 2,
+    feedbackOk: "¡Bien! La programación orientada a objetos se basa en clases y objetos.",
+    feedbackFail: "El paradigma orientado a objetos es el que usa clases y objetos."
+  }
+];
+
+let diagIndex = 0;
+let diagScore = 0;
+const diagContent = document.getElementById('diagContent');
+const diagProgress = document.getElementById('diagProgress');
+
+function renderDiag() {
+  if (diagIndex >= diagQuestions.length) {
+    diagContent.innerHTML = `
+      <h3>Resultado del diagnóstico</h3>
+      <p>Respondiste correctamente <strong>${diagScore} de ${diagQuestions.length}</strong> preguntas.</p>
+      <p>${diagScore >= 3 ? '¡Tienes una buena base! Ahora profundizaremos y conectaremos los conceptos.' : 'No te preocupes: este taller está diseñado para construir el conocimiento paso a paso. ¡Vamos con todo!'}</p>
+      <button class="btn btn-primary" onclick="resetDiag()">↺ Volver a intentar</button>
+    `;
+    diagProgress.style.width = '100%';
+    return;
+  }
+  const q = diagQuestions[diagIndex];
+  diagProgress.style.width = `${(diagIndex / diagQuestions.length) * 100}%`;
+  diagContent.innerHTML = `
+    <div class="quiz-question">${diagIndex + 1}. ${q.q}</div>
+    <div class="quiz-options">
+      ${q.options.map((opt, i) => `<button class="quiz-option" data-i="${i}">${opt}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="diagFeedback"></div>
+  `;
+  diagContent.querySelectorAll('.quiz-option').forEach(btn => {
+    btn.addEventListener('click', () => handleDiag(parseInt(btn.dataset.i)));
+  });
+}
+
+function handleDiag(i) {
+  const q = diagQuestions[diagIndex];
+  const buttons = diagContent.querySelectorAll('.quiz-option');
+  buttons.forEach(b => b.disabled = true);
+  buttons[i].classList.add(i === q.correct ? 'correct' : 'incorrect');
+  if (i === q.correct) diagScore++;
+  const fb = document.getElementById('diagFeedback');
+  fb.className = 'quiz-feedback show ' + (i === q.correct ? 'ok' : 'fail');
+  fb.textContent = i === q.correct ? q.feedbackOk : q.feedbackFail;
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'btn btn-primary mt-2';
+  nextBtn.textContent = diagIndex === diagQuestions.length - 1 ? 'Ver resultado' : 'Siguiente →';
+  nextBtn.addEventListener('click', () => { diagIndex++; renderDiag(); });
+  fb.appendChild(nextBtn);
+}
+
+function resetDiag() {
+  diagIndex = 0; diagScore = 0; renderDiag();
+}
+renderDiag();
+
+/* ===== LABORATORIO 1: EJECUTAR PSEUDOCÓDIGO ===== */
+const labCode = document.getElementById('labCode');
+const labOutput = document.getElementById('labOutput');
+const runLab = document.getElementById('runLab');
+const resetLab = document.getElementById('resetLab');
+const initialCode = labCode.value;
+
+runLab.addEventListener('click', () => {
+  const lines = labCode.value.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  let variables = {};
+  let output = '';
+  let error = null;
+
+  for (let line of lines) {
+    try {
+      if (line.startsWith('mostrar(')) {
+        const expr = line.slice(8, -1).trim();
+        const result = evaluar(expr, variables);
+        output += result + '\n';
+      } else if (line.includes('=')) {
+        const [name, expr] = line.split('=').map(s => s.trim());
+        if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) throw new Error(`Nombre de variable inválido: ${name}`);
+        variables[name] = evaluar(expr, variables);
+      } else {
+        throw new Error(`Instrucción no reconocida: ${line}`);
+      }
+    } catch (e) {
+      error = e.message;
+      break;
+    }
+  }
+
+  labOutput.textContent = error ? '⚠️ Error: ' + error : (output || 'Sin salida.');
+  labOutput.style.color = error ? 'var(--danger)' : 'var(--text)';
+});
+
+function evaluar(expr, vars) {
+  // Soporte seguro para números, variables, +, -, *, / y concatenación con cadenas entre comillas
+  // Si contiene comillas, es concatenación
+  if (expr.includes('"') || expr.includes("'")) {
+    const parts = expr.match(/(["'])(.*?)\1|[\w.+\-*/() ]+/g) || [];
+    return parts.map(p => {
+      if (/^["']/.test(p)) return p.slice(1, -1);
+      const val = evaluar(p, vars);
+      return String(val);
+    }).join('');
+  }
+  // Reemplazar variables por sus valores
+  let exprSegura = expr.replace(/[a-zA-Z_][a-zA-Z0-9_]*/g, (match) => {
+    if (match in vars) return vars[match];
+    throw new Error(`Variable no definida: ${match}`);
+  });
+  // Validar que solo queden números y operadores permitidos
+  if (!/^[\d\s+\-*/().]+$/.test(exprSegura)) {
+    throw new Error(`Expresión no válida: ${expr}`);
+  }
+  // Evaluación segura con Function (solo números y operadores)
+  try {
+    return Function('"use strict"; return (' + exprSegura + ')')();
+  } catch (e) {
+    throw new Error(`No se pudo evaluar: ${expr}`);
+  }
+}
+
+resetLab.addEventListener('click', () => {
+  labCode.value = initialCode;
+  labOutput.textContent = 'La salida aparecerá aquí...';
+  labOutput.style.color = 'var(--text)';
+});
+
+/* ===== LABORATORIO 2: MATRIZ DE DECISIÓN ===== */
+const languages = [
+  { name: 'Python', learn: 5, perf: 3, maint: 5 },
+  { name: 'Java', learn: 3, perf: 4, maint: 4 },
+  { name: 'C#', learn: 4, perf: 4, maint: 4 }
+];
+
+const wLearn = document.getElementById('wLearn');
+const wPerf = document.getElementById('wPerf');
+const wMaint = document.getElementById('wMaint');
+const wLearnVal = document.getElementById('wLearnVal');
+const wPerfVal = document.getElementById('wPerfVal');
+const wMaintVal = document.getElementById('wMaintVal');
+const matrixBody = document.getElementById('matrixBody');
+
+function updateMatrix() {
+  const wl = parseInt(wLearn.value);
+  const wp = parseInt(wPerf.value);
+  const wm = parseInt(wMaint.value);
+  wLearnVal.textContent = wl;
+  wPerfVal.textContent = wp;
+  wMaintVal.textContent = wm;
+
+  matrixBody.innerHTML = languages.map(lang => {
+    const score = (lang.learn * wl + lang.perf * wp + lang.maint * wm).toFixed(1);
+    return `<tr>
+      <td><strong>${lang.name}</strong></td>
+      <td>${lang.learn}</td>
+      <td>${lang.perf}</td>
+      <td>${lang.maint}</td>
+      <td><strong>${score}</strong></td>
+    </tr>`;
+  }).join('');
+}
+[wLearn, wPerf, wMaint].forEach(s => s.addEventListener('input', updateMatrix));
+updateMatrix();
+
+/* ===== EVALUACIÓN LÚDICA FINAL ===== */
+const finalQuestions = [
+  {
+    q: "¿Cuál es el orden correcto de las etapas para resolver un problema con programación?",
+    options: [
+      "Codificar → Analizar → Diseñar → Probar",
+      "Analizar → Diseñar algoritmo → Codificar → Probar y depurar → Documentar",
+      "Probar → Codificar → Analizar → Diseñar",
+      "Diseñar → Codificar → Analizar → Documentar"
+    ],
+    correct: 1,
+    feedbackOk: "¡Correcto! Primero se entiende el problema, luego se diseña, se codifica, se prueba y se documenta.",
+    feedbackFail: "El orden lógico es: análisis, diseño, codificación, pruebas y documentación."
+  },
+  {
+    q: "Un programa escrito en C++ se traduce a código máquina antes de ejecutarse. ¿Qué herramienta realiza principalmente esa traducción?",
+    options: [
+      "Un intérprete",
+      "Un compilador",
+      "Un editor de texto",
+      "Una base de datos"
+    ],
+    correct: 1,
+    feedbackOk: "¡Exacto! C++ utiliza compilador para traducir el código fuente.",
+    feedbackFail: "El compilador es el que traduce el código fuente a otra representación antes de la ejecución."
+  },
+  {
+    q: "¿Cuál de estos lenguajes es declarativo y especializado en bases de datos relacionales?",
+    options: [
+      "Python",
+      "JavaScript",
+      "SQL",
+      "Kotlin"
+    ],
+    correct: 2,
+    feedbackOk: "¡Muy bien! SQL es el lenguaje declarativo para bases de datos relacionales.",
+    feedbackFail: "SQL es el lenguaje especializado en consultar y administrar bases de datos relacionales."
+  },
+  {
+    q: "Si un proyecto necesita una aplicación Android moderna, ¿qué lenguaje es la opción más directa según la unidad?",
+    options: [
+      "Swift",
+      "PHP",
+      "Kotlin",
+      "C"
+    ],
+    correct: 2,
+    feedbackOk: "¡Correcto! Kotlin es el lenguaje moderno para aplicaciones Android.",
+    feedbackFail: "Kotlin es el lenguaje moderno utilizado en aplicaciones Android y proyectos multiplataforma."
+  },
+  {
+    q: "¿Qué afirmación refleja mejor el propósito de la matriz de decisión?",
+    options: [
+      "Determina el lenguaje más popular del mundo.",
+      "Compara alternativas mediante criterios ponderados para fundamentar una elección.",
+      "Mide la velocidad de internet.",
+      "Reemplaza la necesidad de escribir algoritmos."
+    ],
+    correct: 1,
+    feedbackOk: "¡Eso es! La matriz de decisión permite comparar lenguajes con criterios y puntuaciones ponderadas.",
+    feedbackFail: "La matriz de decisión es una herramienta para comparar alternativas con criterios ponderados y justificar la selección."
+  }
+];
+
+let finalIndex = 0;
+let finalScore = 0;
+const finalContent = document.getElementById('finalContent');
+const finalProgress = document.getElementById('finalProgress');
+
+function renderFinal() {
+  if (finalIndex >= finalQuestions.length) {
+    const percentage = (finalScore / finalQuestions.length) * 100;
+    let mensaje;
+    if (percentage === 100) mensaje = "¡Perfecto! Dominas los fundamentos. Estás listo para Python.";
+    else if (percentage >= 60) mensaje = "¡Muy bien! Tienes una base sólida. Repasa los conceptos donde fallaste y sigue adelante.";
+    else mensaje = "¡Buen intento! La programación se aprende paso a paso. Revisa el contenido y vuelve a intentarlo.";
+    finalContent.innerHTML = `
+      <h3>Resultado final</h3>
+      <p style="font-size:1.2rem;"><strong>Puntuación: ${finalScore} de ${finalQuestions.length} (${percentage}%)</strong></p>
+      <p>${mensaje}</p>
+      <button class="btn btn-primary" onclick="resetFinal()">↺ Reiniciar evaluación</button>
+    `;
+    finalProgress.style.width = '100%';
+    return;
+  }
+  const q = finalQuestions[finalIndex];
+  finalProgress.style.width = `${(finalIndex / finalQuestions.length) * 100}%`;
+  finalContent.innerHTML = `
+    <div class="quiz-question">Pregunta ${finalIndex + 1} de ${finalQuestions.length}: ${q.q}</div>
+    <div class="quiz-options">
+      ${q.options.map((opt, i) => `<button class="quiz-option" data-i="${i}">${opt}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="finalFeedback"></div>
+  `;
+  finalContent.querySelectorAll('.quiz-option').forEach(btn => {
+    btn.addEventListener('click', () => handleFinal(parseInt(btn.dataset.i)));
+  });
+}
+
+function handleFinal(i) {
+  const q = finalQuestions[finalIndex];
+  const buttons = finalContent.querySelectorAll('.quiz-option');
+  buttons.forEach(b => b.disabled = true);
+  buttons[i].classList.add(i === q.correct ? 'correct' : 'incorrect');
+  if (i === q.correct) finalScore++;
+  const fb = document.getElementById('finalFeedback');
+  fb.className = 'quiz-feedback show ' + (i === q.correct ? 'ok' : 'fail');
+  fb.textContent = i === q.correct ? q.feedbackOk : q.feedbackFail;
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'btn btn-primary mt-2';
+  nextBtn.textContent = finalIndex === finalQuestions.length - 1 ? 'Ver resultado' : 'Siguiente →';
+  nextBtn.addEventListener('click', () => { finalIndex++; renderFinal(); });
+  fb.appendChild(nextBtn);
+}
+
+function resetFinal() {
+  finalIndex = 0; finalScore = 0; renderFinal();
+}
+renderFinal();
+</script>
+</body>
+</html>
