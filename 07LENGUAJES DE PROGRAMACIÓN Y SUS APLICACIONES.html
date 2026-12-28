@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle creativo · Lenguajes de Programación y sus Aplicaciones</title>
+<style>
+/* ============================================================
+   BUCLE CREATIVO — Sistema de diseño (Capítulo 7)
+   ============================================================ */
+:root{
+  --bg:            #0b1020;
+  --bg-soft:       #121a2e;
+  --surface:       #16213a;
+  --surface-2:     #1d2a47;
+  --line:          #2a3a5c;
+  --text:          #e8eefc;
+  --text-dim:      #a8b6d4;
+  --accent:        #00b894;
+  --accent-2:      #ffb020;
+  --accent-3:      #ffb020;
+  --danger:        #ff5c7a;
+  --ok:            #22d3a6;
+  --radius:        16px;
+  --radius-sm:     10px;
+  --shadow:        0 10px 30px rgba(0,0,0,.35);
+  --font:          'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono:          'Consolas', 'SF Mono', 'Courier New', monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(0,184,148,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(255,176,32,.10), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent-3);outline-offset:3px;border-radius:6px}
+
+.container{width:min(1140px,92%);margin-inline:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{
+  position:absolute;left:-999px;top:0;background:var(--accent);color:#04101f;
+  padding:.7rem 1.2rem;z-index:1000;border-radius:0 0 10px 0;font-weight:700;
+}
+.skip-link:focus{left:0}
+.section{padding:clamp(3rem,7vw,5.5rem) 0;scroll-margin-top:80px}
+.section-head{margin-bottom:2rem}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin-bottom:.6rem;
+}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--accent);border-radius:2px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .6rem}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.02em}
+h3{font-size:clamp(1.2rem,2.2vw,1.5rem);color:#fff}
+h4{font-size:1.05rem;color:#7ff0d0}
+p{margin:0 0 1rem;color:var(--text-dim)}
+p strong,li strong{color:var(--text)}
+.lead{font-size:1.08rem;color:var(--text-dim)}
+.grid{display:grid;gap:1.2rem}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{
+  background:linear-gradient(160deg,var(--surface),var(--bg-soft));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:1.4rem;
+  box-shadow:var(--shadow);
+}
+.card h3{margin-bottom:.4rem}
+.card p:last-child{margin-bottom:0}
+.tag{
+  display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:.28rem .65rem;border-radius:999px;
+  background:rgba(0,184,148,.15);color:#7ff0d0;border:1px solid rgba(0,184,148,.3);
+}
+.tag.ok{background:rgba(34,211,166,.14);color:#7ff0d0;border-color:rgba(34,211,166,.3)}
+.tag.warn{background:rgba(255,176,32,.14);color:#ffd27a;border-color:rgba(255,176,32,.3)}
+.tag.danger{background:rgba(255,92,122,.14);color:#ff9db1;border-color:rgba(255,92,122,.3)}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;z-index:999;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .15s linear;
+}
+
+header.site-header{
+  position:sticky;top:0;z-index:900;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:800;letter-spacing:-.02em}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#04101f;font-weight:900;font-size:1.1rem;flex:none;
+}
+.brand small{display:block;font-weight:500;font-size:.72rem;color:var(--text-dim);letter-spacing:0}
+.nav-links{display:flex;gap:.2rem;align-items:center;flex-wrap:wrap}
+.nav-links a{
+  color:var(--text-dim);font-size:.88rem;padding:.45rem .7rem;border-radius:8px;
+  font-weight:600;
+}
+.nav-links a:hover{background:var(--surface-2);color:#fff;text-decoration:none}
+.nav-toggle{
+  display:none;background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:.5rem .7rem;font-size:1.2rem;cursor:pointer;
+}
+@media(max-width:900px){
+  .nav-toggle{display:block}
+  .nav-links{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    background:var(--bg-soft);border-bottom:1px solid var(--line);
+    flex-direction:column;align-items:stretch;padding:.6rem .8rem 1rem;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:.7rem .8rem;border-radius:8px}
+}
+
+.hero{
+  position:relative;overflow:hidden;
+  padding:clamp(4rem,10vw,7rem) 0 clamp(3rem,7vw,5rem);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    radial-gradient(700px 380px at 15% 20%, rgba(0,184,148,.28), transparent 60%),
+    radial-gradient(600px 340px at 85% 70%, rgba(255,176,32,.18), transparent 60%);
+}
+.hero-inner{display:grid;grid-template-columns:1.15fr .85fr;gap:2.5rem;align-items:center}
+@media(max-width:860px){.hero-inner{grid-template-columns:1fr}}
+.hero h1{
+  font-size:clamp(2.1rem,5.2vw,3.4rem);letter-spacing:-.03em;margin-bottom:1rem;
+}
+.hero h1 span{
+  background:linear-gradient(90deg,#7ff0d0,var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero .tagline{
+  font-size:1.05rem;color:var(--text-dim);max-width:60ch;margin-bottom:1.6rem;
+}
+.hero-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;
+  border:none;border-radius:12px;padding:.85rem 1.4rem;
+  font-weight:700;font-size:.98rem;cursor:pointer;font-family:inherit;
+  transition:transform .12s ease, box-shadow .2s ease, background .2s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),#008f72);
+  color:#fff;box-shadow:0 8px 24px rgba(0,184,148,.35);
+}
+.btn-secondary{
+  background:var(--surface-2);color:var(--text);border:1px solid var(--line);
+}
+.btn-small{padding:.55rem .95rem;font-size:.86rem;border-radius:10px}
+.hero-visual{
+  position:relative;border-radius:24px;overflow:hidden;
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  background:linear-gradient(160deg,#16213a,#0d1426);
+  padding:1.2rem;
+}
+.lang-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem}
+.lang-chip{
+  font-family:var(--mono);font-size:.78rem;padding:.3rem .6rem;border-radius:8px;
+  background:#0a1020;border:1px solid var(--line);color:#7ff0d0;
+}
+.code-window{
+  font-family:var(--mono);font-size:.82rem;line-height:1.7;
+  background:#0a1020;border:1px solid var(--line);border-radius:14px;padding:1rem;
+  color:#cfe0ff;overflow:auto;
+}
+.code-window .cmt{color:#6b7fa8}
+.code-window .kw{color:#ff9db1}
+.code-window .fn{color:#ffd27a}
+.code-window .str{color:#7ff0d0}
+.code-window .num{color:#9cc0ff}
+
+.micro{
+  border-left:4px solid var(--accent);
+  background:rgba(0,184,148,.08);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:.9rem 1.1rem;margin:1rem 0;font-size:.94rem;
+}
+.micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#7ff0d0;margin-bottom:.25rem}
+.micro.ok{border-left-color:var(--ok);background:rgba(34,211,166,.08)}
+.micro.ok strong{color:var(--ok)}
+.micro.warn{border-left-color:var(--accent-3);background:rgba(255,176,32,.08)}
+.micro.warn strong{color:var(--accent-3)}
+.micro.danger{border-left-color:var(--danger);background:rgba(255,92,122,.08)}
+.micro.danger strong{color:var(--danger)}
+
+details.accordion{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);margin-bottom:.8rem;overflow:hidden;
+}
+details.accordion summary{
+  cursor:pointer;padding:1rem 1.2rem;font-weight:700;font-size:1.02rem;
+  list-style:none;display:flex;align-items:center;gap:.7rem;
+}
+details.accordion summary::-webkit-details-marker{display:none}
+details.accordion summary::after{
+  content:"+";margin-left:auto;font-size:1.3rem;color:var(--accent);
+  font-weight:700;transition:transform .2s;
+}
+details.accordion[open] summary::after{content:"–"}
+details.accordion summary:hover{background:var(--surface-2)}
+.acc-body{padding:0 1.2rem 1.2rem;border-top:1px solid var(--line)}
+.acc-body > :first-child{margin-top:1rem}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:.75rem .9rem;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);color:#fff;font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+td{color:var(--text-dim)}
+td strong{color:var(--text)}
+
+.quiz-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem;margin-bottom:1rem}
+.q-title{font-weight:700;color:#fff;margin-bottom:.7rem}
+.options{display:grid;gap:.5rem;margin-bottom:.6rem}
+.opt{
+  display:flex;align-items:center;gap:.7rem;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:.65rem .85rem;cursor:pointer;
+  transition:border-color .15s, background .15s;font-size:.94rem;
+}
+.opt:hover{border-color:var(--accent)}
+.opt input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.opt.correct{border-color:var(--ok);background:rgba(34,211,166,.12)}
+.opt.incorrect{border-color:var(--danger);background:rgba(255,92,122,.12)}
+.feedback{font-size:.9rem;border-radius:10px;padding:.7rem .9rem;margin-top:.6rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(34,211,166,.12);border:1px solid rgba(34,211,166,.35);color:#9ff3dd}
+.feedback.bad{background:rgba(255,92,122,.12);border:1px solid rgba(255,92,122,.35);color:#ffb3c2}
+.feedback.info{background:rgba(0,184,148,.12);border:1px solid rgba(0,184,148,.35);color:#b9f5e6}
+
+.lab{
+  background:linear-gradient(160deg,#111a30,#0c1322);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem;box-shadow:var(--shadow);margin-bottom:1.4rem;
+}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media(max-width:820px){.lab-grid{grid-template-columns:1fr}}
+.lab-output{
+  background:#0a1020;border:1px solid var(--line);border-radius:12px;
+  padding:1rem;font-size:.9rem;min-height:140px;
+  color:#cfe0ff;overflow:auto;line-height:1.7;
+}
+.lab-controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+.lab label{display:block;font-size:.82rem;color:var(--text-dim);margin-bottom:.3rem;font-weight:600}
+.lab select{
+  width:100%;background:#0a1020;color:#cfe0ff;border:1px solid var(--line);
+  border-radius:10px;padding:.6rem .8rem;font-size:.92rem;
+}
+.compare-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem;
+}
+.compare-col{
+  background:#0a1020;border:1px solid var(--line);border-radius:10px;padding:.8rem;
+}
+.compare-col h5{margin:0 0 .3rem;color:#7ff0d0;font-size:.86rem;letter-spacing:.04em;text-transform:uppercase}
+.compare-col p{margin:0 0 .4rem;font-size:.86rem;color:var(--text-dim)}
+.compare-col p strong{color:#fff}
+
+.final-quiz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem}
+.quiz-progress{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:1.2rem}
+.quiz-progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s ease}
+.quiz-meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--text-dim);margin-bottom:1rem}
+.quiz-option{
+  display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:.8rem .95rem;cursor:pointer;font-family:inherit;
+  font-size:.95rem;margin-bottom:.5rem;transition:border-color .15s, background .15s;
+}
+.quiz-option:hover:not(:disabled){border-color:var(--accent)}
+.quiz-option:disabled{cursor:not-allowed;opacity:.85}
+.quiz-option.correct{border-color:var(--ok);background:rgba(34,211,166,.14)}
+.quiz-option.incorrect{border-color:var(--danger);background:rgba(255,92,122,.14)}
+.quiz-option .letter{
+  width:26px;height:26px;border-radius:8px;background:var(--bg);
+  display:grid;place-items:center;font-weight:800;font-size:.82rem;flex:none;
+}
+.quiz-result{text-align:center;padding:1rem 0}
+.quiz-result .score{
+  font-size:3rem;font-weight:900;letter-spacing:-.03em;
+  background:linear-gradient(90deg,#7ff0d0,var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+.rubric-table td:first-child{font-weight:700;color:var(--text);min-width:150px}
+
+.diary textarea{
+  width:100%;min-height:90px;background:#0a1020;color:#cfe0ff;
+  border:1px solid var(--line);border-radius:10px;padding:.8rem;font-family:inherit;
+  font-size:.94rem;resize:vertical;margin-bottom:.8rem;
+}
+.diary label{display:block;font-weight:600;color:var(--text);margin-bottom:.35rem;font-size:.94rem}
+
+.teacher-panel{
+  background:linear-gradient(160deg,#1a1430,#141a2e);
+  border:1px solid #3a2f5c;border-radius:var(--radius);padding:1.6rem;
+}
+.teacher-panel h3{color:#d6c7ff}
+
+footer{
+  border-top:1px solid var(--line);padding:2.5rem 0;margin-top:2rem;
+  background:rgba(11,16,32,.6);
+}
+.footer-inner{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;align-items:center}
+.footer-brand{font-weight:800}
+.footer-brand small{display:block;font-weight:400;color:var(--text-dim);font-size:.82rem}
+.footer-note{font-size:.85rem;color:var(--text-dim)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="container nav">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">B</div>
+      <div>
+        Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#actividades">Actividades</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- ================= PORTADA ================= -->
+<section class="hero" id="inicio">
+  <div class="container hero-inner">
+    <div>
+      <span class="eyebrow">Capítulo 7 · Bachillerato ecuatoriano</span>
+      <h1>Lenguajes de Programación y <span>sus Aplicaciones</span></h1>
+      <p class="tagline">
+        Cada lenguaje posee características particulares. Algunos facilitan la creación de
+        páginas web, otros permiten desarrollar aplicaciones móviles, videojuegos, sistemas
+        empresariales, programas científicos o sistemas que interactúan directamente con el
+        hardware. En este taller conocerás diez lenguajes y descubrirás cuál resulta más
+        apropiado según las necesidades de un proyecto.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#objetivo">Comenzar el recorrido →</a>
+        <a class="btn btn-secondary" href="#laboratorio">Ir al laboratorio</a>
+      </div>
+      <p style="margin-top:1.4rem;font-size:.85rem;color:var(--text-dim)">
+        <strong>Bucle creativo</strong> · Aprender · Experimentar · Reflexionar · Crear
+      </p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="lang-chips">
+        <span class="lang-chip">Python</span>
+        <span class="lang-chip">Java</span>
+        <span class="lang-chip">C</span>
+        <span class="lang-chip">C++</span>
+        <span class="lang-chip">C#</span>
+        <span class="lang-chip">JavaScript</span>
+        <span class="lang-chip">PHP</span>
+        <span class="lang-chip">Kotlin</span>
+        <span class="lang-chip">Swift</span>
+        <span class="lang-chip">SQL</span>
+      </div>
+      <div class="code-window">
+<span class="cmt"># Python</span>
+<span class="kw">nombre</span> = <span class="fn">input</span>(<span class="str">"Ingrese su nombre: "</span>)
+<span class="fn">print</span>(<span class="str">"Bienvenido,"</span>, nombre)
+      </div>
+      <div style="margin-top:.8rem;font-family:var(--mono);font-size:.8rem;color:#7ff0d0">
+        ▶ No existe un lenguaje mejor para todos los proyectos.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OBJETIVO ================= -->
+<section class="section" id="objetivo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Objetivo de aprendizaje</span>
+      <h2>¿Qué lograrás al finalizar este taller?</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead">
+        Identificar las características, los fundamentos y los principales campos de aplicación
+        de los lenguajes de programación Python, Java, C, C++, C#, JavaScript, PHP, Kotlin,
+        Swift y SQL, mediante el análisis de ejemplos sencillos y la comparación de sus
+        posibilidades, para reconocer qué lenguaje resulta más apropiado según las necesidades
+        de un proyecto de software, actuando con criterio técnico, curiosidad y responsabilidad.
+      </p>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:1.4rem">
+      <div class="card reveal">
+        <span class="tag">Qué</span>
+        <h4 style="margin-top:.7rem">Conceptos fundamentales</h4>
+        <p>Características de diez lenguajes, campos de aplicación, modelos de ejecución, criterios de selección e integración.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Cómo</span>
+        <h4 style="margin-top:.7rem">Análisis y comparación</h4>
+        <p>Comparando lenguajes, analizando ejemplos y relacionando cada lenguaje con su campo de aplicación.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Para qué</span>
+        <h4 style="margin-top:.7rem">Competencia para la vida</h4>
+        <p>Elegir el lenguaje adecuado según el proyecto y comprender la integración de varios lenguajes en un sistema real.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPETENCIA ================= -->
+<section class="section" id="competencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Competencia a desarrollar</span>
+      <h2>Competencia digital y pensamiento computacional</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead">
+        <strong>Analiza y compara lenguajes de programación</strong> —Python, Java, C, C++,
+        C#, JavaScript, PHP, Kotlin, Swift y SQL—, identificando sus características,
+        aplicaciones y modelos de ejecución, y aplica criterios de selección para recomendar
+        el lenguaje más apropiado según el tipo de aplicación, la complejidad, el rendimiento,
+        la facilidad de aprendizaje, la plataforma de destino, las bibliotecas y la comunidad,
+        con criterio técnico, curiosidad y responsabilidad.
+      </p>
+      <div class="grid grid-2" style="margin-top:1rem">
+        <div>
+          <h4>Conocimientos conceptuales</h4>
+          <p style="margin-bottom:0">Características de los diez lenguajes, campos de aplicación, modelos de ejecución (bytecode, JVM, JIT, compilación nativa, motor de BD), criterios de selección, integración de lenguajes.</p>
+        </div>
+        <div>
+          <h4>Habilidades técnicas</h4>
+          <p style="margin-bottom:0">Comparar lenguajes, leer ejemplos de código, reconocer aplicaciones típicas y justificar la elección de un lenguaje.</p>
+        </div>
+        <div>
+          <h4>Aplicación práctica</h4>
+          <p style="margin-bottom:0">Relacionar necesidades concretas con lenguajes recomendados y explicar por qué.</p>
+        </div>
+        <div>
+          <h4>Responsabilidad y ética digital</h4>
+          <p style="margin-bottom:0">Reconocer que la elección del lenguaje impacta en el mantenimiento, la portabilidad y la sostenibilidad de un proyecto.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVACIÓN ================= -->
+<section class="section" id="activacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Activación de conocimientos previos</span>
+      <h2>¿Por qué existen tantos lenguajes?</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <p>
+          En los capítulos anteriores estudiamos qué es un lenguaje de programación, cómo se
+          clasifican los lenguajes según su nivel de abstracción y cuáles son los principales
+          paradigmas de programación. Ahora conoceremos algunos de los lenguajes más utilizados
+          en el desarrollo de software.
+        </p>
+        <p>
+          Cada lenguaje posee características particulares. Algunos facilitan la creación de
+          páginas web, otros permiten desarrollar aplicaciones móviles, videojuegos, sistemas
+          empresariales, programas científicos o sistemas que interactúan directamente con el
+          hardware.
+        </p>
+        <p>
+          <strong>Idea fundamental:</strong> no existe un lenguaje de programación que sea el
+          mejor para todos los proyectos. La elección depende del problema que se desea resolver.
+        </p>
+      </div>
+      <div class="card reveal">
+        <h3>Pregunta detonante</h3>
+        <p>
+          Si tuvieras que desarrollar una aplicación móvil para Android, una página web
+          interactiva o un videojuego, ¿elegirías el mismo lenguaje en los tres casos? ¿Por qué?
+        </p>
+        <div class="micro">
+          <strong>PIENSA UN MOMENTO</strong>
+          Escribe en tu cuaderno tres proyectos diferentes y anota qué lenguaje usarías en cada
+          uno. Luego compara tus respuestas con las recomendaciones del capítulo.
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          JavaScript y Java son lenguajes diferentes. Sus nombres son parecidos, pero tienen
+          características, sintaxis y ecosistemas distintos.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<section class="section" id="diagnostico">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Diagnóstico inicial</span>
+      <h2>¿Cuál es tu punto de partida?</h2>
+      <p class="lead">Responde con sinceridad. Este diagnóstico no tiene calificación punitiva: su único propósito es identificar qué sabes y qué necesitas reforzar.</p>
+    </div>
+
+    <div id="diagnosticoContainer"></div>
+    <div class="card" id="diagnosticoResult" style="display:none">
+      <h3>Interpretación de tu punto de partida</h3>
+      <p id="diagnosticoText"></p>
+      <button class="btn btn-secondary btn-small" id="resetDiagnostico">Volver a intentar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTENIDO ================= -->
+<section class="section" id="contenido">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Contenido y construcción del conocimiento</span>
+      <h2>Los lenguajes y sus aplicaciones</h2>
+      <p class="lead">Recorre cada tema. Cada acordeón contiene definición, características, ejemplo de código, aplicaciones, ventajas y limitaciones. Ábrelos y explóralos a tu ritmo.</p>
+    </div>
+
+    <!-- 7.3 -->
+    <details class="accordion reveal" open>
+      <summary>1. ¿Qué es un lenguaje de programación y para qué se utiliza?</summary>
+      <div class="acc-body">
+        <p><strong>Definición:</strong> un lenguaje de programación es un sistema formal de símbolos, palabras clave, reglas y estructuras que permite expresar instrucciones para que un computador realice determinadas operaciones.</p>
+        <p>Los lenguajes de programación permiten desarrollar diferentes tipos de software.</p>
+        <h4>Principales campos de aplicación</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Campo</th><th>Descripción</th><th>Ejemplos</th></tr>
+            <tr><td><strong>Desarrollo web</strong></td><td>Creación de sitios y aplicaciones web.</td><td>JavaScript, PHP, Python</td></tr>
+            <tr><td><strong>Aplicaciones móviles</strong></td><td>Desarrollo de aplicaciones para teléfonos y tabletas.</td><td>Kotlin, Swift, Java</td></tr>
+            <tr><td><strong>Videojuegos</strong></td><td>Creación de videojuegos y simulaciones.</td><td>C++, C#, Python</td></tr>
+            <tr><td><strong>Ciencia y datos</strong></td><td>Procesamiento, análisis y representación de información.</td><td>Python, R</td></tr>
+            <tr><td><strong>Sistemas operativos</strong></td><td>Desarrollo de componentes que administran el computador.</td><td>C, C++</td></tr>
+            <tr><td><strong>Aplicaciones de escritorio</strong></td><td>Programas instalados en computadores.</td><td>Python, Java, C#</td></tr>
+            <tr><td><strong>Bases de datos</strong></td><td>Consulta y administración de información.</td><td>SQL</td></tr>
+            <tr><td><strong>Inteligencia artificial</strong></td><td>Desarrollo de modelos y sistemas inteligentes.</td><td>Python, Java, C++</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.4 Python -->
+    <details class="accordion reveal">
+      <summary>2. Python</summary>
+      <div class="acc-body">
+        <p><strong>¿Qué es?</strong> Python es un lenguaje de programación de alto nivel, de propósito general y multiparadigma. Fue creado por Guido van Rossum y se caracteriza por tener una sintaxis clara, sencilla y fácil de comprender.</p>
+        <p>Admite programación estructurada, procedimental, orientada a objetos, funcional y orientada a eventos.</p>
+        <h4>Características principales</h4>
+        <ol>
+          <li><strong>Sintaxis sencilla:</strong> utiliza instrucciones fáciles de leer.</li>
+          <li><strong>Alto nivel:</strong> oculta muchos detalles internos del hardware.</li>
+          <li><strong>Multiparadigma:</strong> permite utilizar diferentes enfoques.</li>
+          <li><strong>Multiplataforma:</strong> funciona en Windows, Linux y macOS.</li>
+          <li><strong>Bibliotecas:</strong> dispone de módulos para ampliar sus funcionalidades.</li>
+          <li><strong>Comunidad:</strong> cuenta con una amplia comunidad de desarrolladores.</li>
+          <li><strong>Versatilidad:</strong> permite desarrollar distintos tipos de aplicaciones.</li>
+        </ol>
+        <h4>Ejemplo</h4>
+        <div class="code-window">
+<span class="kw">nombre</span> = <span class="fn">input</span>(<span class="str">"Ingrese su nombre: "</span>)
+<span class="fn">print</span>(<span class="str">"Bienvenido al mundo de la programación,"</span>, nombre)
+        </div>
+        <div class="code-window" style="margin-top:.5rem">
+<span class="kw">nota1</span> = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Ingrese la primera nota: "</span>))
+<span class="kw">nota2</span> = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Ingrese la segunda nota: "</span>))
+<span class="kw">nota3</span> = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Ingrese la tercera nota: "</span>))
+<span class="kw">promedio</span> = (nota1 + nota2 + nota3) / <span class="num">3</span>
+<span class="fn">print</span>(<span class="str">"El promedio es:"</span>, promedio)
+        </div>
+        <h4>Aplicaciones</h4>
+        <ul>
+          <li><strong>Educación:</strong> enseñanza de programación y pensamiento computacional.</li>
+          <li><strong>Ciencia de datos:</strong> análisis de grandes cantidades de información.</li>
+          <li><strong>Inteligencia artificial:</strong> desarrollo de modelos de aprendizaje automático.</li>
+          <li><strong>Automatización:</strong> automatización de tareas repetitivas.</li>
+          <li><strong>Aplicaciones de escritorio:</strong> creación de programas con Tkinter o CustomTkinter.</li>
+          <li><strong>Desarrollo web:</strong> creación de servicios y aplicaciones web.</li>
+          <li><strong>Videojuegos:</strong> desarrollo de juegos mediante bibliotecas como Pygame.</li>
+          <li><strong>Bases de datos:</strong> conexión y administración de bases de datos SQLite y otros motores.</li>
+        </ul>
+        <h4>Ventajas y limitaciones</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Ventajas</h4><ul><li>Fácil de aprender.</li><li>Sintaxis legible.</li><li>Gran cantidad de bibliotecas.</li><li>Amplia comunidad.</li><li>Permite desarrollar prototipos rápidamente.</li></ul></div>
+          <div class="card"><h4>Limitaciones</h4><ul><li>Puede ser más lento que lenguajes compilados a código nativo en determinadas tareas.</li><li>El consumo de memoria puede ser elevado en algunas aplicaciones.</li><li>Algunas aplicaciones móviles requieren herramientas adicionales para su distribución.</li></ul></div>
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          En la implementación habitual CPython, el código fuente se transforma en bytecode y se
+          ejecuta mediante una máquina virtual. Por eso, describir Python simplemente como un
+          lenguaje que nunca se compila es incorrecto.
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.5 Java -->
+    <details class="accordion reveal">
+      <summary>3. Java</summary>
+      <div class="acc-body">
+        <p><strong>¿Qué es?</strong> Java es un lenguaje de programación de alto nivel, de propósito general y con un fuerte enfoque en la programación orientada a objetos. Fue desarrollado por Sun Microsystems y posteriormente pasó a formar parte de Oracle.</p>
+        <p>Una de sus características más conocidas es su capacidad para ejecutar aplicaciones en diferentes plataformas mediante la Java Virtual Machine (JVM).</p>
+        <h4>Características principales</h4>
+        <ul>
+          <li>Orientado a objetos.</li>
+          <li>Multiplataforma mediante la JVM.</li>
+          <li>Tipado estático.</li>
+          <li>Administración automática de memoria mediante el recolector de basura.</li>
+          <li>Amplio ecosistema de bibliotecas y herramientas.</li>
+          <li>Utilizado en sistemas empresariales y aplicaciones de gran escala.</li>
+        </ul>
+        <h4>Ejemplo</h4>
+        <div class="code-window">
+<span class="kw">public</span> <span class="kw">class</span> <span class="fn">Bienvenida</span> {
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">void</span> <span class="fn">main</span>(String[] args) {
+        System.out.println(<span class="str">"Bienvenido a Java"</span>);
+    }
+}
+        </div>
+        <h4>Aplicaciones</h4>
+        <ul>
+          <li><strong>Empresas:</strong> sistemas administrativos y financieros.</li>
+          <li><strong>Aplicaciones web:</strong> desarrollo de servicios y sistemas empresariales.</li>
+          <li><strong>Android:</strong> desarrollo de aplicaciones, aunque Kotlin es hoy una opción destacada.</li>
+          <li><strong>Educación:</strong> enseñanza de programación orientada a objetos.</li>
+          <li><strong>Servidores:</strong> aplicaciones que procesan solicitudes de muchos usuarios.</li>
+        </ul>
+        <h4>Ventajas y limitaciones</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Ventajas</h4><ul><li>Portabilidad mediante la JVM.</li><li>Buenas herramientas de desarrollo.</li><li>Amplio ecosistema.</li><li>Adecuado para aplicaciones empresariales.</li><li>Administración automática de memoria.</li></ul></div>
+          <div class="card"><h4>Limitaciones</h4><ul><li>Requiere aprender conceptos como clases, objetos e interfaces.</li><li>Puede necesitar más código que Python para resolver tareas sencillas.</li><li>La JVM puede consumir recursos adicionales.</li></ul></div>
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          Java normalmente se compila a bytecode, que se ejecuta en la JVM. Esta puede interpretar
+          instrucciones y aplicar compilación Just-In-Time (JIT) para optimizar su ejecución.
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.6 C -->
+    <details class="accordion reveal">
+      <summary>4. C</summary>
+      <div class="acc-body">
+        <p><strong>¿Qué es?</strong> C es un lenguaje de programación de propósito general, creado por Dennis Ritchie en los laboratorios Bell durante la década de 1970. Es ampliamente utilizado en el desarrollo de sistemas operativos, controladores, programas de bajo nivel y aplicaciones que requieren un control detallado de los recursos del computador.</p>
+        <p>Aunque C se clasifica generalmente como un lenguaje de alto nivel, permite trabajar muy cerca del hardware mediante el uso de punteros y operaciones sobre memoria.</p>
+        <h4>Características principales</h4>
+        <ul>
+          <li>Lenguaje compilado.</li>
+          <li>Tipado estático.</li>
+          <li>Programación estructurada y procedimental.</li>
+          <li>Acceso directo a determinadas operaciones de memoria.</li>
+          <li>Alto rendimiento.</li>
+          <li>Portabilidad entre diferentes plataformas, con las adaptaciones necesarias.</li>
+        </ul>
+        <h4>Ejemplo</h4>
+        <div class="code-window">
+<span class="cmt">#include &lt;stdio.h&gt;</span>
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> numero = <span class="num">10</span>;
+    <span class="fn">printf</span>(<span class="str">"El numero es: %d\n"</span>, numero);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+        </div>
+        <h4>Aplicaciones</h4>
+        <ul>
+          <li><strong>Sistemas operativos:</strong> desarrollo de componentes de Linux y otros sistemas.</li>
+          <li><strong>Sistemas embebidos:</strong> programación de microcontroladores.</li>
+          <li><strong>Controladores:</strong> comunicación con dispositivos de hardware.</li>
+          <li><strong>Electrónica:</strong> control de sensores y circuitos programables.</li>
+          <li><strong>Software de alto rendimiento:</strong> desarrollo de bibliotecas y herramientas.</li>
+        </ul>
+        <h4>Ventajas y limitaciones</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Ventajas</h4><ul><li>Alto rendimiento.</li><li>Control detallado de la memoria.</li><li>Amplia utilización en sistemas.</li><li>Permite comprender cómo funciona el hardware.</li></ul></div>
+          <div class="card"><h4>Limitaciones</h4><ul><li>Requiere mayor atención a la administración de memoria.</li><li>La sintaxis puede resultar difícil para principiantes.</li><li>Es necesario controlar cuidadosamente los límites y tipos de datos.</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.7 C++ -->
+    <details class="accordion reveal">
+      <summary>5. C++</summary>
+      <div class="acc-body">
+        <p><strong>¿Qué es?</strong> C++ es un lenguaje de programación de propósito general que amplía las capacidades del lenguaje C. Fue diseñado por Bjarne Stroustrup y permite desarrollar aplicaciones de alto rendimiento mediante diferentes paradigmas de programación.</p>
+        <p>Entre sus enfoques se encuentran la programación procedimental, orientada a objetos, genérica y funcional.</p>
+        <h4>Características principales</h4>
+        <ul>
+          <li>Alto rendimiento.</li>
+          <li>Programación orientada a objetos.</li>
+          <li>Programación genérica mediante plantillas.</li>
+          <li>Control de memoria y recursos.</li>
+          <li>Bibliotecas estándar.</li>
+          <li>Aplicaciones multiplataforma.</li>
+        </ul>
+        <h4>Ejemplo</h4>
+        <div class="code-window">
+<span class="cmt">#include &lt;iostream&gt;</span>
+<span class="kw">using</span> <span class="kw">namespace</span> std;
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> numero = <span class="num">15</span>;
+    cout &lt;&lt; <span class="str">"El numero es: "</span> &lt;&lt; numero &lt;&lt; endl;
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+        </div>
+        <h4>Aplicaciones</h4>
+        <ul>
+          <li><strong>Videojuegos:</strong> desarrollo de motores y videojuegos.</li>
+          <li><strong>Robótica:</strong> programación de sistemas robóticos.</li>
+          <li><strong>Simulación:</strong> modelado de procesos físicos y matemáticos.</li>
+          <li><strong>Sistemas:</strong> desarrollo de componentes de software.</li>
+          <li><strong>Aplicaciones profesionales:</strong> programas que necesitan alto rendimiento.</li>
+        </ul>
+        <h4>Ventajas y limitaciones</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Ventajas</h4><ul><li>Alto rendimiento.</li><li>Gran flexibilidad.</li><li>Soporta varios paradigmas.</li><li>Permite desarrollar aplicaciones complejas.</li><li>Dispone de bibliotecas especializadas.</li></ul></div>
+          <div class="card"><h4>Limitaciones</h4><ul><li>Sintaxis extensa y compleja.</li><li>Administración de recursos más exigente.</li><li>Requiere conocimientos sólidos para evitar errores de memoria.</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.8 C# -->
+    <details class="accordion reveal">
+      <summary>6. C#</summary>
+      <div class="acc-body">
+        <p><strong>¿Qué es?</strong> C# (se pronuncia C sharp) es un lenguaje de programación desarrollado por Microsoft. Está diseñado para crear aplicaciones modernas utilizando la plataforma .NET.</p>
+        <p>Es un lenguaje de alto nivel, con tipado estático y capacidades de programación orientada a objetos, funcional y asíncrona.</p>
+        <h4>Características principales</h4>
+        <ul>
+          <li>Orientado a objetos.</li>
+          <li>Tipado estático.</li>
+          <li>Administración automática de memoria.</li>
+          <li>Integración con .NET.</li>
+          <li>Herramientas modernas de desarrollo.</li>
+          <li>Soporte multiplataforma.</li>
+          <li>Programación asíncrona.</li>
+        </ul>
+        <h4>Ejemplo</h4>
+        <div class="code-window">
+<span class="kw">using</span> System;
+<span class="kw">class</span> <span class="fn">Programa</span>
+{
+    <span class="kw">static</span> <span class="kw">void</span> <span class="fn">Main</span>()
+    {
+        <span class="kw">string</span> nombre = <span class="str">"Estudiante"</span>;
+        Console.WriteLine(<span class="str">"Bienvenido "</span> + nombre);
+    }
+}
+        </div>
+        <h4>Aplicaciones</h4>
+        <ul>
+          <li><strong>Escritorio:</strong> aplicaciones para Windows y otros sistemas compatibles.</li>
+          <li><strong>Videojuegos:</strong> desarrollo con Unity.</li>
+          <li><strong>Web:</strong> aplicaciones y servicios mediante ASP.NET Core.</li>
+          <li><strong>Empresas:</strong> sistemas administrativos y comerciales.</li>
+          <li><strong>Servicios:</strong> aplicaciones conectadas a bases de datos y servicios web.</li>
+        </ul>
+        <h4>Ventajas y limitaciones</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Ventajas</h4><ul><li>Integración con .NET.</li><li>Herramientas profesionales.</li><li>Buen soporte para aplicaciones empresariales.</li><li>Adecuado para videojuegos con Unity.</li><li>Sintaxis estructurada.</li></ul></div>
+          <div class="card"><h4>Limitaciones</h4><ul><li>Algunos proyectos dependen de herramientas y componentes específicos de .NET.</li><li>La configuración inicial puede ser compleja para principiantes.</li><li>El conocimiento de sus bibliotecas y ecosistema requiere tiempo.</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.9 JavaScript -->
+    <details class="accordion reveal">
+      <summary>7. JavaScript</summary>
+      <div class="acc-body">
+        <p><strong>¿Qué es?</strong> JavaScript es un lenguaje de programación de alto nivel, dinámico y multiparadigma, utilizado principalmente para desarrollar páginas y aplicaciones web interactivas. Permite modificar el contenido de una página, responder a las acciones de los usuarios, validar formularios y comunicarse con servidores.</p>
+        <p>Aunque se utiliza principalmente en navegadores web, también puede ejecutarse fuera de ellos mediante entornos como Node.js.</p>
+        <div class="micro danger">
+          <strong>OJO CON ESTO</strong>
+          JavaScript y Java son lenguajes diferentes. Sus nombres son parecidos, pero tienen
+          características, sintaxis y ecosistemas distintos.
+        </div>
+        <h4>Características principales</h4>
+        <ul>
+          <li>Lenguaje dinámico.</li>
+          <li>Multiparadigma.</li>
+          <li>Orientado a eventos.</li>
+          <li>Utilizado en navegadores web.</li>
+          <li>Compatible con diferentes plataformas.</li>
+          <li>Permite desarrollar aplicaciones del lado del cliente y del servidor.</li>
+        </ul>
+        <h4>Ejemplo</h4>
+        <div class="code-window">
+<span class="kw">let</span> nombre = <span class="str">"María"</span>;
+console.log(<span class="str">"Bienvenida "</span> + nombre);
+        </div>
+        <div class="code-window" style="margin-top:.5rem">
+document.getElementById(<span class="str">"mensaje"</span>).textContent =
+    <span class="str">"Bienvenido al sitio web"</span>;
+        </div>
+        <h4>Aplicaciones</h4>
+        <ul>
+          <li><strong>Desarrollo web:</strong> interfaces interactivas.</li>
+          <li><strong>Servidores:</strong> servicios web mediante Node.js.</li>
+          <li><strong>Aplicaciones móviles:</strong> desarrollo con tecnologías como React Native.</li>
+          <li><strong>Aplicaciones de escritorio:</strong> aplicaciones mediante tecnologías como Electron.</li>
+          <li><strong>Videojuegos:</strong> juegos ejecutados en navegadores.</li>
+        </ul>
+        <h4>Ventajas y limitaciones</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Ventajas</h4><ul><li>Fundamental en el desarrollo web.</li><li>Se ejecuta en los principales navegadores.</li><li>Gran cantidad de bibliotecas y frameworks.</li><li>Permite desarrollar tanto frontend como backend.</li><li>Amplia comunidad.</li></ul></div>
+          <div class="card"><h4>Limitaciones</h4><ul><li>Su tipado dinámico puede facilitar determinados errores.</li><li>Los proyectos grandes requieren organización y herramientas adicionales.</li><li>El comportamiento puede variar según el entorno de ejecución.</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.10 PHP -->
+    <details class="accordion reveal">
+      <summary>8. PHP</summary>
+      <div class="acc-body">
+        <p><strong>¿Qué es?</strong> PHP es un lenguaje de programación de alto nivel utilizado principalmente para desarrollar aplicaciones web del lado del servidor. Su nombre proviene de PHP: Hypertext Preprocessor.</p>
+        <p>Permite generar contenido dinámico, procesar formularios, administrar sesiones y conectarse con bases de datos.</p>
+        <h4>Características principales</h4>
+        <ul>
+          <li>Especializado en desarrollo web.</li>
+          <li>Ejecución del lado del servidor.</li>
+          <li>Integración con HTML.</li>
+          <li>Conexión con diferentes bases de datos.</li>
+          <li>Amplio ecosistema de herramientas.</li>
+          <li>Soporte para programación procedimental y orientada a objetos.</li>
+        </ul>
+        <h4>Ejemplo</h4>
+        <div class="code-window">
+<span class="kw">&lt;?php</span>
+<span class="kw">$nombre</span> = <span class="str">"Carlos"</span>;
+<span class="kw">echo</span> <span class="str">"Bienvenido "</span> . <span class="kw">$nombre</span>;
+<span class="kw">?&gt;</span>
+        </div>
+        <h4>Aplicaciones</h4>
+        <ul>
+          <li><strong>Desarrollo web:</strong> sitios y aplicaciones dinámicas.</li>
+          <li><strong>Sistemas administrativos:</strong> aplicaciones de gestión institucional.</li>
+          <li><strong>Comercio electrónico:</strong> tiendas virtuales.</li>
+          <li><strong>Gestión de contenidos:</strong> sistemas como WordPress.</li>
+          <li><strong>Bases de datos:</strong> aplicaciones conectadas a MySQL y otros motores.</li>
+        </ul>
+        <h4>Ventajas y limitaciones</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Ventajas</h4><ul><li>Especializado en aplicaciones web.</li><li>Se integra con HTML.</li><li>Amplio ecosistema.</li><li>Permite conectarse con diferentes bases de datos.</li><li>Existen numerosos sistemas desarrollados con PHP.</li></ul></div>
+          <div class="card"><h4>Limitaciones</h4><ul><li>Está especialmente orientado al desarrollo del lado del servidor.</li><li>Los proyectos grandes requieren una arquitectura y organización adecuadas.</li><li>La calidad del software depende de las buenas prácticas utilizadas.</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.11 Kotlin -->
+    <details class="accordion reveal">
+      <summary>9. Kotlin</summary>
+      <div class="acc-body">
+        <p><strong>¿Qué es?</strong> Kotlin es un lenguaje de programación moderno desarrollado por JetBrains. Se utiliza especialmente para crear aplicaciones Android y es compatible con Java mediante la plataforma JVM.</p>
+        <p>También permite desarrollar aplicaciones para otros entornos, como JavaScript y código nativo mediante Kotlin Multiplatform y Kotlin/Native.</p>
+        <h4>Características principales</h4>
+        <ul>
+          <li>Sintaxis moderna y concisa.</li>
+          <li>Tipado estático.</li>
+          <li>Programación orientada a objetos.</li>
+          <li>Soporte para programación funcional.</li>
+          <li>Interoperabilidad con Java.</li>
+          <li>Herramientas para desarrollo Android.</li>
+          <li>Manejo de valores nulos mediante su sistema de tipos.</li>
+        </ul>
+        <h4>Ejemplo</h4>
+        <div class="code-window">
+<span class="kw">fun</span> <span class="fn">main</span>() {
+    <span class="kw">val</span> nombre = <span class="str">"Andrea"</span>
+    <span class="fn">println</span>(<span class="str">"Bienvenida $nombre"</span>)
+}
+        </div>
+        <h4>Aplicaciones</h4>
+        <ul>
+          <li><strong>Android:</strong> desarrollo de aplicaciones móviles.</li>
+          <li><strong>Multiplataforma:</strong> compartir código entre diferentes plataformas.</li>
+          <li><strong>Servidores:</strong> desarrollo de aplicaciones backend.</li>
+          <li><strong>Web:</strong> desarrollo mediante Kotlin/JS.</li>
+          <li><strong>Software empresarial:</strong> aplicaciones conectadas a servicios y bases de datos.</li>
+        </ul>
+        <h4>Ventajas y limitaciones</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Ventajas</h4><ul><li>Sintaxis clara y concisa.</li><li>Excelente integración con Java.</li><li>Herramientas modernas para Android.</li><li>Sistema de tipos que ayuda a prevenir errores relacionados con valores nulos.</li><li>Soporte multiplataforma.</li></ul></div>
+          <div class="card"><h4>Limitaciones</h4><ul><li>Su ecosistema es menos amplio que el de algunos lenguajes más antiguos.</li><li>Para desarrollar Android se necesita aprender herramientas y componentes adicionales.</li><li>Algunas características requieren conocimientos más avanzados.</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.12 Swift -->
+    <details class="accordion reveal">
+      <summary>10. Swift</summary>
+      <div class="acc-body">
+        <p><strong>¿Qué es?</strong> Swift es un lenguaje de programación desarrollado por Apple para crear aplicaciones destinadas principalmente a sus plataformas. Se utiliza para desarrollar software para iPhone, iPad, Mac, Apple Watch y Apple TV.</p>
+        <p>Es un lenguaje moderno, de alto nivel y con tipado estático.</p>
+        <h4>Características principales</h4>
+        <ul>
+          <li>Sintaxis moderna.</li>
+          <li>Tipado estático.</li>
+          <li>Administración automática de memoria mediante ARC.</li>
+          <li>Programación orientada a objetos y funcional.</li>
+          <li>Herramientas de desarrollo integradas en el ecosistema Apple.</li>
+          <li>Compilación a código nativo en sus plataformas habituales.</li>
+        </ul>
+        <h4>Ejemplo</h4>
+        <div class="code-window">
+<span class="kw">let</span> nombre = <span class="str">"Daniel"</span>
+<span class="fn">print</span>(<span class="str">"Bienvenido \(nombre)"</span>)
+        </div>
+        <h4>Aplicaciones</h4>
+        <ul>
+          <li><strong>iOS:</strong> aplicaciones para iPhone.</li>
+          <li><strong>iPadOS:</strong> aplicaciones para iPad.</li>
+          <li><strong>macOS:</strong> aplicaciones para computadores Mac.</li>
+          <li><strong>watchOS:</strong> aplicaciones para Apple Watch.</li>
+          <li><strong>tvOS:</strong> aplicaciones para Apple TV.</li>
+        </ul>
+        <h4>Ventajas y limitaciones</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Ventajas</h4><ul><li>Lenguaje moderno.</li><li>Buen rendimiento.</li><li>Integración con las herramientas de Apple.</li><li>Sintaxis clara.</li><li>Diseñado para desarrollar aplicaciones nativas.</li></ul></div>
+          <div class="card"><h4>Limitaciones</h4><ul><li>Está especialmente vinculado al ecosistema Apple.</li><li>Para publicar aplicaciones se deben conocer las herramientas y requisitos de esa plataforma.</li><li>Su utilización fuera del ecosistema Apple es menos habitual.</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.13 SQL -->
+    <details class="accordion reveal">
+      <summary>11. SQL</summary>
+      <div class="acc-body">
+        <p><strong>¿Qué es?</strong> SQL significa Structured Query Language, que en español se traduce como lenguaje de consulta estructurada. Es un lenguaje declarativo especializado que permite consultar, insertar, actualizar, eliminar y administrar información almacenada en bases de datos relacionales.</p>
+        <p>A diferencia de Python, Java o C++, SQL no es un lenguaje de propósito general. Su función principal es trabajar con información organizada en tablas relacionadas.</p>
+        <h4>Características principales</h4>
+        <ul>
+          <li>Lenguaje declarativo.</li>
+          <li>Permite consultar información.</li>
+          <li>Permite insertar, actualizar y eliminar registros.</li>
+          <li>Facilita la creación y administración de tablas.</li>
+          <li>Permite establecer relaciones entre tablas.</li>
+          <li>Incluye mecanismos para controlar permisos y transacciones.</li>
+          <li>Se utiliza con diferentes sistemas gestores de bases de datos.</li>
+        </ul>
+        <h4>Ejemplos</h4>
+        <div class="code-window">
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> estudiantes;
+
+<span class="kw">SELECT</span> nombre
+<span class="kw">FROM</span> estudiantes
+<span class="kw">WHERE</span> curso = <span class="str">'Primero'</span>;
+
+<span class="kw">INSERT INTO</span> estudiantes (codigo, nombre, curso)
+<span class="kw">VALUES</span> (<span class="num">104</span>, <span class="str">'Pedro'</span>, <span class="str">'Primero'</span>);
+
+<span class="kw">UPDATE</span> estudiantes
+<span class="kw">SET</span> curso = <span class="str">'Segundo'</span>
+<span class="kw">WHERE</span> codigo = <span class="num">104</span>;
+
+<span class="kw">DELETE FROM</span> estudiantes
+<span class="kw">WHERE</span> codigo = <span class="num">104</span>;
+        </div>
+        <h4>Aplicaciones</h4>
+        <ul>
+          <li><strong>Educación:</strong> administración de estudiantes, docentes y calificaciones.</li>
+          <li><strong>Comercio:</strong> registro de productos, clientes y ventas.</li>
+          <li><strong>Finanzas:</strong> administración de transacciones y movimientos.</li>
+          <li><strong>Salud:</strong> gestión de información administrativa y registros.</li>
+          <li><strong>Empresas:</strong> almacenamiento y consulta de información institucional.</li>
+          <li><strong>Inventarios:</strong> control de productos, existencias y movimientos.</li>
+        </ul>
+        <h4>Sistemas gestores de bases de datos</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Sistema</th><th>Característica</th></tr>
+            <tr><td><strong>SQLite</strong></td><td>Motor ligero que almacena la base de datos en un archivo.</td></tr>
+            <tr><td><strong>MySQL</strong></td><td>Sistema gestor utilizado frecuentemente en aplicaciones web.</td></tr>
+            <tr><td><strong>PostgreSQL</strong></td><td>Sistema gestor avanzado, extensible y de código abierto.</td></tr>
+            <tr><td><strong>SQL Server</strong></td><td>Sistema gestor desarrollado por Microsoft.</td></tr>
+            <tr><td><strong>Oracle Database</strong></td><td>Sistema gestor utilizado en numerosos entornos empresariales.</td></tr>
+          </table>
+        </div>
+        <p>Aunque estos sistemas utilizan SQL, pueden presentar diferencias en su sintaxis y funcionalidades. Estas variantes se conocen como <strong>dialectos SQL</strong>.</p>
+        <h4>Ventajas y limitaciones</h4>
+        <div class="grid grid-2">
+          <div class="card"><h4>Ventajas</h4><ul><li>Facilita la consulta de grandes cantidades de información.</li><li>Permite organizar datos en tablas relacionadas.</li><li>Es ampliamente utilizado.</li><li>Facilita la integridad y consistencia de los datos.</li><li>Se integra con lenguajes como Python, Java y PHP.</li></ul></div>
+          <div class="card"><h4>Limitaciones</h4><ul><li>Está especializado en bases de datos relacionales.</li><li>No sustituye a los lenguajes de propósito general.</li><li>Algunas instrucciones y funciones cambian entre sistemas gestores.</li></ul></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7.14 y 7.15 -->
+    <details class="accordion reveal">
+      <summary>12. Comparación general, entornos de ejecución y selección</summary>
+      <div class="acc-body">
+        <h4>7.14. Comparación general</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Lenguaje</th><th>Tipo de uso habitual</th><th>Aplicaciones destacadas</th></tr>
+            <tr><td><strong>Python</strong></td><td>Propósito general</td><td>Educación, automatización, ciencia de datos e IA.</td></tr>
+            <tr><td><strong>Java</strong></td><td>Propósito general</td><td>Empresas, servidores y aplicaciones multiplataforma.</td></tr>
+            <tr><td><strong>C</strong></td><td>Propósito general y sistemas</td><td>Sistemas operativos y microcontroladores.</td></tr>
+            <tr><td><strong>C++</strong></td><td>Propósito general</td><td>Videojuegos, simulación y alto rendimiento.</td></tr>
+            <tr><td><strong>C#</strong></td><td>Propósito general</td><td>Escritorio, web y videojuegos.</td></tr>
+            <tr><td><strong>JavaScript</strong></td><td>Propósito general, con énfasis web</td><td>Frontend, backend y aplicaciones web.</td></tr>
+            <tr><td><strong>PHP</strong></td><td>Desarrollo web</td><td>Servidores y sitios dinámicos.</td></tr>
+            <tr><td><strong>Kotlin</strong></td><td>Propósito general</td><td>Android, servidores y multiplataforma.</td></tr>
+            <tr><td><strong>Swift</strong></td><td>Propósito general</td><td>Aplicaciones del ecosistema Apple.</td></tr>
+            <tr><td><strong>SQL</strong></td><td>Lenguaje especializado</td><td>Consulta y administración de bases de datos.</td></tr>
+          </table>
+        </div>
+
+        <h4>7.14.1. Comparación según el entorno de ejecución</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Lenguaje</th><th>Modelo habitual de ejecución</th></tr>
+            <tr><td><strong>Python (CPython)</strong></td><td>Bytecode y máquina virtual.</td></tr>
+            <tr><td><strong>Java</strong></td><td>Bytecode y máquina virtual JVM, con optimización JIT.</td></tr>
+            <tr><td><strong>C</strong></td><td>Compilación a código nativo.</td></tr>
+            <tr><td><strong>C++</strong></td><td>Compilación a código nativo.</td></tr>
+            <tr><td><strong>C#</strong></td><td>Compilación a lenguaje intermedio .NET y ejecución en el entorno .NET.</td></tr>
+            <tr><td><strong>JavaScript</strong></td><td>Motor de ejecución con interpretación y compilación JIT.</td></tr>
+            <tr><td><strong>PHP</strong></td><td>Motor de ejecución que utiliza bytecode u opcodes.</td></tr>
+            <tr><td><strong>Kotlin</strong></td><td>Bytecode JVM, JavaScript o código nativo, según el destino.</td></tr>
+            <tr><td><strong>Swift</strong></td><td>Compilación a código nativo en sus plataformas habituales.</td></tr>
+            <tr><td><strong>SQL</strong></td><td>Procesamiento por el motor de la base de datos.</td></tr>
+          </table>
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          El modelo de ejecución no determina por sí solo el nivel de abstracción de un lenguaje.
+          Tampoco significa que todos los programas de un mismo lenguaje se ejecuten exactamente
+          de la misma manera.
+        </div>
+
+        <h4>7.15. ¿Cómo seleccionar un lenguaje de programación?</h4>
+        <ol>
+          <li><strong>Tipo de aplicación:</strong> identificar si se desarrollará una aplicación web, móvil, de escritorio, un videojuego o un sistema de bases de datos.</li>
+          <li><strong>Complejidad del proyecto:</strong> algunos lenguajes ofrecen herramientas especializadas para proyectos grandes, mientras que otros facilitan la creación rápida de prototipos.</li>
+          <li><strong>Rendimiento:</strong> si el proyecto requiere procesar grandes cantidades de datos en poco tiempo, puede ser conveniente evaluar lenguajes como C o C++.</li>
+          <li><strong>Facilidad de aprendizaje:</strong> para quienes comienzan a estudiar programación, Python puede ser una buena alternativa debido a su sintaxis clara.</li>
+          <li><strong>Plataforma de destino:</strong> identificar dónde funcionará el programa: Windows, Linux, Android, iOS, navegadores web u otros entornos.</li>
+          <li><strong>Bibliotecas y herramientas:</strong> comprobar si existen bibliotecas, frameworks y herramientas que faciliten el desarrollo.</li>
+          <li><strong>Comunidad y documentación:</strong> un lenguaje con documentación y comunidades activas facilita encontrar ejemplos y resolver problemas.</li>
+        </ol>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<!-- ================= ACTIVIDADES ================= -->
+<section class="section" id="actividades">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Actividades de aprendizaje</span>
+      <h2>Actividades prácticas y colaborativas</h2>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <span class="tag">Individual 1</span>
+        <h3 style="margin-top:.7rem">Investigación de lenguajes</h3>
+        <p>Investiga tres lenguajes de programación diferentes a Python. Para cada uno, identifica:</p>
+        <ul>
+          <li>Año de aparición.</li>
+          <li>Creador o entidad responsable.</li>
+          <li>Características principales.</li>
+          <li>Aplicaciones.</li>
+          <li>Un ejemplo de programa sencillo.</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Individual 2</span>
+        <h3 style="margin-top:.7rem">Comparación de lenguajes</h3>
+        <p>Elabora una tabla comparativa entre Python, Java, C, C++, C#, JavaScript, PHP, Kotlin, Swift y SQL. Incluye tipo de uso habitual, aplicaciones destacadas y modelo de ejecución.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag warn">Grupal 3</span>
+        <h3 style="margin-top:.7rem">Selección de lenguaje para un proyecto</h3>
+        <p>Una institución educativa necesita desarrollar tres soluciones informáticas:</p>
+        <ol>
+          <li>Un sistema para administrar las calificaciones de los estudiantes.</li>
+          <li>Una aplicación móvil para consultar información institucional.</li>
+          <li>Una página web para publicar noticias y actividades.</li>
+        </ol>
+        <p>Seleccionen un lenguaje apropiado para cada solución y justifiquen su elección.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag warn">Grupal 4</span>
+        <h3 style="margin-top:.7rem">Integración de lenguajes</h3>
+        <p>Diseñen un sistema de gestión académica que utilice varios lenguajes: uno para la interfaz, otro para el servidor y SQL para la base de datos. Expliquen qué lenguaje usarían en cada parte y por qué.</p>
+      </div>
+    </div>
+
+    <div class="micro warn reveal" style="margin-top:1.5rem">
+      <strong>RETO RÁPIDO</strong>
+      Usa el asistente de selección del laboratorio y compáralo con las decisiones de tu equipo.
+      ¿Coinciden? ¿Por qué?
+    </div>
+  </div>
+</section>
+
+<!-- ================= LABORATORIO ================= -->
+<section class="section" id="laboratorio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Laboratorio práctico</span>
+      <h2>Asistente de selección · Comparador de lenguajes</h2>
+      <p class="lead">Dos laboratorios para experimentar con los criterios de selección y la comparación de lenguajes. Basados en las tablas del capítulo. Ninguno ejecuta código: muestran información estructurada.</p>
+    </div>
+
+    <!-- LAB 1: asistente de selección -->
+    <div class="lab reveal">
+      <h3>Laboratorio 1 · Asistente de selección de lenguaje</h3>
+      <p><strong>Contextualización:</strong> la elección del lenguaje depende del problema que se desea resolver. El documento propone una tabla de ejemplos de selección.</p>
+      <p><strong>Objetivo:</strong> relacionar una necesidad concreta con el lenguaje recomendado y su justificación.</p>
+
+      <div style="margin-top:1rem">
+        <label for="needSelect">Selecciona la necesidad del proyecto</label>
+        <select id="needSelect">
+          <option value="aprender">Aprender programación desde cero</option>
+          <option value="web">Crear una aplicación web interactiva</option>
+          <option value="android">Desarrollar una aplicación Android</option>
+          <option value="iphone">Crear una aplicación para iPhone</option>
+          <option value="unity">Desarrollar un videojuego con Unity</option>
+          <option value="micro">Programar un microcontrolador</option>
+          <option value="empresarial">Desarrollar un sistema empresarial</option>
+          <option value="bd">Administrar una base de datos relacional</option>
+          <option value="backend">Crear una aplicación web del lado del servidor</option>
+        </select>
+        <div class="lab-controls">
+          <button class="btn btn-primary btn-small" id="needRun">Recomendar lenguaje</button>
+        </div>
+        <div class="lab-output" id="needOutput" style="margin-top:.8rem;min-height:140px" aria-live="polite">Selecciona una necesidad y presiona «Recomendar lenguaje».</div>
+      </div>
+
+      <div class="micro" style="margin-top:1rem">
+        <strong>PIENSA UN MOMENTO</strong>
+        No se debe interpretar la recomendación como una regla absoluta. Un mismo proyecto puede
+        combinar varios lenguajes. Por ejemplo, una aplicación web puede utilizar JavaScript
+        para la interfaz, Python para el servidor y SQL para almacenar la información.
+      </div>
+
+      <h4 style="margin-top:1.2rem">Preguntas de análisis</h4>
+      <ul>
+        <li>¿Por qué Python es recomendado para aprender programación desde cero?</li>
+        <li>¿Qué ventaja ofrece Kotlin frente a Java para Android?</li>
+        <li>¿Por qué SQL no es un lenguaje de propósito general?</li>
+      </ul>
+    </div>
+
+    <!-- LAB 2: comparador -->
+    <div class="lab reveal">
+      <h3>Laboratorio 2 · Comparador de lenguajes</h3>
+      <p><strong>Contextualización:</strong> cada lenguaje tiene características, aplicaciones y modelos de ejecución particulares.</p>
+      <p><strong>Objetivo:</strong> comparar dos lenguajes en tipo de uso, aplicaciones, modelo de ejecución, ventajas y limitaciones.</p>
+
+      <div class="lab-grid" style="margin-top:1rem">
+        <div>
+          <label for="langA">Lenguaje A</label>
+          <select id="langA">
+            <option value="python">Python</option>
+            <option value="java">Java</option>
+            <option value="c">C</option>
+            <option value="cpp">C++</option>
+            <option value="csharp">C#</option>
+            <option value="javascript">JavaScript</option>
+            <option value="php">PHP</option>
+            <option value="kotlin">Kotlin</option>
+            <option value="swift">Swift</option>
+            <option value="sql">SQL</option>
+          </select>
+        </div>
+        <div>
+          <label for="langB">Lenguaje B</label>
+          <select id="langB">
+            <option value="java" selected>Java</option>
+            <option value="python">Python</option>
+            <option value="c">C</option>
+            <option value="cpp">C++</option>
+            <option value="csharp">C#</option>
+            <option value="javascript">JavaScript</option>
+            <option value="php">PHP</option>
+            <option value="kotlin">Kotlin</option>
+            <option value="swift">Swift</option>
+            <option value="sql">SQL</option>
+          </select>
+        </div>
+      </div>
+      <div class="lab-controls">
+        <button class="btn btn-primary btn-small" id="compareRun">Comparar</button>
+      </div>
+      <div id="compareResult" class="compare-row" aria-live="polite"></div>
+
+      <h4 style="margin-top:1.2rem">Preguntas de análisis</h4>
+      <ul>
+        <li>¿Qué diferencias hay entre el modelo de ejecución de C y el de Java?</li>
+        <li>¿Por qué JavaScript tiene un modelo de ejecución con interpretación y compilación JIT?</li>
+        <li>¿Qué lenguaje elegirías para un sistema empresarial y por qué?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESAFÍO INTEGRADOR ================= -->
+<section class="section" id="desafio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Desafío integrador</span>
+      <h2>Proyecto: Guía de selección de lenguajes para tu comunidad</h2>
+    </div>
+    <div class="card reveal">
+      <div class="grid grid-2">
+        <div>
+          <h4>Nombre</h4>
+          <p><strong>“El lenguaje adecuado”</strong> — guía que recomienda lenguajes de programación para tres proyectos de tu institución o comunidad.</p>
+          <h4>Problema</h4>
+          <p>En tu institución o comunidad existen necesidades que podrían resolverse con software: un sistema de calificaciones, una aplicación móvil informativa, una tienda virtual para un emprendimiento familiar. Las personas no saben qué lenguaje elegir ni por qué.</p>
+          <h4>Objetivo</h4>
+          <p>Analizar tres necesidades reales y recomendar un lenguaje de programación para cada una, justificando la elección con los criterios del capítulo: tipo de aplicación, complejidad, rendimiento, facilidad de aprendizaje, plataforma, bibliotecas, comunidad y documentación.</p>
+        </div>
+        <div>
+          <h4>Producto esperado</h4>
+          <ul>
+            <li>Descripción de tres necesidades reales.</li>
+            <li>Tabla comparativa de los lenguajes considerados.</li>
+            <li>Recomendación argumentada para cada necesidad.</li>
+            <li>Explicación de cómo se integrarían varios lenguajes en un mismo sistema.</li>
+            <li>Reflexión sobre el impacto de la elección en el mantenimiento y la sostenibilidad.</li>
+          </ul>
+          <h4>Requisitos técnicos</h4>
+          <ul>
+            <li>Usar al menos tres lenguajes diferentes del capítulo.</li>
+            <li>Justificar cada recomendación con al menos tres criterios.</li>
+            <li>Incluir un ejemplo de código sencillo del lenguaje recomendado para cada caso.</li>
+            <li>Mencionar el modelo de ejecución del lenguaje recomendado.</li>
+          </ul>
+        </div>
+      </div>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Identifica tres necesidades reales de tu institución o comunidad.</li>
+        <li>Analiza cada una con los criterios del capítulo.</li>
+        <li>Elige un lenguaje para cada necesidad y justifica tu elección.</li>
+        <li>Explica cómo se integrarían los lenguajes en un sistema completo.</li>
+        <li>Incluye ejemplos de código sencillos.</li>
+        <li>Reflexiona sobre el impacto de la elección en el mantenimiento del software.</li>
+      </ol>
+      <h4>Evidencias</h4>
+      <ul>
+        <li>Guía completa con las tres recomendaciones.</li>
+        <li>Tabla comparativa.</li>
+        <li>Ejemplos de código comentados.</li>
+        <li>Reflexión metacognitiva final.</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Se valoran la comprensión de los lenguajes, la aplicación de los criterios de selección, la comparación, la resolución de problemas y el trabajo colaborativo. Consulta la rúbrica de la sección siguiente.</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul>
+        <li>¿Qué criterio fue el más importante en tu recomendación y por qué?</li>
+        <li>¿Qué error cometiste al comparar lenguajes y cómo lo corregiste?</li>
+        <li>¿Cómo aplicarías este conocimiento para resolver una necesidad de tu comunidad?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVALUACIÓN FINAL ================= -->
+<section class="section" id="evaluacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Evaluación lúdica final</span>
+      <h2>Pon a prueba tu comprensión</h2>
+      <p class="lead">Cinco preguntas, cuatro alternativas cada una, una sola respuesta correcta. Recibirás retroalimentación inmediata y no podrás avanzar sin responder.</p>
+    </div>
+    <div class="final-quiz reveal" id="finalQuiz"></div>
+  </div>
+</section>
+
+<!-- ================= RÚBRICA ================= -->
+<section class="section" id="rubrica">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Rúbrica de evaluación por competencias</span>
+      <h2>Criterios para orientar tu mejora</h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="rubric-table">
+        <tr>
+          <th>Criterio</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td>Comprensión de lenguajes (20 %)</td>
+          <td>Explica con claridad las características de cada lenguaje y sus aplicaciones.</td>
+          <td>Comprende la mayoría de los lenguajes.</td>
+          <td>Presenta algunas confusiones.</td>
+          <td>Tiene dificultades para identificar los lenguajes.</td>
+        </tr>
+        <tr>
+          <td>Aplicación de criterios de selección (30 %)</td>
+          <td>Selecciona el lenguaje adecuado y justifica con varios criterios técnicos.</td>
+          <td>Selecciona correctamente con justificación básica.</td>
+          <td>Necesita apoyo para justificar.</td>
+          <td>No logra relacionar necesidad y lenguaje.</td>
+        </tr>
+        <tr>
+          <td>Comparación entre lenguajes (20 %)</td>
+          <td>Compara correctamente tipo de uso, aplicaciones y modelo de ejecución.</td>
+          <td>Identifica varias diferencias.</td>
+          <td>Reconoce pocas diferencias.</td>
+          <td>No logra diferenciarlos.</td>
+        </tr>
+        <tr>
+          <td>Resolución de problemas (15 %)</td>
+          <td>Propone soluciones ordenadas y justificadas.</td>
+          <td>Resuelve los problemas principales.</td>
+          <td>Requiere orientación frecuente.</td>
+          <td>Presenta dificultades para plantear soluciones.</td>
+        </tr>
+        <tr>
+          <td>Trabajo colaborativo (15 %)</td>
+          <td>Participa y aporta activamente al equipo.</td>
+          <td>Participa de manera adecuada.</td>
+          <td>Participa ocasionalmente.</td>
+          <td>Presenta poca participación.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CIERRE ================= -->
+<section class="section" id="cierre">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Cierre pedagógico</span>
+      <h2>Lo que te llevas de este taller</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <h3>Síntesis conceptual</h3>
+        <ul>
+          <li>No existe un lenguaje de programación que sea el mejor para todos los proyectos.</li>
+          <li>Python: propósito general, sintaxis clara, educación, automatización, ciencia de datos e IA.</li>
+          <li>Java: propósito general, orientado a objetos, multiplataforma mediante la JVM.</li>
+          <li>C: propósito general y sistemas, alto rendimiento, control detallado de memoria.</li>
+          <li>C++: propósito general, alto rendimiento, videojuegos, simulación y robótica.</li>
+          <li>C#: propósito general, integración con .NET, escritorio, web y videojuegos con Unity.</li>
+          <li>JavaScript: propósito general con énfasis web, frontend y backend.</li>
+          <li>PHP: desarrollo web del lado del servidor.</li>
+          <li>Kotlin: propósito general, Android, servidores y multiplataforma.</li>
+          <li>Swift: propósito general, ecosistema Apple.</li>
+          <li>SQL: lenguaje especializado en bases de datos relacionales.</li>
+          <li>La selección de un lenguaje depende del tipo de aplicación, la complejidad, el rendimiento, la facilidad de aprendizaje, la plataforma, las bibliotecas y la comunidad.</li>
+          <li>Un mismo proyecto puede combinar varios lenguajes.</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <h3>Habilidades desarrolladas</h3>
+        <ul>
+          <li>Identificación de características de diez lenguajes.</li>
+          <li>Comparación de lenguajes según tipo de uso, aplicaciones y modelo de ejecución.</li>
+          <li>Selección de lenguajes según criterios técnicos.</li>
+          <li>Reconocimiento de la integración de lenguajes en un proyecto.</li>
+          <li>Análisis de ejemplos de código de diferentes lenguajes.</li>
+          <li>Reflexión sobre el impacto de la elección del lenguaje.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:1.2rem">
+      <h3>Actividad de transferencia</h3>
+      <p>Elige una aplicación que uses a diario en tu teléfono o computadora. Investiga en qué lenguaje pudo haber sido desarrollada y explica por qué ese lenguaje es adecuado para ese tipo de aplicación. Si se trata de un sistema con varias partes, identifica qué lenguajes podrían integrarse. Comparte tu análisis con tu docente.</p>
+      <div class="micro ok">
+        <strong>MENSAJE INSPIRADOR</strong>
+        No existe un lenguaje de programación que sea el mejor para todos los proyectos. La
+        elección depende del problema que se desea resolver, de los recursos disponibles y del
+        contexto del proyecto. Comprender las características de cada lenguaje te permitirá
+        elegir con criterio y construir soluciones más adecuadas, mantenibles y sostenibles.
+        Sigue investigando, comparando y creando.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIARIO ================= -->
+<section class="section" id="diario">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Diario de aprendizaje</span>
+      <h2>Reflexiona sobre tu proceso</h2>
+      <p class="lead">Este espacio es voluntario y privado. No se almacena ningún dato personal; tus respuestas quedan solo en tu dispositivo.</p>
+    </div>
+    <div class="card diary reveal">
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d4">¿Qué puedo mejorar?</label>
+      <textarea id="d4" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d5" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <button class="btn btn-secondary btn-small" id="saveDiary">Guardar en mi dispositivo</button>
+      <span id="diaryStatus" style="font-size:.85rem;color:var(--ok);margin-left:.6rem"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL DOCENTE ================= -->
+<section class="section" id="docente">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Recursos de apoyo para el docente</span>
+      <h2>Panel docente</h2>
+    </div>
+    <div class="teacher-panel reveal">
+      <h3>Orientaciones metodológicas</h3>
+      <p><strong>Propósito:</strong> que el estudiante identifique las características y aplicaciones de diez lenguajes de programación y reconozca qué lenguaje resulta más apropiado según las necesidades de un proyecto.</p>
+      <p><strong>Recomendaciones:</strong> acompaña la exploración con preguntas guía; promueve que cada estudiante explique con sus propias palabras las características de cada lenguaje; utiliza el asistente de selección para que experimenten con los criterios; conecta los lenguajes con herramientas reales que los estudiantes puedan reconocer.</p>
+
+      <h3>Planificación sugerida</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Momento</th><th>Recursos</th><th>Tiempo estimado</th></tr>
+          <tr><td>Activación y diagnóstico</td><td>Portada, situación del lenguaje adecuado, diagnóstico inicial</td><td>1 hora</td></tr>
+          <tr><td>Contenido y construcción</td><td>Acordeones temáticos, microaprendizajes, tablas comparativas</td><td>3–4 horas</td></tr>
+          <tr><td>Actividades prácticas</td><td>Actividades individuales y grupales</td><td>2–3 horas</td></tr>
+          <tr><td>Laboratorios</td><td>Asistente de selección y comparador de lenguajes</td><td>1–2 horas</td></tr>
+          <tr><td>Desafío integrador</td><td>Proyecto “El lenguaje adecuado”</td><td>2–3 horas</td></tr>
+          <tr><td>Evaluación y cierre</td><td>Cuestionario final, rúbrica, diario</td><td>1 hora</td></tr>
+        </table>
+      </div>
+
+      <h3>Evaluación</h3>
+      <p>Utiliza la rúbrica de competencias de esta página y el cuestionario final como evidencia de comprensión. Recuerda que la evaluación formativa (diagnóstico, microaprendizajes, laboratorios) orienta la mejora y no debe tener carácter punitivo.</p>
+
+      <h3>Adaptaciones</h3>
+      <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong> trabaja con dos o tres lenguajes por sesión, ofrece plantillas de comparación y permite que primero describan oralmente las características de cada lenguaje antes de escribirla.</p>
+      <p><strong>Para contextos con conectividad limitada:</strong> imprime los acordeones y los laboratorios en versión papel; el asistente de selección puede reemplazarse con una tabla impresa y el comparador con tarjetas de lenguajes.</p>
+
+      <h3>Recomendaciones y extensiones</h3>
+      <p>Como continuación, propone la introducción a proyectos reales con Python, la integración con bases de datos SQL y la exploración de un lenguaje del interés del estudiante. Conecta con Matemáticas (rendimiento y complejidad), Lengua y Literatura (redacción de justificaciones técnicas), Ciencias Sociales (impacto tecnológico) y Emprendimiento (selección de tecnología para el negocio).</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      Bucle creativo
+      <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+    </div>
+    <div class="footer-note">
+      Diseñado por: Edwin Méndez J.
+      <br>Lenguajes de Programación y sus Aplicaciones · Bachillerato ecuatoriano
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   BUCLE CREATIVO — Lógica de interacción (Capítulo 7)
+   ============================================================ */
+
+/* ---------- Barra de progreso de lectura ---------- */
+(function(){
+  const bar = document.getElementById('progress-bar');
+  const update = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    bar.style.width = pct + '%';
+  };
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
+
+/* ---------- Menú móvil ---------- */
+(function(){
+  const toggle = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+    toggle.textContent = open ? '✕' : '☰';
+  });
+  links.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.textContent = '☰';
+    });
+  });
+})();
+
+/* ---------- Animación de aparición (reveal) ---------- */
+(function(){
+  const items = document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){
+    items.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, {threshold:.12});
+  items.forEach(el => obs.observe(el));
+})();
+
+/* ============================================================
+   DIAGNÓSTICO INICIAL
+   ============================================================ */
+(function(){
+  const preguntas = [
+    {
+      q: '¿Cuál es un lenguaje especialmente apropiado para quienes comienzan a estudiar programación?',
+      opts: [
+        'C',
+        'Python',
+        'SQL',
+        'Assembler'
+      ],
+      correct: 1,
+      ok: '¡Correcto! Python tiene una sintaxis clara, sencilla y fácil de comprender.',
+      bad: 'Python es especialmente apropiado para principiantes por su sintaxis clara.'
+    },
+    {
+      q: '¿Qué lenguaje se utiliza principalmente para desarrollar aplicaciones web del lado del servidor?',
+      opts: [
+        'PHP',
+        'C',
+        'Kotlin',
+        'Swift'
+      ],
+      correct: 0,
+      ok: '¡Muy bien! PHP se utiliza principalmente para desarrollar aplicaciones web del lado del servidor.',
+      bad: 'PHP es el lenguaje especializado en desarrollo web del lado del servidor.'
+    },
+    {
+      q: '¿Qué lenguaje permite ejecutar aplicaciones en diferentes plataformas mediante la JVM?',
+      opts: [
+        'Python',
+        'Java',
+        'JavaScript',
+        'SQL'
+      ],
+      correct: 1,
+      ok: '¡Exacto! Java es multiplataforma mediante la Java Virtual Machine (JVM).',
+      bad: 'Java es el lenguaje que se ejecuta en la JVM y permite portabilidad.'
+    },
+    {
+      q: '¿Qué lenguaje se utiliza especialmente para crear aplicaciones Android?',
+      opts: [
+        'Swift',
+        'Kotlin',
+        'C',
+        'PHP'
+      ],
+      correct: 1,
+      ok: '¡Correcto! Kotlin es uno de los lenguajes utilizados para desarrollar aplicaciones Android.',
+      bad: 'Kotlin es el lenguaje moderno para aplicaciones Android.'
+    },
+    {
+      q: '¿Qué lenguaje se utiliza para consultar y administrar información en bases de datos relacionales?',
+      opts: [
+        'Python',
+        'Java',
+        'SQL',
+        'C++'
+      ],
+      correct: 2,
+      ok: '¡Muy bien! SQL es el lenguaje especializado en bases de datos relacionales.',
+      bad: 'SQL es el lenguaje declarativo especializado en bases de datos relacionales.'
+    }
+  ];
+
+  const cont = document.getElementById('diagnosticoContainer');
+  const result = document.getElementById('diagnosticoResult');
+  const text = document.getElementById('diagnosticoText');
+  let respondidas = 0;
+  let aciertos = 0;
+
+  function render(){
+    cont.innerHTML = '';
+    respondidas = 0;
+    aciertos = 0;
+    result.style.display = 'none';
+
+    preguntas.forEach((p, i) => {
+      const box = document.createElement('div');
+      box.className = 'quiz-box';
+      const title = document.createElement('p');
+      title.className = 'q-title';
+      title.textContent = (i+1) + '. ' + p.q;
+      box.appendChild(title);
+
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      p.opts.forEach((o, j) => {
+        const label = document.createElement('label');
+        label.className = 'opt';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'diag' + i;
+        input.value = j;
+        const span = document.createElement('span');
+        span.textContent = o;
+        label.appendChild(input);
+        label.appendChild(span);
+        opts.appendChild(label);
+      });
+      box.appendChild(opts);
+
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+      box.appendChild(fb);
+
+      let answered = false;
+      opts.addEventListener('change', (e) => {
+        if(answered) return;
+        if(!e.target.matches('input[type=radio]')) return;
+        answered = true;
+        respondidas++;
+        const val = Number(e.target.value);
+        const isOk = val === p.correct;
+        if(isOk) aciertos++;
+        fb.className = 'feedback show ' + (isOk ? 'ok' : 'bad');
+        fb.textContent = isOk ? p.ok : p.bad;
+        opts.querySelectorAll('.opt').forEach((lab, k) => {
+          lab.querySelector('input').disabled = true;
+          if(k === p.correct) lab.classList.add('correct');
+          else if(k === val && !isOk) lab.classList.add('incorrect');
+        });
+        if(respondidas === preguntas.length) mostrarResultado();
+      });
+
+      cont.appendChild(box);
+    });
+  }
+
+  function mostrarResultado(){
+    result.style.display = 'block';
+    let msg = '';
+    if(aciertos <= 1){
+      msg = 'Tu punto de partida es inicial. No te preocupes: este taller está diseñado para que avances paso a paso. Comienza por el acordeón de Python y revisa cada lenguaje con calma.';
+    } else if(aciertos <= 3){
+      msg = 'Tienes una base en proceso. Ya reconoces algunos lenguajes. Te recomendamos profundizar en las aplicaciones típicas de cada uno y practicar con el asistente de selección.';
+    } else {
+      msg = '¡Tu punto de partida es satisfactorio! Muestras una buena comprensión. Aprovecha para aplicar lo aprendido en el desafío integrador y profundizar en los modelos de ejecución.';
+    }
+    text.innerHTML = '<strong>' + aciertos + ' de ' + preguntas.length + ' respuestas correctas.</strong> ' + msg;
+  }
+
+  document.getElementById('resetDiagnostico').addEventListener('click', render);
+  render();
+})();
+
+/* ============================================================
+   LABORATORIO 1 — Asistente de selección de lenguaje
+   Basado en la tabla 7.15.1 del documento.
+   ============================================================ */
+(function(){
+  const select = document.getElementById('needSelect');
+  const output = document.getElementById('needOutput');
+  const btn = document.getElementById('needRun');
+
+  const RECOMENDACIONES = {
+    aprender: {
+      leng: 'Python',
+      just: 'Sintaxis sencilla y legible. Es especialmente apropiado para quienes comienzan a estudiar programación porque permite concentrarse en la solución de problemas sin tener que escribir demasiadas instrucciones.'
+    },
+    web: {
+      leng: 'JavaScript',
+      just: 'Interacción directa con el navegador. Permite modificar el contenido de una página, responder a las acciones de los usuarios, validar formularios y comunicarse con servidores.'
+    },
+    android: {
+      leng: 'Kotlin',
+      just: 'Integración con herramientas Android. Es un lenguaje moderno desarrollado por JetBrains, compatible con Java mediante la JVM.'
+    },
+    iphone: {
+      leng: 'Swift',
+      just: 'Integración con el ecosistema Apple. Se utiliza para desarrollar software para iPhone, iPad, Mac, Apple Watch y Apple TV.'
+    },
+    unity: {
+      leng: 'C#',
+      just: 'Integración con el motor Unity. C# es un lenguaje desarrollado por Microsoft, orientado a objetos y ampliamente utilizado en videojuegos.'
+    },
+    micro: {
+      leng: 'C o C++',
+      just: 'Control detallado de recursos. C y C++ permiten trabajar muy cerca del hardware mediante punteros y operaciones sobre memoria.'
+    },
+    empresarial: {
+      leng: 'Java o C#',
+      just: 'Ecosistemas y herramientas empresariales. Java es orientado a objetos y multiplataforma mediante la JVM; C# se integra con .NET.'
+    },
+    bd: {
+      leng: 'SQL',
+      just: 'Lenguaje especializado en datos. Permite consultar, insertar, actualizar, eliminar y administrar información almacenada en bases de datos relacionales.'
+    },
+    backend: {
+      leng: 'PHP, Python, Java o C#',
+      just: 'Existen herramientas para desarrollo backend. PHP está especializado en el lado del servidor; Python, Java y C# ofrecen frameworks para servicios web.'
+    }
+  };
+
+  btn.addEventListener('click', () => {
+    const key = select.value;
+    const r = RECOMENDACIONES[key];
+    if(!r){ output.textContent = 'Selecciona una necesidad.'; return; }
+    output.textContent =
+      'Necesidad: ' + select.options[select.selectedIndex].text + '\n\n' +
+      'Lenguaje recomendado: ' + r.leng + '\n\n' +
+      'Justificación: ' + r.just + '\n\n' +
+      'Recuerda: no se debe interpretar esta recomendación como una regla absoluta. Un mismo proyecto puede combinar varios lenguajes.';
+  });
+})();
+
+/* ============================================================
+   LABORATORIO 2 — Comparador de lenguajes
+   Basado en 7.14, 7.14.1 y las fichas de cada lenguaje.
+   ============================================================ */
+(function(){
+  const langA = document.getElementById('langA');
+  const langB = document.getElementById('langB');
+  const result = document.getElementById('compareResult');
+  const btn = document.getElementById('compareRun');
+
+  const FICHAS = {
+    python: {
+      tipo: 'Propósito general',
+      apps: 'Educación, automatización, ciencia de datos e IA.',
+      ejec: 'Bytecode y máquina virtual (CPython).',
+      vent: 'Fácil de aprender, sintaxis legible, gran cantidad de bibliotecas.',
+      lim: 'Puede ser más lento en tareas intensivas; consumo de memoria elevado en algunas aplicaciones.'
+    },
+    java: {
+      tipo: 'Propósito general',
+      apps: 'Empresas, servidores y aplicaciones multiplataforma.',
+      ejec: 'Bytecode y JVM, con optimización JIT.',
+      vent: 'Portabilidad mediante la JVM, buen ecosistema, administración automática de memoria.',
+      lim: 'Requiere conceptos de POO; más código que Python para tareas sencillas; la JVM consume recursos.'
+    },
+    c: {
+      tipo: 'Propósito general y sistemas',
+      apps: 'Sistemas operativos y microcontroladores.',
+      ejec: 'Compilación a código nativo.',
+      vent: 'Alto rendimiento, control detallado de memoria.',
+      lim: 'Requiere atención a la administración de memoria; sintaxis difícil para principiantes.'
+    },
+    cpp: {
+      tipo: 'Propósito general',
+      apps: 'Videojuegos, simulación y alto rendimiento.',
+      ejec: 'Compilación a código nativo.',
+      vent: 'Alto rendimiento, flexibilidad, varios paradigmas.',
+      lim: 'Sintaxis extensa y compleja; administración de recursos exigente.'
+    },
+    csharp: {
+      tipo: 'Propósito general',
+      apps: 'Escritorio, web y videojuegos con Unity.',
+      ejec: 'Compilación a IL y ejecución en .NET.',
+      vent: 'Integración con .NET, herramientas profesionales, buen soporte empresarial.',
+      lim: 'Depende de herramientas .NET; configuración inicial compleja; ecosistema amplio que requiere tiempo.'
+    },
+    javascript: {
+      tipo: 'Propósito general con énfasis web',
+      apps: 'Frontend, backend y aplicaciones web.',
+      ejec: 'Motor de ejecución con interpretación y compilación JIT.',
+      vent: 'Fundamental en desarrollo web, gran cantidad de bibliotecas, amplia comunidad.',
+      lim: 'Tipado dinámico puede facilitar errores; proyectos grandes requieren organización.'
+    },
+    php: {
+      tipo: 'Desarrollo web',
+      apps: 'Servidores y sitios dinámicos.',
+      ejec: 'Motor de ejecución que utiliza bytecode u opcodes.',
+      vent: 'Especializado en web, integración con HTML, amplio ecosistema.',
+      lim: 'Orientado al lado del servidor; proyectos grandes requieren arquitectura adecuada.'
+    },
+    kotlin: {
+      tipo: 'Propósito general',
+      apps: 'Android, servidores y multiplataforma.',
+      ejec: 'Bytecode JVM, JavaScript o código nativo, según el destino.',
+      vent: 'Sintaxis clara, integración con Java, herramientas modernas para Android.',
+      lim: 'Ecosistema menos amplio que lenguajes más antiguos; requiere aprender herramientas Android.'
+    },
+    swift: {
+      tipo: 'Propósito general',
+      apps: 'Aplicaciones del ecosistema Apple.',
+      ejec: 'Compilación a código nativo en sus plataformas habituales.',
+      vent: 'Lenguaje moderno, buen rendimiento, integración con herramientas Apple.',
+      lim: 'Vinculado al ecosistema Apple; su uso fuera de él es menos habitual.'
+    },
+    sql: {
+      tipo: 'Lenguaje especializado',
+      apps: 'Consulta y administración de bases de datos.',
+      ejec: 'Procesamiento por el motor de la base de datos.',
+      vent: 'Consulta grandes cantidades de información; integridad y consistencia de datos.',
+      lim: 'Especializado en bases de datos relacionales; no sustituye lenguajes de propósito general.'
+    }
+  };
+
+  function render(){
+    const a = FICHAS[langA.value];
+    const b = FICHAS[langB.value];
+    if(!a || !b) return;
+    const nameA = langA.options[langA.selectedIndex].text;
+    const nameB = langB.options[langB.selectedIndex].text;
+
+    result.innerHTML = `
+      <div class="compare-col">
+        <h5>${nameA}</h5>
+        <p><strong>Tipo:</strong> ${a.tipo}</p>
+        <p><strong>Aplicaciones:</strong> ${a.apps}</p>
+        <p><strong>Ejecución:</strong> ${a.ejec}</p>
+        <p><strong>Ventajas:</strong> ${a.vent}</p>
+        <p><strong>Limitaciones:</strong> ${a.lim}</p>
+      </div>
+      <div class="compare-col">
+        <h5>${nameB}</h5>
+        <p><strong>Tipo:</strong> ${b.tipo}</p>
+        <p><strong>Aplicaciones:</strong> ${b.apps}</p>
+        <p><strong>Ejecución:</strong> ${b.ejec}</p>
+        <p><strong>Ventajas:</strong> ${b.vent}</p>
+        <p><strong>Limitaciones:</strong> ${b.lim}</p>
+      </div>
+    `;
+  }
+
+  btn.addEventListener('click', render);
+  render();
+})();
+
+/* ============================================================
+   EVALUACIÓN LÚDICA FINAL — 5 preguntas
+   ============================================================ */
+(function(){
+  const preguntas = [
+    {
+      q: '¿Cuál de los siguientes lenguajes se utiliza ampliamente en educación, automatización, ciencia de datos e inteligencia artificial?',
+      opts: [
+        'Python.',
+        'SQL.',
+        'Swift.',
+        'PHP.'
+      ],
+      correct: 0,
+      exp: 'Python se utiliza en educación, automatización, ciencia de datos e inteligencia artificial, además de aplicaciones de escritorio, desarrollo web, videojuegos y bases de datos.'
+    },
+    {
+      q: '¿Qué lenguaje se utiliza principalmente para desarrollar aplicaciones web del lado del servidor?',
+      opts: [
+        'C',
+        'PHP',
+        'Kotlin',
+        'Swift'
+      ],
+      correct: 1,
+      exp: 'PHP es un lenguaje de alto nivel utilizado principalmente para desarrollar aplicaciones web del lado del servidor. Permite generar contenido dinámico, procesar formularios, administrar sesiones y conectarse con bases de datos.'
+    },
+    {
+      q: '¿Qué lenguaje permite ejecutar aplicaciones en diferentes plataformas mediante la JVM?',
+      opts: [
+        'Python',
+        'Java',
+        'JavaScript',
+        'SQL'
+      ],
+      correct: 1,
+      exp: 'Java es un lenguaje de alto nivel, orientado a objetos y multiplataforma mediante la Java Virtual Machine (JVM).'
+    },
+    {
+      q: '¿Qué lenguaje se utiliza especialmente para crear aplicaciones Android?',
+      opts: [
+        'Swift',
+        'Kotlin',
+        'C',
+        'PHP'
+      ],
+      correct: 1,
+      exp: 'Kotlin es un lenguaje moderno desarrollado por JetBrains, utilizado especialmente para crear aplicaciones Android y compatible con Java mediante la JVM.'
+    },
+    {
+      q: '¿Qué lenguaje se utiliza para consultar y administrar información almacenada en bases de datos relacionales?',
+      opts: [
+        'Python',
+        'Java',
+        'SQL',
+        'C++'
+      ],
+      correct: 2,
+      exp: 'SQL (Structured Query Language) es un lenguaje declarativo especializado que permite consultar, insertar, actualizar, eliminar y administrar información almacenada en bases de datos relacionales.'
+    }
+  ];
+
+  const cont = document.getElementById('finalQuiz');
+  let actual = 0;
+  let puntaje = 0;
+  let respondido = false;
+
+  function renderPregunta(){
+    respondido = false;
+    const p = preguntas[actual];
+    const pct = (actual / preguntas.length) * 100;
+
+    cont.innerHTML = `
+      <div class="quiz-progress"><div style="width:${pct}%"></div></div>
+      <div class="quiz-meta">
+        <span>Pregunta ${actual+1} de ${preguntas.length}</span>
+        <span>Puntaje: ${puntaje}</span>
+      </div>
+      <h3 style="margin-bottom:1rem">${p.q}</h3>
+      <div id="optsContainer"></div>
+      <div class="feedback" id="finalFeedback"></div>
+      <div style="margin-top:1rem">
+        <button class="btn btn-primary btn-small" id="nextBtn" style="display:none">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('optsContainer');
+    const letters = ['A','B','C','D'];
+
+    p.opts.forEach((o, j) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerHTML = '<span class="letter">' + letters[j] + '</span><span>' + o + '</span>';
+      btn.addEventListener('click', () => seleccionar(j, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', siguiente);
+  }
+
+  function seleccionar(j, btn){
+    if(respondido) return;
+    respondido = true;
+    const p = preguntas[actual];
+    const botones = document.querySelectorAll('.quiz-option');
+    botones.forEach((b, k) => {
+      b.disabled = true;
+      if(k === p.correct) b.classList.add('correct');
+      else if(k === j && j !== p.correct) b.classList.add('incorrect');
+    });
+    const fb = document.getElementById('finalFeedback');
+    if(j === p.correct){
+      puntaje++;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<strong>¡Correcto!</strong> ' + p.exp;
+    } else {
+      fb.className = 'feedback show bad';
+      fb.innerHTML = '<strong>Respuesta incorrecta.</strong> ' + p.exp;
+    }
+    document.getElementById('nextBtn').style.display = 'inline-flex';
+  }
+
+  function siguiente(){
+    actual++;
+    if(actual < preguntas.length){
+      renderPregunta();
+    } else {
+      mostrarResultado();
+    }
+  }
+
+  function mostrarResultado(){
+    const pct = Math.round((puntaje / preguntas.length) * 100);
+    let msg = '';
+    if(pct === 100) msg = '¡Excelente! Dominas los conceptos fundamentales. Ahora te invitamos a aplicarlos en el desafío integrador.';
+    else if(pct >= 60) msg = '¡Muy bien! Tienes una comprensión sólida. Revisa las preguntas en las que fallaste y sigue practicando.';
+    else msg = 'Estás en proceso. No te desanimes: vuelve a los acordeones temáticos y a los laboratorios, y prueba de nuevo. Cada intento te acerca más al dominio.';
+
+    cont.innerHTML = `
+      <div class="quiz-result">
+        <h3>Resultado final</h3>
+        <div class="score">${puntaje} / ${preguntas.length}</div>
+        <p style="font-size:1.05rem;color:var(--text)">${pct} % de aciertos</p>
+        <p class="lead" style="max-width:52ch;margin-inline:auto">${msg}</p>
+        <button class="btn btn-primary" id="restartQuiz">↺ Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      actual = 0; puntaje = 0; respondido = false;
+      renderPregunta();
+    });
+  }
+
+  renderPregunta();
+})();
+
+/* ============================================================
+   DIARIO DE APRENDIZAJE — guardado local
+   ============================================================ */
+(function(){
+  const ids = ['d1','d2','d3','d4','d5'];
+  const status = document.getElementById('diaryStatus');
+  const saveBtn = document.getElementById('saveDiary');
+
+  try{
+    ids.forEach(id => {
+      const val = localStorage.getItem('bc7_' + id);
+      if(val) document.getElementById(id).value = val;
+    });
+  } catch(e){ /* localStorage no disponible */ }
+
+  saveBtn.addEventListener('click', () => {
+    try{
+      ids.forEach(id => {
+        localStorage.setItem('bc7_' + id, document.getElementById(id).value);
+      });
+      status.textContent = '✓ Guardado en tu dispositivo.';
+      setTimeout(() => { status.textContent = ''; }, 3000);
+    } catch(e){
+      status.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+    }
+  });
+})();
+</script>
+</body>
+</html>

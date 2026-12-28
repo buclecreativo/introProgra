@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle creativo · Compiladores e Intérpretes</title>
+<style>
+/* ============================================================
+   BUCLE CREATIVO — Sistema de diseño (Capítulo 5)
+   ============================================================ */
+:root{
+  --bg:            #0b1020;
+  --bg-soft:       #121a2e;
+  --surface:       #16213a;
+  --surface-2:     #1d2a47;
+  --line:          #2a3a5c;
+  --text:          #e8eefc;
+  --text-dim:      #a8b6d4;
+  --accent:        #9b6bff;
+  --accent-2:      #22d3a6;
+  --accent-3:      #ffb020;
+  --danger:        #ff5c7a;
+  --ok:            #22d3a6;
+  --radius:        16px;
+  --radius-sm:     10px;
+  --shadow:        0 10px 30px rgba(0,0,0,.35);
+  --font:          'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono:          'Consolas', 'SF Mono', 'Courier New', monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(155,107,255,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(34,211,166,.10), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent-3);outline-offset:3px;border-radius:6px}
+
+.container{width:min(1140px,92%);margin-inline:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{
+  position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;
+  padding:.7rem 1.2rem;z-index:1000;border-radius:0 0 10px 0;font-weight:700;
+}
+.skip-link:focus{left:0}
+.section{padding:clamp(3rem,7vw,5.5rem) 0;scroll-margin-top:80px}
+.section-head{margin-bottom:2rem}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent-2);font-weight:700;margin-bottom:.6rem;
+}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--accent-2);border-radius:2px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .6rem}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.02em}
+h3{font-size:clamp(1.2rem,2.2vw,1.5rem);color:#fff}
+h4{font-size:1.05rem;color:#c9b3ff}
+p{margin:0 0 1rem;color:var(--text-dim)}
+p strong,li strong{color:var(--text)}
+.lead{font-size:1.08rem;color:var(--text-dim)}
+.grid{display:grid;gap:1.2rem}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{
+  background:linear-gradient(160deg,var(--surface),var(--bg-soft));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:1.4rem;
+  box-shadow:var(--shadow);
+}
+.card h3{margin-bottom:.4rem}
+.card p:last-child{margin-bottom:0}
+.tag{
+  display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:.28rem .65rem;border-radius:999px;
+  background:rgba(155,107,255,.15);color:#c9b3ff;border:1px solid rgba(155,107,255,.3);
+}
+.tag.ok{background:rgba(34,211,166,.14);color:#7ff0d0;border-color:rgba(34,211,166,.3)}
+.tag.warn{background:rgba(255,176,32,.14);color:#ffd27a;border-color:rgba(255,176,32,.3)}
+.tag.danger{background:rgba(255,92,122,.14);color:#ff9db1;border-color:rgba(255,92,122,.3)}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;z-index:999;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .15s linear;
+}
+
+header.site-header{
+  position:sticky;top:0;z-index:900;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:800;letter-spacing:-.02em}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#04101f;font-weight:900;font-size:1.1rem;flex:none;
+}
+.brand small{display:block;font-weight:500;font-size:.72rem;color:var(--text-dim);letter-spacing:0}
+.nav-links{display:flex;gap:.2rem;align-items:center;flex-wrap:wrap}
+.nav-links a{
+  color:var(--text-dim);font-size:.88rem;padding:.45rem .7rem;border-radius:8px;
+  font-weight:600;
+}
+.nav-links a:hover{background:var(--surface-2);color:#fff;text-decoration:none}
+.nav-toggle{
+  display:none;background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:.5rem .7rem;font-size:1.2rem;cursor:pointer;
+}
+@media(max-width:900px){
+  .nav-toggle{display:block}
+  .nav-links{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    background:var(--bg-soft);border-bottom:1px solid var(--line);
+    flex-direction:column;align-items:stretch;padding:.6rem .8rem 1rem;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:.7rem .8rem;border-radius:8px}
+}
+
+.hero{
+  position:relative;overflow:hidden;
+  padding:clamp(4rem,10vw,7rem) 0 clamp(3rem,7vw,5rem);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    radial-gradient(700px 380px at 15% 20%, rgba(155,107,255,.28), transparent 60%),
+    radial-gradient(600px 340px at 85% 70%, rgba(34,211,166,.18), transparent 60%);
+}
+.hero-inner{display:grid;grid-template-columns:1.15fr .85fr;gap:2.5rem;align-items:center}
+@media(max-width:860px){.hero-inner{grid-template-columns:1fr}}
+.hero h1{
+  font-size:clamp(2.1rem,5.2vw,3.4rem);letter-spacing:-.03em;margin-bottom:1rem;
+}
+.hero h1 span{
+  background:linear-gradient(90deg,#c9b3ff,var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero .tagline{
+  font-size:1.05rem;color:var(--text-dim);max-width:60ch;margin-bottom:1.6rem;
+}
+.hero-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;
+  border:none;border-radius:12px;padding:.85rem 1.4rem;
+  font-weight:700;font-size:.98rem;cursor:pointer;font-family:inherit;
+  transition:transform .12s ease, box-shadow .2s ease, background .2s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),#6d47cc);
+  color:#fff;box-shadow:0 8px 24px rgba(155,107,255,.35);
+}
+.btn-secondary{
+  background:var(--surface-2);color:var(--text);border:1px solid var(--line);
+}
+.btn-small{padding:.55rem .95rem;font-size:.86rem;border-radius:10px}
+.hero-visual{
+  position:relative;border-radius:24px;overflow:hidden;
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  background:linear-gradient(160deg,#16213a,#0d1426);
+  padding:1.2rem;
+}
+.code-window{
+  font-family:var(--mono);font-size:.82rem;line-height:1.7;
+  background:#0a1020;border:1px solid var(--line);border-radius:14px;padding:1rem;
+  color:#cfe0ff;overflow:auto;
+}
+.code-window .cmt{color:#6b7fa8}
+.code-window .kw{color:#ff9db1}
+.code-window .fn{color:#ffd27a}
+.code-window .str{color:#7ff0d0}
+.code-window .num{color:#9cc0ff}
+.dots{display:flex;gap:.35rem;margin-bottom:.7rem}
+.dots span{width:10px;height:10px;border-radius:50%;background:#2a3a5c}
+.dots span:nth-child(1){background:#ff5c7a}
+.dots span:nth-child(2){background:#ffb020}
+.dots span:nth-child(3){background:#22d3a6}
+
+/* Pipeline visual */
+.pipeline{display:grid;gap:.5rem;margin:1.2rem 0}
+.pipe-step{
+  display:flex;align-items:center;gap:.8rem;padding:.7rem .9rem;
+  border-radius:10px;border:1px solid var(--line);background:var(--surface);
+  position:relative;
+}
+.pipe-step .num{
+  width:26px;height:26px;border-radius:8px;flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#04101f;font-weight:800;display:grid;place-items:center;font-size:.8rem;
+}
+.pipe-step b{color:#fff;display:block;font-size:.94rem}
+.pipe-step span{font-size:.85rem;color:var(--text-dim)}
+.pipe-step::after{
+  content:"↓";position:absolute;bottom:-1.05rem;left:1.35rem;
+  color:var(--accent);font-weight:700;font-size:.9rem;
+}
+.pipe-step:last-child::after{display:none}
+
+.micro{
+  border-left:4px solid var(--accent);
+  background:rgba(155,107,255,.08);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:.9rem 1.1rem;margin:1rem 0;font-size:.94rem;
+}
+.micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#c9b3ff;margin-bottom:.25rem}
+.micro.ok{border-left-color:var(--ok);background:rgba(34,211,166,.08)}
+.micro.ok strong{color:var(--ok)}
+.micro.warn{border-left-color:var(--accent-3);background:rgba(255,176,32,.08)}
+.micro.warn strong{color:var(--accent-3)}
+.micro.danger{border-left-color:var(--danger);background:rgba(255,92,122,.08)}
+.micro.danger strong{color:var(--danger)}
+
+details.accordion{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);margin-bottom:.8rem;overflow:hidden;
+}
+details.accordion summary{
+  cursor:pointer;padding:1rem 1.2rem;font-weight:700;font-size:1.02rem;
+  list-style:none;display:flex;align-items:center;gap:.7rem;
+}
+details.accordion summary::-webkit-details-marker{display:none}
+details.accordion summary::after{
+  content:"+";margin-left:auto;font-size:1.3rem;color:var(--accent);
+  font-weight:700;transition:transform .2s;
+}
+details.accordion[open] summary::after{content:"–"}
+details.accordion summary:hover{background:var(--surface-2)}
+.acc-body{padding:0 1.2rem 1.2rem;border-top:1px solid var(--line)}
+.acc-body > :first-child{margin-top:1rem}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:.75rem .9rem;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);color:#fff;font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+td{color:var(--text-dim)}
+td strong{color:var(--text)}
+
+.quiz-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem;margin-bottom:1rem}
+.q-title{font-weight:700;color:#fff;margin-bottom:.7rem}
+.options{display:grid;gap:.5rem;margin-bottom:.6rem}
+.opt{
+  display:flex;align-items:center;gap:.7rem;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:.65rem .85rem;cursor:pointer;
+  transition:border-color .15s, background .15s;font-size:.94rem;
+}
+.opt:hover{border-color:var(--accent)}
+.opt input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.opt.correct{border-color:var(--ok);background:rgba(34,211,166,.12)}
+.opt.incorrect{border-color:var(--danger);background:rgba(255,92,122,.12)}
+.feedback{font-size:.9rem;border-radius:10px;padding:.7rem .9rem;margin-top:.6rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(34,211,166,.12);border:1px solid rgba(34,211,166,.35);color:#9ff3dd}
+.feedback.bad{background:rgba(255,92,122,.12);border:1px solid rgba(255,92,122,.35);color:#ffb3c2}
+.feedback.info{background:rgba(155,107,255,.12);border:1px solid rgba(155,107,255,.35);color:#d9c9ff}
+
+.lab{
+  background:linear-gradient(160deg,#111a30,#0c1322);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem;box-shadow:var(--shadow);margin-bottom:1.4rem;
+}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media(max-width:820px){.lab-grid{grid-template-columns:1fr}}
+.lab textarea{
+  width:100%;min-height:190px;font-family:var(--mono);font-size:.88rem;
+  background:#0a1020;color:#cfe0ff;border:1px solid var(--line);
+  border-radius:12px;padding:1rem;resize:vertical;line-height:1.7;
+}
+.lab textarea:focus{outline:3px solid var(--accent-3);outline-offset:2px}
+.lab-output{
+  background:#0a1020;border:1px solid var(--line);border-radius:12px;
+  padding:1rem;font-family:var(--mono);font-size:.88rem;min-height:190px;
+  white-space:pre-wrap;color:#9ff3dd;overflow:auto;
+}
+.lab-controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+.lab label{display:block;font-size:.82rem;color:var(--text-dim);margin-bottom:.3rem;font-weight:600}
+.lab select, .lab input[type=text]{
+  width:100%;background:#0a1020;color:#cfe0ff;border:1px solid var(--line);
+  border-radius:10px;padding:.6rem .8rem;font-family:var(--mono);font-size:.9rem;
+}
+
+/* Etapas de compilación */
+.stages{display:grid;gap:.6rem;margin-top:.8rem}
+.stage{
+  border-radius:10px;padding:.7rem .9rem;border:1px solid var(--line);
+  background:#0a1020;font-size:.86rem;
+}
+.stage b{display:block;color:#c9b3ff;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.25rem}
+.stage span{color:var(--text-dim);font-family:var(--mono);font-size:.84rem;white-space:pre-wrap}
+
+.final-quiz{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem}
+.quiz-progress{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:1.2rem}
+.quiz-progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s ease}
+.quiz-meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--text-dim);margin-bottom:1rem}
+.quiz-option{
+  display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:.8rem .95rem;cursor:pointer;font-family:inherit;
+  font-size:.95rem;margin-bottom:.5rem;transition:border-color .15s, background .15s;
+}
+.quiz-option:hover:not(:disabled){border-color:var(--accent)}
+.quiz-option:disabled{cursor:not-allowed;opacity:.85}
+.quiz-option.correct{border-color:var(--ok);background:rgba(34,211,166,.14)}
+.quiz-option.incorrect{border-color:var(--danger);background:rgba(255,92,122,.14)}
+.quiz-option .letter{
+  width:26px;height:26px;border-radius:8px;background:var(--bg);
+  display:grid;place-items:center;font-weight:800;font-size:.82rem;flex:none;
+}
+.quiz-result{text-align:center;padding:1rem 0}
+.quiz-result .score{
+  font-size:3rem;font-weight:900;letter-spacing:-.03em;
+  background:linear-gradient(90deg,#c9b3ff,var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+.rubric-table td:first-child{font-weight:700;color:var(--text);min-width:150px}
+
+.diary textarea{
+  width:100%;min-height:90px;background:#0a1020;color:#cfe0ff;
+  border:1px solid var(--line);border-radius:10px;padding:.8rem;font-family:inherit;
+  font-size:.94rem;resize:vertical;margin-bottom:.8rem;
+}
+.diary label{display:block;font-weight:600;color:var(--text);margin-bottom:.35rem;font-size:.94rem}
+
+.teacher-panel{
+  background:linear-gradient(160deg,#1a1430,#141a2e);
+  border:1px solid #3a2f5c;border-radius:var(--radius);padding:1.6rem;
+}
+.teacher-panel h3{color:#d6c7ff}
+
+footer{
+  border-top:1px solid var(--line);padding:2.5rem 0;margin-top:2rem;
+  background:rgba(11,16,32,.6);
+}
+.footer-inner{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;align-items:center}
+.footer-brand{font-weight:800}
+.footer-brand small{display:block;font-weight:400;color:var(--text-dim);font-size:.82rem}
+.footer-note{font-size:.85rem;color:var(--text-dim)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="container nav">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">B</div>
+      <div>
+        Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#actividades">Actividades</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- ================= PORTADA ================= -->
+<section class="hero" id="inicio">
+  <div class="container hero-inner">
+    <div>
+      <span class="eyebrow">Capítulo 5 · Bachillerato ecuatoriano</span>
+      <h1>Compiladores e <span>Intérpretes</span></h1>
+      <p class="tagline">
+        ¿Cómo puede una computadora ejecutar instrucciones escritas en Python, Java o C si el
+        procesador trabaja con instrucciones propias de su arquitectura? La respuesta está en
+        los traductores. En este taller descubrirás qué son los compiladores e intérpretes,
+        cómo transforman el código fuente y qué ocurre entre escribir una instrucción y ver el
+        resultado en pantalla.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#objetivo">Comenzar el recorrido →</a>
+        <a class="btn btn-secondary" href="#laboratorio">Ir al laboratorio</a>
+      </div>
+      <p style="margin-top:1.4rem;font-size:.85rem;color:var(--text-dim)">
+        <strong>Bucle creativo</strong> · Aprender · Experimentar · Reflexionar · Crear
+      </p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="code-window">
+        <div class="dots"><span></span><span></span><span></span></div>
+<span class="cmt"># programa.py</span>
+<span class="kw">nombre</span> = <span class="str">"Carlos"</span>
+<span class="fn">print</span>(<span class="str">"Bienvenido"</span>, nombre)
+      </div>
+      <div style="margin-top:.8rem;font-family:var(--mono);font-size:.8rem;color:#c9b3ff">
+        código fuente → bytecode → máquina virtual → resultado
+      </div>
+      <div style="margin-top:.5rem;font-family:var(--mono);font-size:.85rem;color:#7ff0d0">
+        ▶ Bienvenido Carlos
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OBJETIVO ================= -->
+<section class="section" id="objetivo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Objetivo de aprendizaje</span>
+      <h2>¿Qué lograrás al finalizar este taller?</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead">
+        Comprender el funcionamiento de los compiladores e intérpretes, identificar sus
+        características y diferencias, y reconocer cómo permiten transformar y ejecutar
+        programas escritos en lenguajes de alto nivel, mediante el análisis de las etapas de
+        compilación, la comparación de los mecanismos de ejecución de Python, Java, C y
+        JavaScript, y la experimentación con simuladores del proceso de traducción, para
+        reconocer los conceptos de código fuente, código objeto, código máquina, bytecode,
+        máquina virtual y compilación JIT, actuando con rigor técnico, curiosidad y
+        responsabilidad.
+      </p>
+    </div>
+
+    <div class="card reveal" style="margin-top:1.2rem">
+      <h3>Al finalizar este capítulo serás capaz de:</h3>
+      <div class="grid grid-2">
+        <ul>
+          <li>Definir qué son los traductores de lenguajes de programación.</li>
+          <li>Explicar qué es un compilador y cómo funciona.</li>
+          <li>Identificar las características de los intérpretes.</li>
+          <li>Diferenciar los procesos de compilación e interpretación.</li>
+        </ul>
+        <ul>
+          <li>Reconocer los conceptos de código fuente, código objeto, código máquina y bytecode.</li>
+          <li>Comprender la función de las máquinas virtuales.</li>
+          <li>Identificar los mecanismos de ejecución utilizados por Python, Java, C y JavaScript.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPETENCIA ================= -->
+<section class="section" id="competencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Competencia a desarrollar</span>
+      <h2>Competencia digital y pensamiento computacional</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead">
+        <strong>Analiza y compara los mecanismos de traducción y ejecución</strong> de los
+        lenguajes de programación —compilación, interpretación, bytecode y máquinas virtuales—,
+        identificando las etapas del proceso de compilación, las características de los
+        intérpretes y la función de la compilación JIT, y aplica estos conocimientos para
+        explicar cómo un programa escrito en un lenguaje de alto nivel se transforma hasta
+        ejecutarse en el procesador, con responsabilidad ética, rigor técnico y disposición
+        para aprender de los errores.
+      </p>
+      <div class="grid grid-2" style="margin-top:1rem">
+        <div>
+          <h4>Conocimientos conceptuales</h4>
+          <p style="margin-bottom:0">Traductores, compilador, intérprete, código fuente, código objeto, código máquina, bytecode, máquina virtual, compilación JIT.</p>
+        </div>
+        <div>
+          <h4>Habilidades técnicas</h4>
+          <p style="margin-bottom:0">Identificar etapas de compilación, comparar mecanismos de ejecución, reconocer herramientas (GCC, JVM, CPython, V8) y explicar el ciclo de vida de un programa.</p>
+        </div>
+        <div>
+          <h4>Aplicación práctica</h4>
+          <p style="margin-bottom:0">Explicar qué ocurre entre escribir el código y ejecutarlo, y elegir herramientas adecuadas para cada lenguaje.</p>
+        </div>
+        <div>
+          <h4>Responsabilidad y ética digital</h4>
+          <p style="margin-bottom:0">Reconocer la importancia de las herramientas de traducción en la portabilidad y distribución del software.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVACIÓN ================= -->
+<section class="section" id="activacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Activación de conocimientos previos</span>
+      <h2>La pregunta que abre el capítulo</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <p>
+          En el capítulo anterior estudiamos los lenguajes de alto nivel y comprendimos que
+          permiten escribir programas mediante instrucciones relativamente fáciles de entender.
+        </p>
+        <p>
+          Sin embargo, existe una pregunta importante: <strong>¿cómo puede una computadora
+          ejecutar instrucciones escritas en Python, Java o C si el procesador trabaja con
+          instrucciones propias de su arquitectura?</strong>
+        </p>
+        <p>
+          Para resolver este problema se utilizan herramientas de traducción y ejecución, entre
+          las cuales destacan los <strong>compiladores</strong> y los <strong>intérpretes</strong>.
+          Estas herramientas permiten transformar el código fuente en representaciones que
+          pueden ser ejecutadas por una computadora.
+        </p>
+        <p>
+          Cuando escribimos <code>print("Hola, mundo")</code> en Python, la computadora no
+          ejecuta directamente las palabras <code>print</code> y <code>"Hola, mundo"</code> como
+          si fueran instrucciones de su procesador. El entorno de ejecución de Python procesa el
+          código y realiza las operaciones necesarias para mostrar el mensaje.
+        </p>
+      </div>
+      <div class="card reveal">
+        <h3>Pregunta detonante</h3>
+        <p>
+          Si el procesador solo ejecuta instrucciones de su propia arquitectura, ¿qué ocurre
+          entre el momento en que escribes <code>print("Hola")</code> y el momento en que ves
+          el mensaje en pantalla?
+        </p>
+        <div class="micro">
+          <strong>PIENSA UN MOMENTO</strong>
+          Escribe en tu cuaderno tres pasos que crees que ocurren entre escribir un programa en
+          Python y ver su resultado. Luego compáralos con lo que estudiarás en este taller.
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          La diferencia entre compilación e interpretación no es absoluta. Muchos lenguajes
+          modernos utilizan una combinación de técnicas. No es correcto afirmar que todos los
+          lenguajes son exclusivamente compilados o exclusivamente interpretados.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<section class="section" id="diagnostico">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Diagnóstico inicial</span>
+      <h2>¿Cuál es tu punto de partida?</h2>
+      <p class="lead">Responde con sinceridad. Este diagnóstico no tiene calificación punitiva: su único propósito es identificar qué sabes y qué necesitas reforzar.</p>
+    </div>
+
+    <div id="diagnosticoContainer"></div>
+    <div class="card" id="diagnosticoResult" style="display:none">
+      <h3>Interpretación de tu punto de partida</h3>
+      <p id="diagnosticoText"></p>
+      <button class="btn btn-secondary btn-small" id="resetDiagnostico">Volver a intentar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTENIDO ================= -->
+<section class="section" id="contenido">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Contenido y construcción del conocimiento</span>
+      <h2>Los conceptos fundamentales de compiladores e intérpretes</h2>
+      <p class="lead">Recorre cada tema. Cada acordeón contiene definición técnica, explicación sencilla, ejemplos, analogías y errores frecuentes. Ábrelos y explóralos a tu ritmo.</p>
+    </div>
+
+    <!-- 5.3 -->
+    <details class="accordion reveal" open>
+      <summary>1. ¿Qué son los traductores de lenguajes de programación?</summary>
+      <div class="acc-body">
+        <p><strong>Definición:</strong> los traductores son programas informáticos que convierten código escrito en un lenguaje de programación a otra representación o lenguaje.</p>
+        <p><strong>Explicación sencilla:</strong> su función principal es permitir que las instrucciones escritas por los programadores puedan ser procesadas y ejecutadas mediante los mecanismos correspondientes.</p>
+        <h4>Herramientas de traducción y ejecución</h4>
+        <ul>
+          <li>Compiladores.</li>
+          <li>Intérpretes.</li>
+          <li>Ensambladores.</li>
+          <li>Traductores de código fuente.</li>
+          <li>Compiladores de bytecode.</li>
+          <li>Compiladores JIT (Just-In-Time).</li>
+        </ul>
+        <p>Cada herramienta tiene características y objetivos específicos.</p>
+
+        <h4>5.3.1. Función de los traductores</h4>
+        <p>Imaginemos que un programador escribe las siguientes instrucciones:</p>
+        <div class="code-window">
+numero1 = <span class="num">10</span>
+numero2 = <span class="num">20</span>
+resultado = numero1 + numero2
+<span class="fn">print</span>(resultado)
+        </div>
+        <p>El código fuente contiene instrucciones que deben ser analizadas y procesadas por el entorno de Python. De forma general, el proceso puede representarse así:</p>
+        <div class="pipeline">
+          <div class="pipe-step"><span class="num">1</span><div><b>Programador</b><span>Escribe las instrucciones del programa.</span></div></div>
+          <div class="pipe-step"><span class="num">2</span><div><b>Código fuente</b><span>Instrucciones escritas en un lenguaje de programación.</span></div></div>
+          <div class="pipe-step"><span class="num">3</span><div><b>Herramientas de traducción y ejecución</b><span>Compiladores, intérpretes o máquinas virtuales.</span></div></div>
+          <div class="pipe-step"><span class="num">4</span><div><b>Ejecución del programa</b><span>La computadora realiza las operaciones solicitadas.</span></div></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 5.4 -->
+    <details class="accordion reveal">
+      <summary>2. ¿Qué es un compilador?</summary>
+      <div class="acc-body">
+        <p><strong>Definición:</strong> un compilador es un programa informático que traduce el código fuente escrito en un lenguaje de programación a otra representación, como código máquina o código intermedio.</p>
+        <p><strong>Explicación sencilla:</strong> en los procesos tradicionales de compilación, el código fuente se analiza y se transforma antes de ejecutar el programa resultante.</p>
+        <h4>Ejemplo en C</h4>
+        <div class="code-window">
+<span class="cmt">#include &lt;stdio.h&gt;</span>
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">printf</span>(<span class="str">"Hola, mundo\n"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+        </div>
+        <p>Para ejecutarlo, normalmente se utiliza un compilador que transforma el código fuente en código objeto y, posteriormente, un enlazador puede combinarlo con las bibliotecas necesarias para generar un archivo ejecutable.</p>
+
+        <h4>5.4.1. Características de los compiladores</h4>
+        <ol>
+          <li><strong>Traducción:</strong> transforman el código fuente a otra representación.</li>
+          <li><strong>Análisis:</strong> revisan la estructura y las reglas del lenguaje.</li>
+          <li><strong>Detección de errores:</strong> identifican errores sintácticos y otros problemas detectables durante la compilación.</li>
+          <li><strong>Optimización:</strong> pueden mejorar el código generado para obtener una ejecución más eficiente.</li>
+          <li><strong>Generación de resultados:</strong> producen código objeto, código máquina o representaciones intermedias.</li>
+          <li><strong>Preparación para la ejecución:</strong> en muchos entornos, el código generado se enlaza y se prepara para ejecutarse.</li>
+        </ol>
+
+        <h4>5.4.2. ¿Cómo funciona un compilador?</h4>
+        <div class="pipeline">
+          <div class="pipe-step"><span class="num">1</span><div><b>Análisis léxico</b><span>Identifica los elementos básicos del código: palabras clave, identificadores, operadores y números.</span></div></div>
+          <div class="pipe-step"><span class="num">2</span><div><b>Análisis sintáctico</b><span>Comprueba que las instrucciones respeten las reglas gramaticales del lenguaje.</span></div></div>
+          <div class="pipe-step"><span class="num">3</span><div><b>Análisis semántico</b><span>Comprueba aspectos relacionados con el significado: tipos de datos, declaraciones válidas.</span></div></div>
+          <div class="pipe-step"><span class="num">4</span><div><b>Generación de código intermedio</b><span>Produce una representación intermedia que facilita las siguientes etapas.</span></div></div>
+          <div class="pipe-step"><span class="num">5</span><div><b>Optimización</b><span>Aplica transformaciones para mejorar características del código generado, sin cambiar el comportamiento previsto.</span></div></div>
+          <div class="pipe-step"><span class="num">6</span><div><b>Generación de código</b><span>Produce instrucciones para una arquitectura o entorno de ejecución determinado.</span></div></div>
+        </div>
+        <p>Las etapas y su organización pueden variar según el compilador y el lenguaje.</p>
+
+        <h4>5.4.3. Ejemplo de compilación en C</h4>
+        <p>Supongamos que tenemos un archivo llamado <code>programa.c</code>:</p>
+        <div class="code-window">
+<span class="cmt">#include &lt;stdio.h&gt;</span>
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> numero = <span class="num">10</span>;
+    <span class="fn">printf</span>(<span class="str">"El numero es: %d\n"</span>, numero);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+        </div>
+        <p>Si tenemos instalado el compilador GCC, podemos utilizar el siguiente comando:</p>
+        <div class="code-window">gcc programa.c -o programa</div>
+        <p>Este comando solicita al compilador que procese el archivo <code>programa.c</code> y genere un ejecutable llamado <code>programa</code> en sistemas donde esa forma de salida sea válida. En Windows, el resultado puede ser <code>programa.exe</code>. El resultado esperado será:</p>
+        <div class="code-window">El numero es: 10</div>
+
+        <h4>5.4.4. Ventajas de los compiladores</h4>
+        <ul>
+          <li>Permiten generar programas ejecutables.</li>
+          <li>Pueden optimizar el código.</li>
+          <li>Detectan determinados errores antes de ejecutar el programa.</li>
+          <li>Facilitan la distribución de aplicaciones sin entregar necesariamente el código fuente.</li>
+          <li>Pueden generar código máquina adaptado a una arquitectura.</li>
+        </ul>
+
+        <h4>5.4.5. Limitaciones de los compiladores</h4>
+        <ul>
+          <li>El proceso de compilación puede requerir tiempo.</li>
+          <li>Generalmente es necesario volver a compilar después de modificar el código fuente.</li>
+          <li>Los ejecutables pueden depender del sistema operativo y de la arquitectura para los que fueron generados.</li>
+          <li>El proceso puede requerir conocimientos sobre herramientas de compilación, bibliotecas y configuración del entorno.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- 5.5 -->
+    <details class="accordion reveal">
+      <summary>3. ¿Qué es un intérprete?</summary>
+      <div class="acc-body">
+        <p><strong>Definición:</strong> un intérprete es un programa que procesa instrucciones escritas en un lenguaje de programación y las ejecuta mediante un entorno de interpretación.</p>
+        <p><strong>Explicación sencilla:</strong> a diferencia del modelo tradicional de compilación a un ejecutable nativo, un intérprete puede procesar y ejecutar las instrucciones durante el funcionamiento del programa.</p>
+        <h4>Ejemplo en Python</h4>
+        <div class="code-window">
+<span class="kw">nombre</span> = <span class="str">"Carlos"</span>
+<span class="fn">print</span>(<span class="str">"Bienvenido"</span>, nombre)
+        </div>
+        <p>Al ejecutar este programa mediante Python, el entorno de ejecución procesa las instrucciones y muestra el resultado.</p>
+
+        <h4>5.5.1. Características de los intérpretes</h4>
+        <ol>
+          <li><strong>Procesamiento del código:</strong> analizan las instrucciones para determinar cómo ejecutarlas.</li>
+          <li><strong>Ejecución:</strong> realizan las operaciones solicitadas por el programa.</li>
+          <li><strong>Interacción:</strong> algunos intérpretes permiten introducir instrucciones y observar resultados inmediatamente.</li>
+          <li><strong>Detección de errores:</strong> pueden informar errores durante el procesamiento o la ejecución.</li>
+          <li><strong>Entorno de ejecución:</strong> necesitan un programa o sistema compatible que procese las instrucciones.</li>
+          <li><strong>Flexibilidad:</strong> facilitan la experimentación y el desarrollo interactivo.</li>
+        </ol>
+
+        <h4>5.5.2. Ejemplo de interpretación en Python</h4>
+        <p>Podemos ejecutar instrucciones directamente desde el intérprete interactivo de Python. Al abrir una terminal y escribir <code>python</code>, aparece un indicador como <code>&gt;&gt;&gt;</code>:</p>
+        <div class="code-window">
+&gt;&gt;&gt; numero1 = <span class="num">15</span>
+&gt;&gt;&gt; numero2 = <span class="num">25</span>
+&gt;&gt;&gt; resultado = numero1 + numero2
+&gt;&gt;&gt; <span class="fn">print</span>(resultado)
+<span class="num">40</span>
+        </div>
+        <p>También podemos escribir un programa en un archivo <code>suma.py</code> y ejecutarlo con <code>python suma.py</code>:</p>
+        <div class="code-window">
+numero1 = <span class="num">15</span>
+numero2 = <span class="num">25</span>
+resultado = numero1 + numero2
+<span class="fn">print</span>(<span class="str">"Resultado:"</span>, resultado)
+        </div>
+        <p>Resultado: <code>Resultado: 40</code></p>
+
+        <h4>5.5.3. Ventajas de los intérpretes</h4>
+        <ul>
+          <li>Facilitan la experimentación.</li>
+          <li>Permiten ejecutar instrucciones de manera interactiva.</li>
+          <li>Son útiles para aprender programación.</li>
+          <li>Facilitan la detección y corrección de errores durante el desarrollo.</li>
+          <li>Pueden facilitar la ejecución del mismo código en diferentes sistemas compatibles.</li>
+        </ul>
+
+        <h4>5.5.4. Limitaciones de los intérpretes</h4>
+        <ul>
+          <li>Necesitan un entorno de ejecución compatible.</li>
+          <li>Algunas implementaciones pueden presentar menor rendimiento que programas compilados a código máquina nativo.</li>
+          <li>La distribución de aplicaciones puede requerir incluir o instalar el entorno de ejecución.</li>
+          <li>Determinados errores solamente aparecen cuando se ejecutan las instrucciones correspondientes.</li>
+        </ul>
+        <p>No todos los intérpretes funcionan exactamente de la misma manera y existen implementaciones que utilizan técnicas de compilación para mejorar el rendimiento.</p>
+      </div>
+    </details>
+
+    <!-- 5.6 -->
+    <details class="accordion reveal">
+      <summary>4. Diferencias entre compiladores e intérpretes</summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Característica</th><th>Compilador tradicional</th><th>Intérprete</th></tr>
+            <tr><td><strong>Función principal</strong></td><td>Traduce el código a otra representación.</td><td>Procesa y ejecuta instrucciones.</td></tr>
+            <tr><td><strong>Momento de traducción</strong></td><td>Generalmente antes de ejecutar el programa resultante.</td><td>Durante el proceso de ejecución.</td></tr>
+            <tr><td><strong>Resultado</strong></td><td>Puede generar código objeto o ejecutable.</td><td>Puede ejecutar sin generar un ejecutable nativo independiente.</td></tr>
+            <tr><td><strong>Detección de errores</strong></td><td>Detecta muchos errores durante la compilación.</td><td>Puede detectar errores durante el procesamiento o la ejecución.</td></tr>
+            <tr><td><strong>Distribución</strong></td><td>Puede distribuirse un ejecutable.</td><td>Puede necesitarse el entorno de interpretación.</td></tr>
+            <tr><td><strong>Ejemplo típico</strong></td><td>Compilación de C con GCC.</td><td>Ejecución interactiva de Python.</td></tr>
+          </table>
+        </div>
+        <div class="micro warn">
+          <strong>OJO CON ESTO</strong>
+          La diferencia entre compilación e interpretación no es absoluta. Muchos lenguajes
+          modernos utilizan una combinación de técnicas. Por eso, no es correcto afirmar que
+          todos los lenguajes son exclusivamente compilados o exclusivamente interpretados.
+        </div>
+      </div>
+    </details>
+
+    <!-- 5.7 -->
+    <details class="accordion reveal">
+      <summary>5. Código fuente, código objeto, código máquina y bytecode</summary>
+      <div class="acc-body">
+        <h4>5.7.1. Código fuente</h4>
+        <p>Es el conjunto de instrucciones que escribe el programador utilizando un lenguaje de programación.</p>
+        <div class="code-window">
+numero = <span class="num">10</span>
+<span class="fn">print</span>(numero)
+        </div>
+
+        <h4>5.7.2. Código objeto</h4>
+        <p>Es el resultado de una etapa de compilación que contiene instrucciones en una representación destinada a un proceso posterior de enlazado o preparación para la ejecución. Por ejemplo, un compilador de C puede generar un archivo objeto con extensión <code>.o</code> o <code>.obj</code>. Este archivo no siempre puede ejecutarse directamente, porque puede necesitar otros componentes.</p>
+
+        <h4>5.7.3. Código máquina</h4>
+        <p>Es una representación de instrucciones codificadas que puede ejecutar directamente un procesador compatible. Se encuentra estrechamente relacionado con la arquitectura del procesador.</p>
+
+        <h4>5.7.4. Bytecode</h4>
+        <p>Es una representación intermedia de instrucciones diseñada para ser procesada por una máquina virtual o entorno de ejecución.</p>
+        <ul>
+          <li>Java genera bytecode que ejecuta la máquina virtual Java.</li>
+          <li>CPython utiliza bytecode para ejecutar programas Python.</li>
+          <li>Otros entornos utilizan representaciones intermedias con características particulares.</li>
+        </ul>
+
+        <h4>5.7.5. Tabla comparativa</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Tipo de código</th><th>Descripción</th><th>Ejemplo</th></tr>
+            <tr><td><strong>Código fuente</strong></td><td>Instrucciones escritas por el programador.</td><td><code>print("Hola")</code></td></tr>
+            <tr><td><strong>Código objeto</strong></td><td>Resultado intermedio de la compilación.</td><td>Archivo <code>.o</code></td></tr>
+            <tr><td><strong>Código máquina</strong></td><td>Instrucciones ejecutables por un procesador compatible.</td><td>Instrucciones binarias de una arquitectura</td></tr>
+            <tr><td><strong>Bytecode</strong></td><td>Representación intermedia para una máquina virtual.</td><td>Bytecode de Java o CPython</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- 5.8 -->
+    <details class="accordion reveal">
+      <summary>6. ¿Qué es una máquina virtual?</summary>
+      <div class="acc-body">
+        <p><strong>Definición:</strong> una máquina virtual es un entorno de software que proporciona un sistema de ejecución capaz de procesar instrucciones de una plataforma virtual.</p>
+        <p><strong>Explicación sencilla:</strong> permite ejecutar programas sin que el código tenga que estar escrito directamente para las instrucciones nativas del procesador. Un ejemplo importante es la máquina virtual Java, conocida como JVM (Java Virtual Machine).</p>
+
+        <h4>5.8.1. Funcionamiento de la máquina virtual Java</h4>
+        <ol>
+          <li>El programador escribe el código fuente en un archivo <code>.java</code>.</li>
+          <li>El compilador <code>javac</code> transforma el código fuente en bytecode.</li>
+          <li>El bytecode se almacena normalmente en un archivo <code>.class</code>.</li>
+          <li>La JVM carga y ejecuta las instrucciones.</li>
+          <li>La JVM puede interpretar bytecode o compilar partes mediante JIT para ejecutarlas de manera más eficiente.</li>
+        </ol>
+        <div class="pipeline">
+          <div class="pipe-step"><span class="num">1</span><div><b>Código fuente Java</b><span>Programa.java</span></div></div>
+          <div class="pipe-step"><span class="num">2</span><div><b>Compilador javac</b><span>Traducción del código fuente</span></div></div>
+          <div class="pipe-step"><span class="num">3</span><div><b>Bytecode</b><span>Archivo .class</span></div></div>
+          <div class="pipe-step"><span class="num">4</span><div><b>Máquina virtual Java (JVM)</b><span>Interpretación y compilación JIT, según la implementación</span></div></div>
+          <div class="pipe-step"><span class="num">5</span><div><b>Sistema operativo y procesador</b><span>Ejecución final</span></div></div>
+        </div>
+
+        <h4>5.8.2. Ventajas de las máquinas virtuales</h4>
+        <ul>
+          <li>Facilitan la portabilidad del bytecode.</li>
+          <li>Proporcionan un entorno de ejecución controlado.</li>
+          <li>Pueden administrar recursos y memoria.</li>
+          <li>Permiten aplicar mecanismos de seguridad.</li>
+          <li>Pueden optimizar la ejecución mediante compilación JIT.</li>
+        </ul>
+
+        <h4>5.8.3. Diferencia entre máquina virtual y máquina física</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Máquina física</th><th>Máquina virtual de software</th></tr>
+            <tr><td>Está formada por componentes físicos.</td><td>Es un entorno implementado mediante software.</td></tr>
+            <tr><td>Incluye procesador, memoria y dispositivos.</td><td>Proporciona una plataforma virtual de ejecución.</td></tr>
+            <tr><td>Ejecuta instrucciones nativas.</td><td>Procesa instrucciones de una plataforma virtual.</td></tr>
+            <tr><td>Es un equipo real.</td><td>Puede funcionar dentro de un equipo real.</td></tr>
+          </table>
+        </div>
+        <p>En este capítulo nos referimos principalmente a máquinas virtuales de lenguaje, como la JVM, y no a máquinas virtuales completas que emulan una computadora y ejecutan sistemas operativos.</p>
+      </div>
+    </details>
+
+    <!-- 5.9 -->
+    <details class="accordion reveal">
+      <summary>7. Compilación e interpretación en diferentes lenguajes</summary>
+      <div class="acc-body">
+        <h4>5.9.1. Python</h4>
+        <p>La implementación CPython, que es la más utilizada, realiza un proceso que incluye:</p>
+        <ol>
+          <li>Lectura del código fuente.</li>
+          <li>Análisis del programa.</li>
+          <li>Generación de bytecode.</li>
+          <li>Ejecución del bytecode mediante la máquina virtual de Python.</li>
+        </ol>
+
+        <h4>5.9.2. Java</h4>
+        <p>Java utiliza habitualmente un compilador que genera bytecode. El compilador <code>javac</code> genera bytecode que posteriormente puede ejecutarse mediante la JVM.</p>
+
+        <h4>5.9.3. C</h4>
+        <p>C utiliza normalmente compiladores que generan código objeto y, posteriormente, archivos ejecutables. El compilador transforma el código fuente en instrucciones adecuadas para la plataforma de destino.</p>
+
+        <h4>5.9.4. JavaScript</h4>
+        <p>JavaScript se ejecuta mediante motores especializados, como V8 o SpiderMonkey. Estos motores utilizan diferentes técnicas, que pueden incluir análisis del código, generación de representaciones internas, interpretación, compilación JIT y optimización durante la ejecución. Por eso, los motores modernos de JavaScript combinan mecanismos de interpretación y compilación.</p>
+
+        <h4>5.9.5. Comparación general</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Lenguaje</th><th>Mecanismo habitual</th><th>Herramienta o entorno</th></tr>
+            <tr><td><strong>Python</strong></td><td>Bytecode y máquina virtual</td><td>CPython</td></tr>
+            <tr><td><strong>Java</strong></td><td>Bytecode y JVM</td><td>javac y JVM</td></tr>
+            <tr><td><strong>C</strong></td><td>Compilación a código nativo</td><td>GCC, Clang</td></tr>
+            <tr><td><strong>JavaScript</strong></td><td>Interpretación y compilación JIT</td><td>V8, SpiderMonkey</td></tr>
+            <tr><td><strong>C#</strong></td><td>IL y entorno de ejecución</td><td>.NET CLR</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- 5.10 -->
+    <details class="accordion reveal">
+      <summary>8. Compilación Just-In-Time (JIT)</summary>
+      <div class="acc-body">
+        <p><strong>Definición:</strong> la compilación JIT (Just-In-Time) es una técnica que permite compilar determinadas partes de un programa durante su ejecución.</p>
+        <p><strong>Explicación sencilla:</strong> en lugar de traducir necesariamente todo el programa a código máquina antes de ejecutarlo, el entorno puede identificar las instrucciones que se utilizan con frecuencia y generar versiones optimizadas para la arquitectura del equipo. Por ejemplo, la JVM puede utilizar un compilador JIT para mejorar el rendimiento de determinadas partes de un programa Java.</p>
+        <h4>Características de la compilación JIT</h4>
+        <ul>
+          <li>Se realiza durante la ejecución del programa.</li>
+          <li>Puede optimizar instrucciones utilizadas frecuentemente.</li>
+          <li>Puede mejorar el rendimiento.</li>
+          <li>Requiere recursos adicionales durante el proceso de compilación.</li>
+          <li>Es utilizada por diferentes motores y entornos modernos.</li>
+        </ul>
+        <h4>Diferencia entre compilación tradicional y JIT</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Compilación tradicional</th><th>Compilación JIT</th></tr>
+            <tr><td>Generalmente ocurre antes de ejecutar el programa resultante.</td><td>Ocurre durante la ejecución.</td></tr>
+            <tr><td>Puede generar un ejecutable nativo.</td><td>Puede generar código máquina optimizado en tiempo de ejecución.</td></tr>
+            <tr><td>El resultado puede distribuirse para una plataforma específica.</td><td>El entorno realiza la compilación en la plataforma donde se ejecuta.</td></tr>
+            <tr><td>Es habitual en C y C++.</td><td>Se utiliza, por ejemplo, en JVM y motores JavaScript.</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- 5.11 -->
+    <details class="accordion reveal">
+      <summary>9. Herramientas de programación y ejecución</summary>
+      <div class="acc-body">
+        <div class="grid grid-2">
+          <div class="card"><h4>Thonny</h4><p>Entorno de desarrollo integrado especialmente apropiado para principiantes que aprenden Python. Permite escribir, ejecutar y depurar programas.</p></div>
+          <div class="card"><h4>Visual Studio Code</h4><p>Editor de código que admite diferentes lenguajes mediante extensiones y herramientas adicionales.</p></div>
+          <div class="card"><h4>GCC</h4><p>Colección de compiladores que permite trabajar con C, C++ y otros lenguajes.</p></div>
+          <div class="card"><h4>JDK</h4><p>Kit de desarrollo de Java que incluye herramientas para compilar y desarrollar aplicaciones Java.</p></div>
+        </div>
+        <h4>5.11.1. Diferencia entre editor, IDE y compilador</h4>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Herramienta</th><th>Función</th></tr>
+            <tr><td><strong>Editor de código</strong></td><td>Permite escribir y modificar programas.</td></tr>
+            <tr><td><strong>IDE</strong></td><td>Integra herramientas para editar, ejecutar y depurar programas.</td></tr>
+            <tr><td><strong>Compilador</strong></td><td>Traduce el código fuente a otra representación.</td></tr>
+            <tr><td><strong>Intérprete</strong></td><td>Procesa y ejecuta instrucciones.</td></tr>
+            <tr><td><strong>Depurador</strong></td><td>Permite examinar la ejecución y localizar errores.</td></tr>
+          </table>
+        </div>
+        <p>Un IDE puede integrar un compilador o intérprete, pero no es lo mismo que esas herramientas.</p>
+      </div>
+    </details>
+
+    <!-- 5.12 -->
+    <details class="accordion reveal">
+      <summary>10. Ejemplo práctico: ejecutar un programa en Python</summary>
+      <div class="acc-body">
+        <p><strong>Objetivo:</strong> crear un programa que calcule el área de un rectángulo.</p>
+        <p><strong>Paso 1.</strong> Abrir Thonny.</p>
+        <p><strong>Paso 2.</strong> Escribir el código:</p>
+        <div class="code-window">
+<span class="fn">print</span>(<span class="str">"CÁLCULO DEL ÁREA DE UN RECTÁNGULO"</span>)
+base = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Ingrese la base: "</span>))
+altura = <span class="fn">float</span>(<span class="fn">input</span>(<span class="str">"Ingrese la altura: "</span>))
+area = base * altura
+<span class="fn">print</span>(<span class="str">"El área es:"</span>, area)
+        </div>
+        <p><strong>Paso 3.</strong> Guardar el archivo como <code>area_rectangulo.py</code>.</p>
+        <p><strong>Paso 4.</strong> Presionar el botón de ejecución de Thonny.</p>
+        <p><strong>Paso 5.</strong> Introducir los datos:</p>
+        <div class="code-window">
+CÁLCULO DEL ÁREA DE UN RECTÁNGULO
+Ingrese la base: 8
+Ingrese la altura: 5
+El área es: 40.0
+        </div>
+        <p><strong>Paso 6. Analizar el proceso:</strong></p>
+        <ol>
+          <li>¿Qué representa el archivo <code>.py</code>?</li>
+          <li>¿Qué herramienta procesa el código?</li>
+          <li>¿Qué función cumple el entorno de ejecución de Python?</li>
+          <li>¿Qué ocurre si escribimos incorrectamente una instrucción?</li>
+          <li>¿Por qué no necesitamos escribir directamente instrucciones binarias?</li>
+        </ol>
+      </div>
+    </details>
+
+    <!-- Glosario -->
+    <details class="accordion reveal">
+      <summary>Glosario de términos</summary>
+      <div class="acc-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Término</th><th>Definición</th></tr>
+            <tr><td><strong>Bytecode</strong></td><td>Representación intermedia de instrucciones destinada a un entorno de ejecución.</td></tr>
+            <tr><td><strong>Código fuente</strong></td><td>Programa escrito por el programador.</td></tr>
+            <tr><td><strong>Código máquina</strong></td><td>Instrucciones ejecutables por un procesador compatible.</td></tr>
+            <tr><td><strong>Código objeto</strong></td><td>Resultado de una etapa de compilación que puede requerir enlazado.</td></tr>
+            <tr><td><strong>Compilador</strong></td><td>Programa que traduce código fuente a otra representación.</td></tr>
+            <tr><td><strong>Compilación JIT</strong></td><td>Traducción de código durante la ejecución del programa.</td></tr>
+            <tr><td><strong>Depurador</strong></td><td>Herramienta que permite examinar la ejecución y localizar errores.</td></tr>
+            <tr><td><strong>Enlazador</strong></td><td>Herramienta que combina archivos objeto y bibliotecas para generar un resultado ejecutable.</td></tr>
+            <tr><td><strong>IDE</strong></td><td>Entorno integrado de desarrollo.</td></tr>
+            <tr><td><strong>Intérprete</strong></td><td>Programa que procesa y ejecuta instrucciones.</td></tr>
+            <tr><td><strong>JVM</strong></td><td>Máquina virtual utilizada para ejecutar bytecode de Java.</td></tr>
+            <tr><td><strong>Máquina virtual</strong></td><td>Entorno de software que proporciona una plataforma de ejecución.</td></tr>
+            <tr><td><strong>Optimización</strong></td><td>Transformación que busca mejorar el rendimiento u otras características del programa.</td></tr>
+            <tr><td><strong>Traductor</strong></td><td>Herramienta que transforma código de una representación a otra.</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<!-- ================= ACTIVIDADES ================= -->
+<section class="section" id="actividades">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Desarrollo de las actividades</span>
+      <h2>Actividades de aprendizaje mediante ERCA</h2>
+      <p class="lead">La metodología ERCA organiza el aprendizaje en cuatro etapas: Experiencia, Reflexión, Conceptualización y Aplicación.</p>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <span class="tag">E — Experiencia</span>
+        <h3 style="margin-top:.7rem">Actividad: ¿Cómo se ejecuta un programa?</h3>
+        <p>Observa los siguientes ejemplos:</p>
+        <div class="code-window" style="margin-top:.5rem">
+<span class="fn">print</span>(<span class="str">"Hola, estudiantes"</span>)
+        </div>
+        <div class="code-window" style="margin-top:.5rem">
+<span class="cmt">#include &lt;stdio.h&gt;</span>
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="fn">printf</span>(<span class="str">"Hola, estudiantes\n"</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+        </div>
+        <p style="margin-top:.6rem">Responde:</p>
+        <ol>
+          <li>¿Qué lenguaje se utiliza en cada ejemplo?</li>
+          <li>¿Qué resultado producen los programas?</li>
+          <li>¿Qué herramienta necesita cada lenguaje para ejecutar el código?</li>
+          <li>¿Por qué el procesador necesita instrucciones que pueda ejecutar?</li>
+        </ol>
+      </div>
+      <div class="card reveal">
+        <span class="tag">R — Reflexión</span>
+        <h3 style="margin-top:.7rem">Analiza las siguientes preguntas</h3>
+        <ol>
+          <li>¿Qué ventajas ofrece un compilador?</li>
+          <li>¿Por qué un intérprete resulta útil para aprender programación?</li>
+          <li>¿Es correcto afirmar que todos los lenguajes interpretados son lentos?</li>
+          <li>¿Qué relación existe entre una máquina virtual y el bytecode?</li>
+          <li>¿Por qué algunos lenguajes utilizan mecanismos híbridos?</li>
+        </ol>
+      </div>
+      <div class="card reveal">
+        <span class="tag">C — Conceptualización</span>
+        <h3 style="margin-top:.7rem">Organizador gráfico</h3>
+        <p>Elabora un mapa conceptual que incluya: traductores, compiladores, intérpretes, código fuente, código objeto, código máquina, bytecode, máquina virtual y compilación JIT. Establece las relaciones entre estos conceptos.</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">A — Aplicación</span>
+        <h3 style="margin-top:.7rem">Actividades prácticas</h3>
+        <ol>
+          <li><strong>Ejecución de Python:</strong> abre Thonny, escribe un programa que muestre tu nombre, guárdalo, ejecútalo y explica qué herramienta permitió procesar el código.</li>
+          <li><strong>Identificación de errores:</strong> analiza <code>numero = 10</code> / <code>print(numero</code>. ¿Existe un error? ¿En qué línea? ¿Qué tipo de error se presenta? ¿Cómo se corrige?</li>
+          <li><strong>Comparación de lenguajes:</strong> investiga cómo se ejecutan programas en Python, Java y C. Elabora una tabla con columnas: Lenguaje, Herramienta, Representación generada, Entorno de ejecución.</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem" class="reveal">Actividad grupal: El proceso de traducción de un programa</h3>
+    <div class="card reveal">
+      <p><strong>Situación problemática:</strong> un equipo de estudiantes debe explicar cómo una computadora ejecuta un programa escrito en un lenguaje de alto nivel.</p>
+      <p><strong>Instrucciones:</strong></p>
+      <ol>
+        <li>Formen equipos de cuatro estudiantes.</li>
+        <li>Asignen a cada integrante un concepto: código fuente, compilador, intérprete y máquina virtual.</li>
+        <li>Investiguen la función de cada elemento.</li>
+        <li>Elaboren un esquema que represente el proceso de traducción y ejecución.</li>
+        <li>Presenten un ejemplo utilizando Python o Java.</li>
+      </ol>
+      <p><strong>Producto final:</strong> infografía o presentación digital sobre el funcionamiento de los compiladores e intérpretes.</p>
+      <div class="micro warn">
+        <strong>RETO RÁPIDO</strong>
+        Usa el simulador de compilación del laboratorio para observar las etapas. Luego
+        compáralo con el esquema que elaboró tu equipo. ¿Qué etapas añadirías?
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem" class="reveal">Preguntas de reflexión</h3>
+    <div class="card reveal">
+      <ol>
+        <li>¿Qué es un compilador?</li>
+        <li>¿Qué es un intérprete?</li>
+        <li>¿Cuál es la principal diferencia entre ambos?</li>
+        <li>¿Qué función cumple el código fuente?</li>
+        <li>¿Por qué se utiliza el código objeto?</li>
+        <li>¿Qué es el bytecode?</li>
+        <li>¿Qué función tiene la JVM?</li>
+        <li>¿Qué significa compilación JIT?</li>
+        <li>¿Por qué los lenguajes modernos pueden combinar compilación e interpretación?</li>
+        <li>¿Qué herramienta utilizarías para comenzar a programar en Python y por qué?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LABORATORIO ================= -->
+<section class="section" id="laboratorio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Laboratorio práctico</span>
+      <h2>Simulador de compilación · Comparador de mecanismos de ejecución</h2>
+      <p class="lead">Dos laboratorios para experimentar con el proceso de traducción y con los mecanismos de ejecución de los lenguajes. No ejecutan código real: analizan y muestran el recorrido didáctico.</p>
+    </div>
+
+    <!-- LAB 1: simulador de compilación -->
+    <div class="lab reveal">
+      <h3>Laboratorio 1 · Simulador del proceso de compilación</h3>
+      <p><strong>Contextualización:</strong> un compilador moderno realiza varias etapas para traducir un programa: análisis léxico, sintáctico, semántico, generación de código intermedio, optimización y generación de código.</p>
+      <p><strong>Objetivo:</strong> observar cómo un programa sencillo recorre esas etapas y qué se produce en cada una.</p>
+
+      <div class="lab-grid" style="margin-top:1rem">
+        <div>
+          <label for="langSelect">Lenguaje del programa</label>
+          <select id="langSelect">
+            <option value="c">C (compilación a código nativo)</option>
+            <option value="java">Java (bytecode + JVM)</option>
+            <option value="python">Python (bytecode + máquina virtual)</option>
+          </select>
+          <label for="srcCode" style="margin-top:.8rem">Código fuente</label>
+          <textarea id="srcCode" aria-label="Código fuente">#include <stdio.h>
+int main() {
+    int numero = 10;
+    printf("El numero es: %d\n", numero);
+    return 0;
+}</textarea>
+          <div class="lab-controls">
+            <button class="btn btn-primary btn-small" id="compileRun">▶ Simular compilación</button>
+            <button class="btn btn-secondary btn-small" id="compileReset">↺ Restablecer</button>
+          </div>
+        </div>
+        <div>
+          <h4>Etapas del proceso</h4>
+          <div class="lab-output" id="compileOutput" aria-live="polite">Selecciona un lenguaje, escribe un programa y presiona «Simular compilación».</div>
+        </div>
+      </div>
+
+      <div class="micro warn" style="margin-top:1rem">
+        <strong>OJO CON ESTO</strong>
+        Este simulador es didáctico. No ejecuta código real ni genera archivos ejecutables. Su
+        propósito es mostrar el recorrido conceptual: código fuente → etapas → representación
+        resultante → ejecución.
+      </div>
+
+      <h4 style="margin-top:1.2rem">Preguntas de análisis</h4>
+      <ul>
+        <li>¿Qué diferencia hay entre la representación generada para C y la generada para Java?</li>
+        <li>¿Por qué Python genera bytecode y no código máquina directamente?</li>
+        <li>¿En qué etapa se detectaría un paréntesis sin cerrar? ¿Y una suma donde debería haber una multiplicación?</li>
+      </ul>
+    </div>
+
+    <!-- LAB 2: comparador de mecanismos -->
+    <div class="lab reveal">
+      <h3>Laboratorio 2 · Comparador de mecanismos de ejecución</h3>
+      <p><strong>Contextualización:</strong> los lenguajes de programación pueden utilizar diferentes mecanismos de traducción y ejecución.</p>
+      <p><strong>Objetivo:</strong> relacionar cada lenguaje con su mecanismo habitual, la representación que genera y el entorno que lo ejecuta.</p>
+
+      <div style="margin-top:1rem">
+        <label for="execLang">Selecciona un lenguaje</label>
+        <select id="execLang">
+          <option value="python">Python</option>
+          <option value="java">Java</option>
+          <option value="c">C</option>
+          <option value="javascript">JavaScript</option>
+          <option value="csharp">C#</option>
+        </select>
+        <div class="lab-controls">
+          <button class="btn btn-primary btn-small" id="execRun">Mostrar mecanismo</button>
+        </div>
+        <div class="lab-output" id="execOutput" style="margin-top:.8rem;min-height:140px" aria-live="polite">Selecciona un lenguaje y presiona «Mostrar mecanismo».</div>
+      </div>
+
+      <div class="micro" style="margin-top:1rem">
+        <strong>PIENSA UN MOMENTO</strong>
+        ¿Por qué Java puede ejecutarse en diferentes sistemas operativos sin recompilar? ¿Qué
+        papel cumple la JVM en esa portabilidad?
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESAFÍO INTEGRADOR ================= -->
+<section class="section" id="desafio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Desafío integrador</span>
+      <h2>Proyecto: Infografía del ciclo de vida de un programa</h2>
+    </div>
+    <div class="card reveal">
+      <div class="grid grid-2">
+        <div>
+          <h4>Nombre</h4>
+          <p><strong>“Del código a la ejecución”</strong> — infografía que explica cómo un programa escrito en un lenguaje de alto nivel se transforma hasta ejecutarse.</p>
+          <h4>Problema</h4>
+          <p>Muchas personas usan aplicaciones sin comprender qué ocurre entre escribir el código y ver el resultado. Los estudiantes de tu institución necesitan una explicación clara y visual de ese proceso.</p>
+          <h4>Objetivo</h4>
+          <p>Elaborar una infografía que represente el ciclo de vida de un programa en un lenguaje elegido (Python, Java o C), identificando las etapas de traducción, las representaciones generadas y el entorno de ejecución.</p>
+        </div>
+        <div>
+          <h4>Producto esperado</h4>
+          <ul>
+            <li>Infografía o presentación digital.</li>
+            <li>Esquema del proceso con etapas y representaciones.</li>
+            <li>Ejemplo de código fuente comentado.</li>
+            <li>Explicación de las diferencias con otro lenguaje.</li>
+            <li>Reflexión sobre la compilación JIT y los mecanismos híbridos.</li>
+          </ul>
+          <h4>Requisitos técnicos</h4>
+          <ul>
+            <li>Identificar al menos cinco etapas del proceso.</li>
+            <li>Distinguir código fuente, código objeto, código máquina y bytecode (según corresponda).</li>
+            <li>Mencionar el entorno o herramienta que ejecuta el código.</li>
+            <li>Explicar al menos una ventaja y una limitación del mecanismo elegido.</li>
+          </ul>
+        </div>
+      </div>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Elige un lenguaje de alto nivel (Python, Java o C).</li>
+        <li>Investiga y representa el proceso desde el código fuente hasta la ejecución.</li>
+        <li>Identifica las representaciones generadas en cada etapa.</li>
+        <li>Explica el papel del compilador, intérprete o máquina virtual según corresponda.</li>
+        <li>Compara brevemente con otro lenguaje que use un mecanismo diferente.</li>
+        <li>Incluye una reflexión sobre la compilación JIT y los mecanismos híbridos.</li>
+      </ol>
+      <h4>Evidencias</h4>
+      <ul>
+        <li>Infografía completa.</li>
+        <li>Ejemplo de código comentado.</li>
+        <li>Reflexión metacognitiva final.</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Se valoran la comprensión de compiladores, la comprensión de intérpretes, la diferenciación entre mecanismos, la actividad práctica y el trabajo colaborativo. Consulta la rúbrica de la sección siguiente.</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul>
+        <li>¿Qué fue lo más difícil de representar en tu infografía y cómo lo resolviste?</li>
+        <li>¿Qué error cometiste al identificar una etapa y cómo lo corregiste?</li>
+        <li>¿Cómo aplicarías este conocimiento para explicar el funcionamiento de una aplicación que usas a diario?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVALUACIÓN FINAL ================= -->
+<section class="section" id="evaluacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Evaluación lúdica final</span>
+      <h2>Pon a prueba tu comprensión</h2>
+      <p class="lead">Cinco preguntas, cuatro alternativas cada una, una sola respuesta correcta. Recibirás retroalimentación inmediata y no podrás avanzar sin responder.</p>
+    </div>
+    <div class="final-quiz reveal" id="finalQuiz"></div>
+  </div>
+</section>
+
+<!-- ================= RÚBRICA ================= -->
+<section class="section" id="rubrica">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Rúbrica de evaluación por competencias</span>
+      <h2>Criterios para orientar tu mejora</h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="rubric-table">
+        <tr>
+          <th>Criterio</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td>Comprensión de compiladores (20 %)</td>
+          <td>Explica claramente su funcionamiento y etapas.</td>
+          <td>Reconoce su función principal.</td>
+          <td>Presenta algunas confusiones.</td>
+          <td>No identifica su función.</td>
+        </tr>
+        <tr>
+          <td>Comprensión de intérpretes (20 %)</td>
+          <td>Explica correctamente su funcionamiento.</td>
+          <td>Identifica sus características principales.</td>
+          <td>Necesita orientación.</td>
+          <td>Presenta dificultades conceptuales.</td>
+        </tr>
+        <tr>
+          <td>Diferenciación (20 %)</td>
+          <td>Compara correctamente los mecanismos.</td>
+          <td>Identifica varias diferencias.</td>
+          <td>Reconoce pocas diferencias.</td>
+          <td>No logra diferenciarlos.</td>
+        </tr>
+        <tr>
+          <td>Actividad práctica (25 %)</td>
+          <td>Ejecuta correctamente los programas.</td>
+          <td>Ejecuta programas con errores menores.</td>
+          <td>Necesita ayuda frecuente.</td>
+          <td>No logra ejecutar los programas.</td>
+        </tr>
+        <tr>
+          <td>Trabajo colaborativo (15 %)</td>
+          <td>Participa y aporta al equipo.</td>
+          <td>Participa adecuadamente.</td>
+          <td>Participa ocasionalmente.</td>
+          <td>Presenta poca participación.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CIERRE ================= -->
+<section class="section" id="cierre">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Cierre pedagógico</span>
+      <h2>Lo que te llevas de este taller</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card reveal">
+        <h3>Síntesis conceptual</h3>
+        <ul>
+          <li>Un compilador transforma el código fuente en otra representación, como código objeto, código máquina o código intermedio.</li>
+          <li>Un intérprete procesa y ejecuta instrucciones mediante un entorno de interpretación.</li>
+          <li>Código fuente: instrucciones escritas por el programador.</li>
+          <li>Código objeto: resultado intermedio de la compilación.</li>
+          <li>Código máquina: instrucciones que puede ejecutar un procesador compatible.</li>
+          <li>Bytecode: representación intermedia utilizada por una máquina virtual.</li>
+          <li>La máquina virtual proporciona un entorno para ejecutar instrucciones de una plataforma virtual. Ejemplo: la JVM de Java.</li>
+          <li>La compilación JIT permite traducir y optimizar determinadas partes de un programa durante su ejecución.</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <h3>Habilidades desarrolladas</h3>
+        <ul>
+          <li>Identificación de las etapas de compilación.</li>
+          <li>Comparación entre compiladores e intérpretes.</li>
+          <li>Distinción entre código fuente, objeto, máquina y bytecode.</li>
+          <li>Comprensión de la función de las máquinas virtuales.</li>
+          <li>Reconocimiento de los mecanismos de ejecución de Python, Java, C y JavaScript.</li>
+          <li>Explicación del ciclo de vida de un programa.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:1.2rem">
+      <h3>Actividad de transferencia</h3>
+      <p>Elige una aplicación o programa que uses a diario. Investiga en qué lenguaje pudo haber sido desarrollado y qué mecanismo de ejecución utiliza (compilación, interpretación, bytecode o JIT). Explica el recorrido desde el código fuente hasta la ejecución. Comparte tu análisis con tu docente.</p>
+      <div class="micro ok">
+        <strong>MENSAJE INSPIRADOR</strong>
+        La programación no termina cuando se escribe el código: también es necesario comprender
+        cómo se procesa, cómo se ejecuta y cómo se puede mejorar. Comprender los compiladores,
+        intérpretes y máquinas virtuales te permite conocer mejor el funcionamiento interno de
+        los lenguajes y desarrollar una visión más completa del ciclo de vida de un programa.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIARIO ================= -->
+<section class="section" id="diario">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Diario de aprendizaje</span>
+      <h2>Reflexiona sobre tu proceso</h2>
+      <p class="lead">Este espacio es voluntario y privado. No se almacena ningún dato personal; tus respuestas quedan solo en tu dispositivo.</p>
+    </div>
+    <div class="card diary reveal">
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d4">¿Qué puedo mejorar?</label>
+      <textarea id="d4" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d5" placeholder="Escribe aquí tu reflexión..."></textarea>
+      <button class="btn btn-secondary btn-small" id="saveDiary">Guardar en mi dispositivo</button>
+      <span id="diaryStatus" style="font-size:.85rem;color:var(--ok);margin-left:.6rem"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL DOCENTE ================= -->
+<section class="section" id="docente">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Recursos de apoyo para el docente</span>
+      <h2>Panel docente</h2>
+    </div>
+    <div class="teacher-panel reveal">
+      <h3>Orientaciones metodológicas</h3>
+      <p><strong>Propósito:</strong> que el estudiante comprenda qué son los compiladores e intérpretes, diferencie sus mecanismos, reconozca las representaciones del código y explique el ciclo de vida de un programa.</p>
+      <p><strong>Recomendaciones:</strong> acompaña la exploración con preguntas guía; promueve que cada estudiante explique con sus propias palabras qué ocurre entre escribir el código y ejecutarlo; utiliza los laboratorios para que experimenten con las etapas y con los mecanismos de ejecución; conecta los conceptos con herramientas reales como Thonny, GCC o la JVM.</p>
+
+      <h3>Planificación sugerida</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Momento</th><th>Recursos</th><th>Tiempo estimado</th></tr>
+          <tr><td>Activación y diagnóstico</td><td>Portada, situación de la pregunta inicial, diagnóstico inicial</td><td>1 hora</td></tr>
+          <tr><td>Contenido y construcción</td><td>Acordeones temáticos, microaprendizajes, pipeline de compilación</td><td>2–3 horas</td></tr>
+          <tr><td>Actividades ERCA y prácticas</td><td>Actividades individuales y grupales</td><td>2 horas</td></tr>
+          <tr><td>Laboratorios</td><td>Simulador de compilación y comparador de mecanismos</td><td>1–2 horas</td></tr>
+          <tr><td>Desafío integrador</td><td>Proyecto “Del código a la ejecución”</td><td>2–3 horas</td></tr>
+          <tr><td>Evaluación y cierre</td><td>Cuestionario final, rúbrica, diario</td><td>1 hora</td></tr>
+        </table>
+      </div>
+
+      <h3>Evaluación</h3>
+      <p>Utiliza la rúbrica de competencias de esta página y el cuestionario final como evidencia de comprensión. Recuerda que la evaluación formativa (diagnóstico, microaprendizajes, laboratorios) orienta la mejora y no debe tener carácter punitivo.</p>
+
+      <h3>Adaptaciones</h3>
+      <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong> trabaja con el ejemplo de C y GCC paso a paso, ofrece plantillas de comparación y permite que primero describan oralmente la diferencia entre compilador e intérprete antes de escribirla.</p>
+      <p><strong>Para contextos con conectividad limitada:</strong> imprime los acordeones y los laboratorios en versión papel; el simulador de compilación puede reemplazarse con un esquema impreso de etapas y el comparador con una tabla de mecanismos.</p>
+
+      <h3>Recomendaciones y extensiones</h3>
+      <p>Como continuación, propone la introducción a variables, operadores, estructuras condicionales, ciclos y funciones en Python. Conecta con Matemáticas (operaciones y optimización), Lengua y Literatura (redacción de explicaciones técnicas), Ciencias Sociales (evolución tecnológica) y Emprendimiento (selección de herramientas y distribución de software).</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      Bucle creativo
+      <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+    </div>
+    <div class="footer-note">
+      Diseñado por: Edwin Méndez J.
+      <br>Compiladores e Intérpretes · Bachillerato ecuatoriano
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   BUCLE CREATIVO — Lógica de interacción (Capítulo 5)
+   ============================================================ */
+
+/* ---------- Barra de progreso de lectura ---------- */
+(function(){
+  const bar = document.getElementById('progress-bar');
+  const update = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    bar.style.width = pct + '%';
+  };
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
+
+/* ---------- Menú móvil ---------- */
+(function(){
+  const toggle = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+    toggle.textContent = open ? '✕' : '☰';
+  });
+  links.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.textContent = '☰';
+    });
+  });
+})();
+
+/* ---------- Animación de aparición (reveal) ---------- */
+(function(){
+  const items = document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){
+    items.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, {threshold:.12});
+  items.forEach(el => obs.observe(el));
+})();
+
+/* ============================================================
+   DIAGNÓSTICO INICIAL
+   ============================================================ */
+(function(){
+  const preguntas = [
+    {
+      q: '¿Cuál es la función principal de un compilador?',
+      opts: [
+        'Diseñar interfaces gráficas.',
+        'Administrar los archivos del sistema operativo.',
+        'Traducir el código fuente a otra representación.',
+        'Crear automáticamente bases de datos.'
+      ],
+      correct: 2,
+      ok: '¡Correcto! Un compilador traduce el código fuente a otra representación, como código máquina o código intermedio.',
+      bad: 'La función principal de un compilador es traducir el código fuente a otra representación.'
+    },
+    {
+      q: '¿Qué es un intérprete?',
+      opts: [
+        'Un programa que procesa y ejecuta instrucciones de un lenguaje.',
+        'Un dispositivo físico que almacena información.',
+        'Un lenguaje utilizado exclusivamente para diseñar páginas web.',
+        'Una herramienta que solamente modifica imágenes.'
+      ],
+      correct: 0,
+      ok: '¡Muy bien! Un intérprete procesa instrucciones escritas en un lenguaje de programación y las ejecuta mediante un entorno de interpretación.',
+      bad: 'Un intérprete es un programa que procesa y ejecuta instrucciones de un lenguaje.'
+    },
+    {
+      q: '¿Qué es el bytecode?',
+      opts: [
+        'Un archivo de imagen.',
+        'Una representación intermedia de instrucciones para un entorno de ejecución.',
+        'Una instrucción exclusiva del lenguaje máquina.',
+        'Un dispositivo electrónico de almacenamiento.'
+      ],
+      correct: 1,
+      ok: '¡Exacto! El bytecode es una representación intermedia de instrucciones diseñada para ser procesada por una máquina virtual o entorno de ejecución.',
+      bad: 'El bytecode es una representación intermedia de instrucciones para un entorno de ejecución.'
+    },
+    {
+      q: '¿Qué herramienta permite ejecutar bytecode de Java?',
+      opts: [
+        'Thonny.',
+        'GCC.',
+        'El explorador de archivos.',
+        'La máquina virtual Java (JVM).'
+      ],
+      correct: 3,
+      ok: '¡Correcto! La JVM carga y ejecuta el bytecode de Java.',
+      bad: 'La máquina virtual Java (JVM) es la que ejecuta el bytecode de Java.'
+    },
+    {
+      q: '¿Qué significa compilación JIT?',
+      opts: [
+        'Traducción de código durante la ejecución del programa.',
+        'Escritura de instrucciones en lenguaje máquina.',
+        'Eliminación automática de todos los errores.',
+        'Creación de archivos de texto.'
+      ],
+      correct: 0,
+      ok: '¡Muy bien! La compilación JIT (Just-In-Time) permite compilar determinadas partes de un programa durante su ejecución.',
+      bad: 'La compilación JIT es la traducción de código durante la ejecución del programa.'
+    }
+  ];
+
+  const cont = document.getElementById('diagnosticoContainer');
+  const result = document.getElementById('diagnosticoResult');
+  const text = document.getElementById('diagnosticoText');
+  let respondidas = 0;
+  let aciertos = 0;
+
+  function render(){
+    cont.innerHTML = '';
+    respondidas = 0;
+    aciertos = 0;
+    result.style.display = 'none';
+
+    preguntas.forEach((p, i) => {
+      const box = document.createElement('div');
+      box.className = 'quiz-box';
+      const title = document.createElement('p');
+      title.className = 'q-title';
+      title.textContent = (i+1) + '. ' + p.q;
+      box.appendChild(title);
+
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      p.opts.forEach((o, j) => {
+        const label = document.createElement('label');
+        label.className = 'opt';
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'diag' + i;
+        input.value = j;
+        const span = document.createElement('span');
+        span.textContent = o;
+        label.appendChild(input);
+        label.appendChild(span);
+        opts.appendChild(label);
+      });
+      box.appendChild(opts);
+
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+      box.appendChild(fb);
+
+      let answered = false;
+      opts.addEventListener('change', (e) => {
+        if(answered) return;
+        if(!e.target.matches('input[type=radio]')) return;
+        answered = true;
+        respondidas++;
+        const val = Number(e.target.value);
+        const isOk = val === p.correct;
+        if(isOk) aciertos++;
+        fb.className = 'feedback show ' + (isOk ? 'ok' : 'bad');
+        fb.textContent = isOk ? p.ok : p.bad;
+        opts.querySelectorAll('.opt').forEach((lab, k) => {
+          lab.querySelector('input').disabled = true;
+          if(k === p.correct) lab.classList.add('correct');
+          else if(k === val && !isOk) lab.classList.add('incorrect');
+        });
+        if(respondidas === preguntas.length) mostrarResultado();
+      });
+
+      cont.appendChild(box);
+    });
+  }
+
+  function mostrarResultado(){
+    result.style.display = 'block';
+    let msg = '';
+    if(aciertos <= 1){
+      msg = 'Tu punto de partida es inicial. No te preocupes: este taller está diseñado para que avances paso a paso. Comienza por el acordeón «¿Qué son los traductores de lenguajes de programación?» y revisa cada ejemplo con calma.';
+    } else if(aciertos <= 3){
+      msg = 'Tienes una base en proceso. Ya reconoces algunos conceptos. Te recomendamos profundizar en la diferencia entre compilador e intérprete, y practicar con el simulador de compilación.';
+    } else {
+      msg = '¡Tu punto de partida es satisfactorio! Muestras una buena comprensión. Aprovecha para aplicar lo aprendido en el desafío integrador y profundizar en la compilación JIT.';
+    }
+    text.innerHTML = '<strong>' + aciertos + ' de ' + preguntas.length + ' respuestas correctas.</strong> ' + msg;
+  }
+
+  document.getElementById('resetDiagnostico').addEventListener('click', render);
+  render();
+})();
+
+/* ============================================================
+   LABORATORIO 1 — Simulador del proceso de compilación
+   No ejecuta código real; muestra el recorrido didáctico.
+   ============================================================ */
+(function(){
+  const langSelect = document.getElementById('langSelect');
+  const srcCode = document.getElementById('srcCode');
+  const output = document.getElementById('compileOutput');
+  const btnRun = document.getElementById('compileRun');
+  const btnReset = document.getElementById('compileReset');
+
+  const CODIGOS_INICIALES = {
+    c: '#include <stdio.h>\nint main() {\n    int numero = 10;\n    printf("El numero es: %d\\n", numero);\n    return 0;\n}',
+    java: 'public class Hola {\n    public static void main(String[] args) {\n        System.out.println("Hola, mundo");\n    }\n}',
+    python: 'numero = 10\nprint("El numero es:", numero)'
+  };
+
+  function simular(){
+    const lang = langSelect.value;
+    const codigo = srcCode.value;
+    const lineas = codigo.split('\n');
+    const salida = [];
+
+    salida.push('═══ SIMULACIÓN DE COMPILACIÓN ═══');
+    salida.push('Lenguaje: ' + langSelect.options[langSelect.selectedIndex].text);
+    salida.push('Líneas de código fuente: ' + lineas.length);
+    salida.push('');
+
+    // 1. Análisis léxico (ilustrativo)
+    const tokens = [];
+    lineas.forEach(l => {
+      const palabras = l.match(/[A-Za-z_][A-Za-z0-9_]*|\d+|"[^"]*"|[{}();=+*\/<>]/g);
+      if(palabras) tokens.push(...palabras);
+    });
+    salida.push('── 1. Análisis léxico ──');
+    salida.push('Tokens identificados: ' + tokens.length);
+    salida.push('Primeros tokens: ' + tokens.slice(0, 12).join(' | ') + (tokens.length > 12 ? ' …' : ''));
+    salida.push('');
+
+    // 2. Análisis sintáctico (ilustrativo: paréntesis y llaves)
+    salida.push('── 2. Análisis sintáctico ──');
+    const abreP = (codigo.match(/\(/g) || []).length;
+    const cierraP = (codigo.match(/\)/g) || []).length;
+    const abreL = (codigo.match(/\{/g) || []).length;
+    const cierraL = (codigo.match(/\}/g) || []).length;
+    salida.push('Paréntesis: ' + abreP + ' de apertura, ' + cierraP + ' de cierre → ' + (abreP === cierraP ? '✔ balanceados' : '⚠ desbalanceados'));
+    salida.push('Llaves: ' + abreL + ' de apertura, ' + cierraL + ' de cierre → ' + (abreL === cierraL ? '✔ balanceadas' : '⚠ desbalanceadas'));
+    if(abreP !== cierraP || abreL !== cierraL){
+      salida.push('⚠ Se detectaron posibles errores sintácticos. El compilador detendría el proceso.');
+      output.textContent = salida.join('\n');
+      return;
+    }
+    salida.push('');
+
+    // 3. Análisis semántico (ilustrativo)
+    salida.push('── 3. Análisis semántico ──');
+    salida.push('Verificación de declaraciones y tipos: (simulación didáctica)');
+    salida.push('✔ No se detectaron conflictos evidentes en este análisis ilustrativo.');
+    salida.push('');
+
+    // 4. Generación de código intermedio
+    salida.push('── 4. Generación de código intermedio ──');
+    if(lang === 'python'){
+      salida.push('Representación intermedia: bytecode de CPython (ilustrativo)');
+      salida.push('  LOAD_CONST   10');
+      salida.push('  STORE_NAME   numero');
+      salida.push('  LOAD_NAME    print');
+      salida.push('  LOAD_CONST   "El numero es:"');
+      salida.push('  LOAD_NAME    numero');
+      salida.push('  CALL_FUNCTION 2');
+    } else if(lang === 'java'){
+      salida.push('Representación intermedia: bytecode Java (ilustrativo)');
+      salida.push('  aload_0');
+      salida.push('  invokespecial #1  // Object.<init>');
+      salida.push('  getstatic     #2  // System.out');
+      salida.push('  ldc           #3  // "Hola, mundo"');
+      salida.push('  invokevirtual #4  // println');
+    } else {
+      salida.push('Representación intermedia: código intermedio del compilador (ilustrativo)');
+      salida.push('  t1 = 10');
+      salida.push('  param t1');
+      salida.push('  call printf');
+      salida.push('  return 0');
+    }
+    salida.push('');
+
+    // 5. Optimización
+    salida.push('── 5. Optimización ──');
+    salida.push('Se aplican transformaciones para mejorar el rendimiento sin cambiar el comportamiento previsto.');
+    salida.push('(Simulación didáctica: no se muestra una optimización concreta.)');
+    salida.push('');
+
+    // 6. Generación de código y representación final
+    salida.push('── 6. Generación de código ──');
+    if(lang === 'python'){
+      salida.push('Resultado: bytecode (.pyc)');
+      salida.push('Entorno de ejecución: máquina virtual de Python (CPython)');
+      salida.push('El bytecode se ejecuta en CPython y produce la salida del programa.');
+    } else if(lang === 'java'){
+      salida.push('Resultado: bytecode (.class)');
+      salida.push('Entorno de ejecución: máquina virtual Java (JVM)');
+      salida.push('La JVM puede interpretar el bytecode o compilar partes mediante JIT.');
+    } else {
+      salida.push('Resultado: código objeto (.o / .obj)');
+      salida.push('Luego, un enlazador combina el código objeto con bibliotecas para generar un ejecutable.');
+      salida.push('Entorno de ejecución: sistema operativo y procesador compatibles.');
+    }
+    salida.push('');
+    salida.push('═══ FIN DE LA SIMULACIÓN ═══');
+    salida.push('Nota: esta simulación es didáctica y no ejecuta código real.');
+
+    output.textContent = salida.join('\n');
+  }
+
+  btnRun.addEventListener('click', simular);
+  langSelect.addEventListener('change', () => {
+    srcCode.value = CODIGOS_INICIALES[langSelect.value];
+    output.textContent = 'Código de ejemplo cargado. Presiona «Simular compilación».';
+  });
+  btnReset.addEventListener('click', () => {
+    srcCode.value = CODIGOS_INICIALES[langSelect.value];
+    output.textContent = 'Selecciona un lenguaje, escribe un programa y presiona «Simular compilación».';
+  });
+})();
+
+/* ============================================================
+   LABORATORIO 2 — Comparador de mecanismos de ejecución
+   Basado en la tabla 5.9.5 del documento.
+   ============================================================ */
+(function(){
+  const select = document.getElementById('execLang');
+  const output = document.getElementById('execOutput');
+  const btn = document.getElementById('execRun');
+
+  const MECANISMOS = {
+    python: {
+      mecanismo: 'Bytecode y máquina virtual',
+      herramienta: 'CPython',
+      representacion: 'Bytecode (.pyc)',
+      entorno: 'Máquina virtual de Python',
+      nota: 'CPython lee el código fuente, lo analiza, genera bytecode y lo ejecuta mediante su máquina virtual.'
+    },
+    java: {
+      mecanismo: 'Bytecode y JVM',
+      herramienta: 'javac y JVM',
+      representacion: 'Bytecode (.class)',
+      entorno: 'Máquina virtual Java (JVM)',
+      nota: 'javac transforma el código fuente en bytecode. La JVM carga y ejecuta el bytecode, y puede compilar partes mediante JIT.'
+    },
+    c: {
+      mecanismo: 'Compilación a código nativo',
+      herramienta: 'GCC, Clang',
+      representacion: 'Código objeto (.o / .obj) y ejecutable',
+      entorno: 'Sistema operativo y procesador compatibles',
+      nota: 'El compilador transforma el código fuente en código objeto; un enlazador genera el ejecutable.'
+    },
+    javascript: {
+      mecanismo: 'Interpretación y compilación JIT',
+      herramienta: 'V8, SpiderMonkey',
+      representacion: 'Representaciones internas del motor',
+      entorno: 'Motor de JavaScript (navegador o servidor)',
+      nota: 'Los motores modernos combinan análisis, interpretación, compilación JIT y optimización durante la ejecución.'
+    },
+    csharp: {
+      mecanismo: 'IL y entorno de ejecución',
+      herramienta: '.NET CLR',
+      representacion: 'IL (Intermediate Language)',
+      entorno: 'Common Language Runtime (.NET CLR)',
+      nota: 'El código fuente se compila a IL y se ejecuta mediante el entorno de ejecución de .NET.'
+    }
+  };
+
+  btn.addEventListener('click', () => {
+    const key = select.value;
+    const m = MECANISMOS[key];
+    if(!m){ output.textContent = 'Selecciona un lenguaje.'; return; }
+    output.textContent =
+      'Lenguaje: ' + select.options[select.selectedIndex].text + '\n\n' +
+      'Mecanismo habitual: ' + m.mecanismo + '\n' +
+      'Herramienta o entorno: ' + m.herramienta + '\n' +
+      'Representación generada: ' + m.representacion + '\n' +
+      'Entorno de ejecución: ' + m.entorno + '\n\n' +
+      'Explicación: ' + m.nota;
+  });
+})();
+
+/* ============================================================
+   EVALUACIÓN LÚDICA FINAL — 5 preguntas
+   ============================================================ */
+(function(){
+  const preguntas = [
+    {
+      q: '¿Cuál es la función principal de un compilador?',
+      opts: [
+        'Diseñar interfaces gráficas.',
+        'Administrar los archivos del sistema operativo.',
+        'Traducir el código fuente a otra representación.',
+        'Crear automáticamente bases de datos.'
+      ],
+      correct: 2,
+      exp: 'Un compilador es un programa informático que traduce el código fuente escrito en un lenguaje de programación a otra representación, como código máquina o código intermedio.'
+    },
+    {
+      q: '¿Qué es un intérprete?',
+      opts: [
+        'Un programa que procesa y ejecuta instrucciones de un lenguaje.',
+        'Un dispositivo físico que almacena información.',
+        'Un lenguaje utilizado exclusivamente para diseñar páginas web.',
+        'Una herramienta que solamente modifica imágenes.'
+      ],
+      correct: 0,
+      exp: 'Un intérprete es un programa que procesa instrucciones escritas en un lenguaje de programación y las ejecuta mediante un entorno de interpretación.'
+    },
+    {
+      q: '¿Qué es el bytecode?',
+      opts: [
+        'Un archivo de imagen.',
+        'Una representación intermedia de instrucciones para un entorno de ejecución.',
+        'Una instrucción exclusiva del lenguaje máquina.',
+        'Un dispositivo electrónico de almacenamiento.'
+      ],
+      correct: 1,
+      exp: 'El bytecode es una representación intermedia de instrucciones diseñada para ser procesada por una máquina virtual o entorno de ejecución.'
+    },
+    {
+      q: '¿Qué herramienta permite ejecutar bytecode de Java?',
+      opts: [
+        'Thonny.',
+        'GCC.',
+        'El explorador de archivos.',
+        'La máquina virtual Java (JVM).'
+      ],
+      correct: 3,
+      exp: 'La JVM (Java Virtual Machine) carga y ejecuta las instrucciones del bytecode de Java.'
+    },
+    {
+      q: '¿Qué significa compilación JIT?',
+      opts: [
+        'Traducción de código durante la ejecución del programa.',
+        'Escritura de instrucciones en lenguaje máquina.',
+        'Eliminación automática de todos los errores.',
+        'Creación de archivos de texto.'
+      ],
+      correct: 0,
+      exp: 'La compilación JIT (Just-In-Time) es una técnica que permite compilar determinadas partes de un programa durante su ejecución.'
+    }
+  ];
+
+  const cont = document.getElementById('finalQuiz');
+  let actual = 0;
+  let puntaje = 0;
+  let respondido = false;
+
+  function renderPregunta(){
+    respondido = false;
+    const p = preguntas[actual];
+    const pct = (actual / preguntas.length) * 100;
+
+    cont.innerHTML = `
+      <div class="quiz-progress"><div style="width:${pct}%"></div></div>
+      <div class="quiz-meta">
+        <span>Pregunta ${actual+1} de ${preguntas.length}</span>
+        <span>Puntaje: ${puntaje}</span>
+      </div>
+      <h3 style="margin-bottom:1rem">${p.q}</h3>
+      <div id="optsContainer"></div>
+      <div class="feedback" id="finalFeedback"></div>
+      <div style="margin-top:1rem">
+        <button class="btn btn-primary btn-small" id="nextBtn" style="display:none">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('optsContainer');
+    const letters = ['A','B','C','D'];
+
+    p.opts.forEach((o, j) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerHTML = '<span class="letter">' + letters[j] + '</span><span>' + o + '</span>';
+      btn.addEventListener('click', () => seleccionar(j, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', siguiente);
+  }
+
+  function seleccionar(j, btn){
+    if(respondido) return;
+    respondido = true;
+    const p = preguntas[actual];
+    const botones = document.querySelectorAll('.quiz-option');
+    botones.forEach((b, k) => {
+      b.disabled = true;
+      if(k === p.correct) b.classList.add('correct');
+      else if(k === j && j !== p.correct) b.classList.add('incorrect');
+    });
+    const fb = document.getElementById('finalFeedback');
+    if(j === p.correct){
+      puntaje++;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<strong>¡Correcto!</strong> ' + p.exp;
+    } else {
+      fb.className = 'feedback show bad';
+      fb.innerHTML = '<strong>Respuesta incorrecta.</strong> ' + p.exp;
+    }
+    document.getElementById('nextBtn').style.display = 'inline-flex';
+  }
+
+  function siguiente(){
+    actual++;
+    if(actual < preguntas.length){
+      renderPregunta();
+    } else {
+      mostrarResultado();
+    }
+  }
+
+  function mostrarResultado(){
+    const pct = Math.round((puntaje / preguntas.length) * 100);
+    let msg = '';
+    if(pct === 100) msg = '¡Excelente! Dominas los conceptos fundamentales. Ahora te invitamos a aplicarlos en el desafío integrador.';
+    else if(pct >= 60) msg = '¡Muy bien! Tienes una comprensión sólida. Revisa las preguntas en las que fallaste y sigue practicando.';
+    else msg = 'Estás en proceso. No te desanimes: vuelve a los acordeones temáticos y a los simuladores, y prueba de nuevo. Cada intento te acerca más al dominio.';
+
+    cont.innerHTML = `
+      <div class="quiz-result">
+        <h3>Resultado final</h3>
+        <div class="score">${puntaje} / ${preguntas.length}</div>
+        <p style="font-size:1.05rem;color:var(--text)">${pct} % de aciertos</p>
+        <p class="lead" style="max-width:52ch;margin-inline:auto">${msg}</p>
+        <button class="btn btn-primary" id="restartQuiz">↺ Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      actual = 0; puntaje = 0; respondido = false;
+      renderPregunta();
+    });
+  }
+
+  renderPregunta();
+})();
+
+/* ============================================================
+   DIARIO DE APRENDIZAJE — guardado local
+   ============================================================ */
+(function(){
+  const ids = ['d1','d2','d3','d4','d5'];
+  const status = document.getElementById('diaryStatus');
+  const saveBtn = document.getElementById('saveDiary');
+
+  try{
+    ids.forEach(id => {
+      const val = localStorage.getItem('bc5_' + id);
+      if(val) document.getElementById(id).value = val;
+    });
+  } catch(e){ /* localStorage no disponible */ }
+
+  saveBtn.addEventListener('click', () => {
+    try{
+      ids.forEach(id => {
+        localStorage.setItem('bc5_' + id, document.getElementById(id).value);
+      });
+      status.textContent = '✓ Guardado en tu dispositivo.';
+      setTimeout(() => { status.textContent = ''; }, 3000);
+    } catch(e){
+      status.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+    }
+  });
+})();
+</script>
+</body>
+</html>
